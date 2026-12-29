@@ -1,0 +1,67 @@
+// The built site in out/: links that lead somewhere, preview tags, nothing inline and nothing from outside.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { RELEASE_URL, SECURITY_HEADERS } from '../../lib/site';
+
+const read = (file: string) => readFileSync(`out/${file}`, 'utf8');
+const pages = readdirSync('out').filter((f) => f.endsWith('.html'));
+const served = (path: string) => path === '/' || [path, `${path}.html`].some((p) => existsSync(`out${p}`) && statSync(`out${p}`).isFile());
+
+describe.each(pages)('%s', (file) => {
+  const text = read(file);
+
+  it('runs and styles nothing inline', () => {
+    expect(text).not.toMatch(/<script(?![^>]*\ssrc="\/link\.js")/);
+    expect(text).not.toMatch(/<style|\sstyle="|\son[a-z]+="/);
+  });
+
+  it('loads nothing from another site', () => {
+    expect(text).not.toMatch(/(<img|<script|<source)[^>]*\s(src|srcset)="(https?:)?\/\//i);
+    expect(text).not.toMatch(/<link rel="(stylesheet|preload|icon)"[^>]*href="(https?:)?\/\//);
+  });
+
+  it('has no dead link or missing file', () => {
+    const ids = (page: string) => new Set([...page.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+    for (const [, url = ''] of text.matchAll(/\s(?:href|src|srcset)="([^"]*)"/g)) {
+      if (/^(https:\/\/|brawno:)/.test(url)) continue;
+      expect(url, `empty link`).not.toBe('');
+      const [path = '', anchor] = url.split('#');
+      if (path) expect(served(path), url).toBe(true);
+      if (anchor) expect(ids(path === '' ? text : read(path === '/' ? 'index.html' : `${path.slice(1)}.html`)), url).toContain(anchor);
+    }
+  });
+});
+
+it('shows "coming soon" and no download link while there is no release', () => {
+  const home = read('index.html');
+  if (RELEASE_URL) expect(home).toContain(`href="${RELEASE_URL}"`);
+  else {
+    expect(home).toContain('Coming soon');
+    expect(home).not.toContain('Download for Android');
+  }
+});
+
+it.each([
+  ['index.html', 'home'],
+  ['t.html', 'team'],
+])('%s has a title, a description and a picture for chats', (file, image) => {
+  const text = read(file);
+  expect(text).toMatch(/<meta property="og:title" content="[^"]+"/);
+  expect(text).toMatch(/<meta property="og:description" content="[^"]+"/);
+  expect(text).toContain(`<meta property="og:image" content="https://brawno.pages.dev/og/${image}.jpg"`);
+  expect(existsSync(`out/og/${image}.jpg`)).toBe(true);
+});
+
+it('runs Functions only for profiles and plans', () => {
+  expect(JSON.parse(read('_routes.json'))).toEqual({ version: 1, include: ['/u/*', '/p/*'], exclude: [] });
+});
+
+it('sends the security headers with static files', () => {
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) expect(read('_headers')).toContain(`  ${name}: ${value}`);
+});
+
+it('tells Android that this site belongs to the app', () => {
+  const [statement] = JSON.parse(read('.well-known/assetlinks.json'));
+  expect(statement.target.package_name).toBe('app.brawno');
+  expect(statement.target.sha256_cert_fingerprints[0]).toMatch(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/);
+});

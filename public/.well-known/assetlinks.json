@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.brawno",
+      "sha256_cert_fingerprints": [
+        "A9:73:35:28:7D:71:5A:66:5E:D3:E2:26:28:32:6B:E8:80:B7:5D:54:10:31:73:BE:B6:3D:04:FB:7C:FE:A8:2E"
+      ]
+    }
+  }
+]

@@ -1,0 +1,65 @@
+<p align="center">
+  <img src="docs/logo.svg" width="120" alt="Brawno">
+</p>
+
+<h1 align="center">Brawno website</h1>
+
+<p align="center">
+  The web pages of <a href="https://github.com/melo-maniac-29/brawno">Brawno</a>: walk in knowing what to do.<br>
+  Free. Anyone can read the code, and help.<br>
+  <a href="https://brawno.pages.dev">brawno.pages.dev</a>
+</p>
+
+## Pages
+
+| Address | What it is | Made |
+|---|---|---|
+| `/`, `/privacy`, `/delete-account`, `/licences` | About the app | at build time |
+| `/t/{code}` | Invitation to a team workout | at build time, one file for every code |
+| `/u/{handle}` | A public profile | by a Pages Function |
+| `/p/{id}` | A shared plan | by a Pages Function |
+| `/.well-known/assetlinks.json` | Lets Android open links in the app | at build time |
+
+Next.js writes the fixed pages as files. Its scripts are then taken out (`scripts/postbuild.ts`), so write links
+as `<a>` and do not use client components. Only the two Functions cost requests of the free plan. They ask the
+app's service, escape every value, and keep a page at the edge for 2 minutes.
+
+## Work on it
+
+You need Node 24 or newer.
+
+```sh
+npm ci
+npm run check      # build, types, tests, browser tests (needs Chrome)
+npm run preview    # http://localhost:8788, after a build
+```
+
+Profiles and plans come from the service. Run it beside the site (`npx wrangler dev` in the app's `service/`),
+or copy `.dev.vars.example` to `.dev.vars` and give an address. No Cloudflare account is needed.
+
+## Deploy
+
+By hand, from the root of this repository, to the Cloudflare **Pages** project `brawno`. Nothing on GitHub deploys.
+
+```sh
+npm ci
+npm run build
+npx wrangler pages deploy out --project-name brawno --branch main
+```
+
+Run it from the root: that is where `functions/` and `wrangler.jsonc` are read. `--branch main` must be the
+project's production branch, or you get a preview. The service's Worker, `brawno-service`, must be in the same
+account. In the project's settings, under Runtime, choose **Fail open**, so that a used-up day does not break the
+fixed pages.
+
+## Change things
+
+- The address, the download link and what the released app can do: `lib/site.ts`. Until `RELEASE_URL` is set, the
+  site says "Coming soon".
+- Exercise names, logo and privacy notice come from the app: `node tool/sync-app.mjs <app checkout>`,
+  then `npm run icons`.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). The font and the exercise names have their own: see the
+[licences page](https://brawno.pages.dev/licences).

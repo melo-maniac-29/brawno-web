@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "brawno",
+  "pages_build_output_dir": "out",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  // The app's service, called directly: no address needed, and no second request of the free plan's
+  // daily allowance. It has to be in the same Cloudflare account.
+  "services": [{ "binding": "SERVICE", "service": "brawno-service" }]
+}
