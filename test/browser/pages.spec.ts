@@ -106,7 +106,7 @@ test('the sets tick as they are scrolled into view', async ({ page }) => {
   await expect.poll(colour).toMatch(/^rgb\(2[24]/);
 });
 
-test('the delete button on the web is switched off and says why', async ({ page }) => {
+test('the delete page has no button until deleting on the web works', async ({ page }) => {
   await page.goto('/delete-account');
   await expect(page.getByRole('button')).toHaveCount(0);
 });
