@@ -119,7 +119,8 @@ export default function Home() {
             <div className="words">
               <h1>
                 Walk in. <br />
-                Know what to do.
+                Know what <br />
+                to do.
               </h1>
               <p>No plan in your head? No problem. Brawno tells you the exercise, the weight and when to go again. At the gym or at home.</p>
               <Get second />

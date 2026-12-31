@@ -63,7 +63,7 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .story h1,.story h2,.part h2,.end h2{font-weight:500;letter-spacing:-.045em;line-height:.98;text-wrap:balance}
 .story h1{font-size:min(14vw,4.5rem);overflow-wrap:break-word}
 .story h2{font-size:min(11vw,3.25rem)}
-@media (min-width:56rem){.story h1{font-size:min(8.6vw,16vh)}.story h2{font-size:min(8.6vw,14.5vh)}.words>p,.part p,.side{font-size:1.25rem}.words .when{font-size:1.125rem}}
+@media (min-width:56rem){.story h1{font-size:min(8.3vw,13.4vh)}.story h2{font-size:min(8.6vw,14.5vh)}.words>p,.part p,.side{font-size:1.25rem}.words .when{font-size:1.125rem}}
 .scene{--edge:max(var(--gutter),calc((100% - 90rem) / 2 + var(--gutter)));position:relative;overflow:clip;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:2rem;justify-items:center;padding:6.5rem var(--edge) 3rem;background:var(--sky);color:var(--on);--x:84%;--y:62%;--d:34vw}
 .words{position:relative;z-index:2;justify-self:start;max-width:42rem}
 .words h1,.words h2{margin-bottom:1.25rem}
@@ -505,3 +505,5 @@ footer.site .wrap{position:relative;padding-block:2rem 3rem}
 footer.site .logo{width:100%;height:auto;margin-top:3rem}
 footer.site .o-sun{translate:0 20px}
 .bye{text-align:center;margin-top:1.5rem;font-size:1.25rem}
+/* On the night of the footer and the hero the ring is light. */
+footer.site :focus-visible,.scene.dawn .go :focus-visible{outline-color:var(--paper)}

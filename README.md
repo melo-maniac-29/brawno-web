@@ -27,11 +27,13 @@ app's service, escape every value, and keep a page at the edge for 2 minutes.
 
 The home page is one day under one sun, from dawn to night, drawn in HTML, CSS and inline SVG (`app/ui`), with
 no pictures. Its movement is CSS only: without scroll-driven animations, or for someone who asks for less
-movement, each time of day is its own still scene with everything on it. The one script, `public/link.js`, is on
-the invitation pages alone.
+movement, each time of day is its own still scene with everything on it. The parts after the day are plain, with
+one coloured thing each.
 
-Light and dark are two drawings of the same day and follow the device. There is no switch: without a script a
-choice would be forgotten on the next page.
+Two small scripts of our own, nothing from elsewhere. `public/link.js` is on the invitation pages alone.
+`public/theme.js` is on every page: the Light and Dark switch, which first follows the device and then keeps the
+choice on it (`localStorage`), and the home page's opening, once a visit (`sessionStorage`), never for someone who
+asks for less movement. Without scripts both are simply not there and the pages are complete.
 
 ## Work on it
 
@@ -74,7 +76,7 @@ fixed pages.
   page goes live only together with the app's update.** After a release, look at the screens and words again.
 - Exercise names, ready plans and privacy notice come from the app: `node tool/sync-app.mjs <app checkout>`.
 - The logo is `docs/logo.svg` (the tile, also `public/img/icon.svg`) and `docs/logo-word.svg` (the word; the
-  header draws it in `app/ui/logo.tsx` from `lib/word.ts`). After a change, `npm run icons` draws the touch icon and share pictures.
+  header draws it in `app/ui/logo.tsx`). After a change, `npm run icons` draws the touch icon and share pictures.
 
 ## Licence
 
