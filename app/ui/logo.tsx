@@ -18,8 +18,8 @@ export const Logo = ({ id }: { id: string }) => (
           <circle cx="6" cy="2" r="22" fill="#fff0d9" />
         </g>
         <path d="M-60 14C-38-6-14 4 8 14S42 10 60 4V60H-60Z" fill="#f0522b" />
-        <path d="M-60 34C-36 16-8 34 18 28S50 20 60 24V60H-60Z" fill="#1f3a75" />
-        <path d="M-60 46C-24 34 16 50 60 40V60H-60Z" fill="#16264f" />
+        <path d="M-60 34C-36 16-8 34 18 28S50 20 60 24V60H-60Z" fill="#262423" />
+        <path d="M-60 46C-24 34 16 50 60 40V60H-60Z" fill="#1a1918" />
       </g>
     </g>
   </svg>

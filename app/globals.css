@@ -4,12 +4,12 @@
 /* Every colour of the site. Change them here and nowhere else (lib/colours.ts reads them). First the roles, by
    theme; then the colours of the sky, which the scenes further down put together. */
 :root{color-scheme:dark light;
-  --bg:#0b1020;--raised:#182238;--control:#26345a;--planned:#6d7ca6;--ink:#f6f3f1;--quiet:#a6a7bb;--line:#26345a;--done:#ff8a2b;--done-dot:#ff8a2b;--on-done:#0b1020;
-  --night:#0b1020;--deep:#16264f;--hill-1:#22407f;--hill-2:#0f1a38;--blue:#1f3a75;--blue-2:#2b4f98;--flame:#f0522b;--orange:#ff7a45;--orange-2:#ff6b35;
-  --amber:#ff8a2b;--amber-1:#ffb45c;--amber-2:#ff9a45;--amber-3:#ffcb85;--cream:#fff0d9;--paper:#fdf6ef;--paper-2:#efe6df;--dim-on-paper:#5a5b6e;
+  --bg:#0c0b0b;--raised:#1c1b1a;--control:#33302e;--planned:#8b8580;--ink:#f6f3f1;--quiet:#aba6a2;--line:#33302e;--done:#ff8a2b;--done-dot:#ff8a2b;--on-done:#0c0b0b;
+  --night:#0c0b0b;--deep:#1a1918;--hill-1:#302d2b;--hill-2:#131212;--char:#262423;--char-2:#403c39;--flame:#f0522b;--orange:#ff7a45;--orange-2:#ff6b35;
+  --amber:#ff8a2b;--amber-1:#ffb45c;--amber-2:#ff9a45;--amber-3:#ffcb85;--cream:#fff0d9;--paper:#fdf6ef;--paper-2:#efe6df;--dim-on-paper:#5e5955;
   --gutter:clamp(1.25rem,5vw,4.5rem)}
 @media (prefers-color-scheme:light){:root{
-  --bg:#fdf6ef;--raised:#efe6df;--control:#e4d8cf;--planned:#85839a;--ink:#0b1020;--quiet:#5a5b6e;--line:#e4d8cf;--done:#ff8a2b;--done-dot:#d65f1c;--on-done:#0b1020}}
+  --bg:#fdf6ef;--raised:#efe6df;--control:#e4d8cf;--planned:#8b8580;--ink:#0c0b0b;--quiet:#5e5955;--line:#e4d8cf;--done:#ff8a2b;--done-dot:#d65f1c;--on-done:#0c0b0b}}
 
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -103,19 +103,19 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 }
 
 /* The times of day. In the dark theme they are dusk and night versions of the same drawing. */
-.dawn{--sky:var(--deep);--sun:var(--amber);--b1:var(--flame);--b2:var(--blue-2);--b3:var(--hill-1);--h1:var(--hill-1);--h2:var(--hill-2);--h3:var(--night);--on:var(--paper)}
-.morning{--sky:var(--orange);--sun:var(--cream);--b1:var(--amber-3);--b2:var(--amber-1);--b3:var(--amber-2);--h1:var(--flame);--h2:var(--blue-2);--h3:var(--blue);--on:var(--night);--y:44%;--ox:84%;--oy:62%}
-.noon{--sky:var(--amber-3);--sun:var(--paper);--b1:var(--cream);--b2:var(--amber-1);--b3:var(--amber-2);--h1:var(--orange-2);--h2:var(--flame);--h3:var(--blue);--on:var(--night);--y:30%;--ox:85%;--oy:44%}
-.dusk{--sky:var(--blue);--sun:var(--amber);--b1:var(--flame);--b2:var(--blue-2);--b3:var(--hill-1);--h1:var(--hill-1);--h2:var(--deep);--h3:var(--hill-2);--on:var(--paper);--y:56%;--ox:85%;--oy:30%}
-.done{--sky:var(--amber);--sun:var(--cream);--b1:var(--amber-3);--b2:var(--amber-1);--b3:var(--amber-2);--h1:var(--orange-2);--h2:var(--flame);--h3:var(--blue-2);--on:var(--night);--y:36%;--ox:85%;--oy:56%}
+.dawn{--sky:var(--deep);--sun:var(--amber);--b1:var(--flame);--b2:var(--char-2);--b3:var(--hill-1);--h1:var(--hill-1);--h2:var(--hill-2);--h3:var(--night);--on:var(--paper)}
+.morning{--sky:var(--orange);--sun:var(--cream);--b1:var(--amber-3);--b2:var(--amber-1);--b3:var(--amber-2);--h1:var(--flame);--h2:var(--char-2);--h3:var(--char);--on:var(--night);--y:44%;--ox:84%;--oy:62%}
+.noon{--sky:var(--amber-3);--sun:var(--paper);--b1:var(--cream);--b2:var(--amber-1);--b3:var(--amber-2);--h1:var(--orange-2);--h2:var(--flame);--h3:var(--char);--on:var(--night);--y:30%;--ox:85%;--oy:44%}
+.dusk{--sky:var(--char);--sun:var(--amber);--b1:var(--flame);--b2:var(--char-2);--b3:var(--hill-1);--h1:var(--hill-1);--h2:var(--deep);--h3:var(--hill-2);--on:var(--paper);--y:56%;--ox:85%;--oy:30%}
+.done{--sky:var(--amber);--sun:var(--cream);--b1:var(--amber-3);--b2:var(--amber-1);--b3:var(--amber-2);--h1:var(--orange-2);--h2:var(--flame);--h3:var(--char-2);--on:var(--night);--y:36%;--ox:85%;--oy:56%}
 .night{--sky:var(--night);--h1:var(--deep);--h2:var(--hill-2);--h3:var(--night);--on:var(--paper);--ox:85%;--oy:36%}
 @media (prefers-color-scheme:dark){
   /* The same day seen from a dark room: the suns glow low and no ground is bright. */
-  .dawn{--b1:var(--blue);--b2:var(--hill-1);--b3:var(--hill-2)}
-  .morning{--sky:var(--hill-1);--sun:var(--amber);--b1:var(--flame);--b2:var(--blue-2);--b3:var(--blue);--h1:var(--deep);--h2:var(--hill-2);--h3:var(--night);--on:var(--paper)}
-  .noon{--sky:var(--deep);--sun:var(--amber-1);--b1:var(--blue-2);--b2:var(--blue);--b3:var(--hill-1);--h1:var(--hill-1);--h2:var(--hill-2);--h3:var(--night);--on:var(--paper)}
-  .dusk{--sky:var(--hill-2);--b1:var(--blue-2);--b2:var(--hill-1);--b3:var(--deep);--h1:var(--deep);--h2:var(--raised);--h3:var(--night)}
-  .done{--sky:var(--blue);--sun:var(--amber);--b1:var(--flame);--b2:var(--blue-2);--b3:var(--hill-1);--h1:var(--hill-1);--h2:var(--deep);--h3:var(--hill-2);--on:var(--paper)}
+  .dawn{--b1:var(--char);--b2:var(--hill-1);--b3:var(--hill-2)}
+  .morning{--sky:var(--hill-1);--sun:var(--amber);--b1:var(--flame);--b2:var(--char-2);--b3:var(--char);--h1:var(--deep);--h2:var(--hill-2);--h3:var(--night);--on:var(--paper)}
+  .noon{--sky:var(--deep);--sun:var(--amber-1);--b1:var(--char-2);--b2:var(--char);--b3:var(--hill-1);--h1:var(--hill-1);--h2:var(--hill-2);--h3:var(--night);--on:var(--paper)}
+  .dusk{--sky:var(--hill-2);--b1:var(--char-2);--b2:var(--hill-1);--b3:var(--deep);--h1:var(--deep);--h2:var(--raised);--h3:var(--night)}
+  .done{--sky:var(--char);--sun:var(--amber);--b1:var(--flame);--b2:var(--char-2);--b3:var(--hill-1);--h1:var(--hill-1);--h2:var(--deep);--h3:var(--hill-2);--on:var(--paper)}
   .morning .b,.noon .b,.done .b{color:var(--night)}
   .morning .b::before,.noon .b::before,.done .b::before{background:var(--paper)}
 }
@@ -147,10 +147,10 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .ph .sky svg{position:absolute;bottom:-1px;width:100%;height:34%}
 .ph .sky .h1{fill:var(--p-h1)}
 .ph .sky .h2{fill:var(--p-h2)}
-.p-today{--p-sky:var(--orange-2);--p-sun:var(--cream);--p-b1:var(--amber-1);--p-b2:var(--amber-2);--p-h1:var(--flame);--p-h2:var(--blue);--p-on:var(--night)}
+.p-today{--p-sky:var(--orange-2);--p-sun:var(--cream);--p-b1:var(--amber-1);--p-b2:var(--amber-2);--p-h1:var(--flame);--p-h2:var(--char);--p-on:var(--night)}
 .ph.p-done{--p-sky:var(--amber);--p-sun:var(--cream);--p-b1:var(--amber-3);--p-b2:var(--amber-1);--p-h1:var(--orange-2);--p-h2:var(--flame);--p-on:var(--night)}
 @media (prefers-color-scheme:dark){
-  .ph.p-today,.ph.p-done{--p-sky:var(--deep);--p-sun:var(--amber);--p-b1:var(--blue-2);--p-b2:var(--hill-1);--p-h1:var(--hill-1);--p-h2:var(--hill-2);--p-on:var(--paper)}
+  .ph.p-today,.ph.p-done{--p-sky:var(--deep);--p-sun:var(--amber);--p-b1:var(--char-2);--p-b2:var(--hill-1);--p-h1:var(--hill-1);--p-h2:var(--hill-2);--p-on:var(--paper)}
 }
 .ph .head{height:44%;padding:2.5em 1.5em 0;color:var(--p-on);font-weight:500}
 .wk{display:flex;justify-content:space-between}
@@ -193,7 +193,7 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .rounds i{display:grid;place-items:center;width:2.2em;height:2.2em;border-radius:50%;background:var(--raised);font-style:normal;font-size:1.5625em}
 .p-set .key{margin-top:.25em}
 .words-row{display:flex;justify-content:space-between;margin-top:1em;font-size:.9375em}
-.p-rest{--p-sky:var(--deep);--p-sun:var(--amber);--p-b1:var(--blue-2);--p-b2:var(--hill-1);--p-h1:var(--hill-1);--p-h2:var(--hill-2);background:var(--night);color:var(--paper)}
+.p-rest{--p-sky:var(--deep);--p-sun:var(--amber);--p-b1:var(--char-2);--p-b2:var(--hill-1);--p-h1:var(--hill-1);--p-h2:var(--hill-2);background:var(--night);color:var(--paper)}
 .ph.p-rest .sky{height:74%}
 .p-rest .sky .sun{--x:50%;--y:40%;--d:15em}
 .p-rest .sky svg{height:38%}
@@ -348,14 +348,14 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 }
 
 /* The last call: one screen of sunset, the footer the night after it. */
-.end{view-timeline:--end;--ground:var(--flame);--ridge:var(--orange);--h1:var(--blue-2);--h2:var(--blue);--h3:var(--hill-2);isolation:isolate;clip-path:inset(-10rem 0 0);display:flex;flex-direction:column;align-items:center;gap:1rem;min-height:100svh;padding:clamp(5rem,13vh,9rem) var(--gutter) 30svh;color:var(--night);text-align:center}
+.end{view-timeline:--end;--ground:var(--flame);--ridge:var(--orange);--h1:var(--char-2);--h2:var(--char);--h3:var(--hill-2);isolation:isolate;clip-path:inset(-10rem 0 0);display:flex;flex-direction:column;align-items:center;gap:1rem;min-height:100svh;padding:clamp(5rem,13vh,9rem) var(--gutter) 30svh;color:var(--night);text-align:center}
 .end .land{left:0;width:100%;height:22svh}
 .end .sun{--x:50%;--y:calc(100% - 22svh);--d:min(62vw,30svh);--sun:var(--amber);--b1:var(--amber-2);--b2:var(--orange-2);--b3:transparent}
 .end h2{font-size:min(clamp(3rem,9vw,8rem),14vw);max-width:11em}
 .end .go{justify-content:center}
 @media (prefers-color-scheme:dark){
   .end{--ground:var(--hill-2);--ridge:var(--deep);--h1:var(--hill-1);--h2:var(--deep);--h3:var(--night);color:var(--paper)}
-  .end .sun{--d:min(42vw,22svh);--b1:var(--blue);--b2:var(--hill-1)}
+  .end .sun{--d:min(42vw,22svh);--b1:var(--char);--b2:var(--hill-1)}
   .end .b{color:var(--night)}
   .end .b::before{background:var(--paper)}
 }

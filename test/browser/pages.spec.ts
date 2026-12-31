@@ -2,6 +2,7 @@
 import plans from '../../data/plans.json' with { type: 'json' };
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import sharp from 'sharp';
 import { HOSTILE_ID, PLAN_ID } from '../fixtures';
 
 // The loader shows once a visit. Its own tests see to it; the others look at the page.
@@ -333,7 +334,7 @@ test('light or dark follows the device until chosen, and the choice stays on the
   await expect(page.locator('footer.site [data-switch]')).toHaveAttribute('aria-pressed', 'true');
   await page.goto('/privacy');
   expect(await ground()).not.toBe(light);
-  expect(await page.locator('meta[name=theme-color]').first().getAttribute('content')).toBe('#0b1020');
+  expect(await page.locator('meta[name=theme-color]').first().getAttribute('content')).toBe('#0c0b0b');
   await page.locator('header.site [data-switch]').press('Enter');
   expect(await ground()).toBe(light);
 });
@@ -441,3 +442,23 @@ test('the week shows the chosen days, and a day shows its exercises', async ({ p
   await page.locator('label[for=d2]').click();
   await expect(page.locator('.choice:visible').first().locator('.days > li.on')).toHaveCount(2);
 });
+
+// The owner's rule: no blue anywhere, also not between two colours while one scene becomes the next.
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`no pixel of the home page is blue, ${colorScheme}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ colorScheme });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.waitForTimeout(1200);
+    const found: string[] = [];
+    for (let i = 0; i < 24; i++) {
+      await at(page, (i * 100) / 23);
+      const data = await sharp(await page.screenshot()).removeAlpha().raw().toBuffer();
+      let blue = 0;
+      for (let p = 0; p < data.length; p += 3) if (data[p + 2]! > data[p]! + 12) blue++;
+      if (blue) found.push(`position ${i}: ${blue} pixels`);
+    }
+    expect(found).toEqual([]);
+  });
+}
