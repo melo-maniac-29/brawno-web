@@ -59,8 +59,16 @@ const moments = [
 
 const example = [30, 30, 32.5, 35, 35, 37.5, 40, 42.5, 42.5, 45, 47.5, 50];
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-// The hills of the graph: each month a point, as high as its weight.
-const ridge = (drop: number) => `M0 ${560 - example[0]! * 10 + drop}${example.map((kg, i) => `L${(i * 1440) / 11} ${560 - kg * 10 + drop}`).join('')}V600H0z`;
+// The times done at that weight, the last set of the month.
+const times = [8, 10, 8, 6, 8, 8, 6, 6, 8, 8, 6, 5];
+// The hills of the graph: each month the top of a slope, over its column, as high as its weight.
+const top = (kg: number) => 560 - (kg - 25) * 19;
+const points = example.map((kg, i) => [i * 120 + 60, top(kg)] as const);
+const ridge = (drop: number) =>
+  `M0 ${points[0]![1] + drop}H60${points
+    .slice(1)
+    .map(([x, y], i) => `C${x - 60} ${points[i]![1] + drop} ${x - 60} ${y + drop} ${x} ${y + drop}`)
+    .join('')}H1440V600H0z`;
 
 const marquee = [
   ['Lat pulldown', 'Goblet squat', 'Bench press', 'Romanian deadlift', 'Push-up', 'Seated cable row'],
@@ -196,17 +204,18 @@ export default function Home() {
       <section className="part graph" aria-labelledby="graph">
         <div className="wrap">
           <h2 id="graph">These hills are your bench press.</h2>
-          <p>Brawno draws this from your own sets. Here is an example year: from 30 kg to 50 kg.</p>
+          <p>Brawno draws this from your own sets. Here is an example year. Each dot is the last set of a month: from 30 kg in January to 50 kg in December.</p>
         </div>
         <svg viewBox="0 0 1440 600" preserveAspectRatio="none" aria-hidden="true">
           <path className="h1" d={ridge(0)} />
           <path className="h2" d={ridge(90)} />
           <path className="h3" d={ridge(180)} />
+          <path className="dots" vectorEffect="non-scaling-stroke" d={points.map(([x, y]) => `M${x} ${y}h0`).join('')} />
         </svg>
-        <ol className="wrap months">
+        <ol className="months">
           {example.map((kg, i) => (
             <li key={months[i]}>
-              <span>{months[i]}</span> <b>{kg} kg</b>
+              <span>{months[i]}</span> <b>{kg} kg</b> <small>{times[i]} times</small>
             </li>
           ))}
         </ol>
@@ -229,13 +238,13 @@ export default function Home() {
             </div>
             <div>
               <h3>Works without internet</h3>
-              <p>In a cellar gym, on holiday, on a plane.</p>
+              <p>In a cellar gym, on holiday, on a plane. Your plans, the rest timer and your history are all on the phone.</p>
               <p>Only the 3D pictures are downloaded, the first time you look at one.</p>
             </div>
             <div>
               <h3>Free, all of it</h3>
               <p>Nothing to pay, nothing locked.</p>
-              <p>The code is under the MIT licence.</p>
+              <p>Take your sets with you as a CSV file for a spreadsheet. The code is under the MIT licence.</p>
             </div>
           </div>
           <p className="go">

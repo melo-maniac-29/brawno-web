@@ -80,6 +80,7 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 @media (min-width:56rem){
   .scene{grid-template-columns:minmax(0,1fr) auto minmax(0,.55fr);align-items:center;justify-items:start;gap:3rem;padding-block:6rem 3rem;--x:85%;--d:26vh}
   .facts{display:flex}
+  .scene.night{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;align-content:start;justify-items:center}
 }
 @media (min-width:72rem){
   .side{display:block;align-self:end;margin-bottom:12vh;max-width:15rem;padding:1.25rem 1.4rem;border-radius:1.75rem;background:var(--paper);color:var(--night);font-size:1rem;line-height:1.4}
@@ -106,7 +107,8 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .night{align-content:start;min-height:100svh;padding-top:7rem;text-align:center}
 .night .words{justify-self:center}
 .night .words>p{margin-inline:auto}
-.stars{position:absolute;z-index:-2;inset:52% 0 auto;width:100%;height:30%}
+.stars{position:absolute;z-index:-2;inset:36% 0 auto;width:100%;height:46%}
+@media (min-width:56rem){.stars{inset:52% 0 auto;height:34%}}
 .night .land{height:28svh}
 .stars .s1{fill:var(--apricot)}
 .stars .s2{fill:var(--paper)}
@@ -154,7 +156,7 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .one>span{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:.4em;min-height:2.6em;padding-inline:1em;border-radius:3em}
 .one .is{background:var(--done);color:var(--on-done)}
 .one .was{background:var(--ink);color:var(--bg);opacity:0}
-.sets .two{background:var(--ink);color:var(--bg)}
+.sets .nxt{background:var(--ink);color:var(--bg)}
 .amount{display:flex;justify-content:space-between;align-items:center;margin-bottom:1em}
 .num{font-weight:480;font-size:7em;letter-spacing:-.07em;line-height:.9;margin-left:-.04em}
 .num.small{font-size:4.5em}
@@ -202,8 +204,8 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .pick label:hover{background:var(--control)}
 .pick label:active{translate:0 2px}
 .pick input:focus-visible+label{outline:3px solid var(--ink);outline-offset:4px}
-.days-pick{margin-top:3rem}
-.days-pick span{flex:1 1 3.25rem}
+.days-pick{margin-top:3rem;display:grid;grid-template-columns:repeat(3,1fr)}
+@media (min-width:30rem){.days-pick{grid-template-columns:repeat(6,1fr)}}
 .days-pick label{min-height:clamp(3.5rem,7vw,6.5rem);padding-inline:.25rem;font-size:clamp(1.5rem,3.5vw,3rem);font-weight:500;letter-spacing:-.04em}
 .days-pick small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .days-pick input:checked+label{background:var(--ink);color:var(--bg)}
@@ -211,7 +213,7 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .kinds-pick input:checked+label{background:var(--done);color:var(--on-done)}
 .found{margin-top:3rem}
 .choice+.choice{margin-top:3rem}
-.choice ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(17rem,100%),1fr));gap:1rem;margin-top:1.25rem}
+.choice ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17rem,100%),1fr));gap:1rem;margin-top:1.25rem}
 .choice li{position:relative;isolation:isolate;overflow:clip;display:flex;flex-direction:column;gap:.35rem;padding:1.5rem;border-radius:2rem;background:var(--apricot-3);color:var(--night);line-height:1.4}
 .choice li::after{content:"";position:absolute;z-index:-1;width:6rem;height:6rem;right:-1.5rem;top:-2rem;border-radius:50%;background:var(--cream)}
 .choice li:nth-child(3n+2){background:var(--coral)}
@@ -240,8 +242,11 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 
 .graph{background:var(--coral);color:var(--night);padding-bottom:0;--h1:var(--apricot-1);--h2:var(--rose);--h3:var(--plum)}
 .graph h2+p{margin-top:1.5rem}
-.graph>svg{display:block;width:100%;height:clamp(14rem,42vw,34rem);margin-top:2rem}
-.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.5rem,1fr));gap:1rem .5rem;max-width:none;padding-block:1.5rem 3rem;background:var(--plum);color:var(--paper)}
+.graph>svg{display:block;width:100%;height:clamp(16rem,40vw,34rem);margin-top:2rem}
+.graph .dots{stroke:var(--paper);stroke-width:14px;stroke-linecap:round;fill:none}
+.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.5rem,1fr));gap:1.5rem .25rem;max-width:none;padding:1.5rem var(--gutter) 3rem;background:var(--plum);color:var(--paper);text-align:center}
+@media (min-width:72rem){.months{grid-template-columns:repeat(12,minmax(0,1fr));padding-inline:0}}
+.months small{display:block;font-size:.875rem}
 .months span{display:block;font-size:1rem}
 .months b{font-weight:600;white-space:nowrap}
 .mine{background:var(--indigo);color:var(--paper)}
@@ -253,8 +258,8 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .mine .three>*:nth-child(3){background:var(--plum);color:var(--paper)}
 @media (min-width:56rem){.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-.end{position:relative;isolation:isolate;overflow:clip;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3rem;min-height:min(100svh,56rem);padding:clamp(5rem,14vh,9rem) var(--gutter) 3rem;background:var(--rose);color:var(--night);text-align:center}
-.end .sun{--x:50%;--y:100%;--d:min(66vw,44rem);--sun:var(--apricot);--b1:var(--apricot-2);--b2:var(--coral-2);--b3:transparent}
+.end{view-timeline:--end;position:relative;isolation:isolate;overflow:clip;display:flex;flex-direction:column;align-items:center;gap:1rem;min-height:min(100svh,56rem);padding:clamp(5rem,14vh,9rem) var(--gutter) 3rem;background:var(--rose);color:var(--night);text-align:center}
+.end .sun{--x:50%;--y:calc(100% - var(--d) * .1);--d:min(66vw,44rem);--sun:var(--apricot);--b1:var(--apricot-2);--b2:var(--coral-2);--b3:transparent}
 .end h2{font-size:min(clamp(3.5rem,11vw,10rem),17vw)}
 .end .go{justify-content:center}
 @media (prefers-color-scheme:dark){.end{background:var(--hill-2);color:var(--paper)}.end .sun{--b1:var(--plum);--b2:var(--hill-1)}.end>div{color:var(--night)}}
@@ -271,7 +276,9 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
   @supports (animation-timeline:view()){
     .story{height:750svh;view-timeline:--day}
     .stage{position:sticky;top:0;height:100lvh;overflow:clip}
-    .scene{position:absolute;inset:0;min-height:0;grid-template-rows:auto minmax(0,1fr);align-content:start;padding-top:5.5rem}
+    /* Each scene is its own, not quite solid, layer: Chrome otherwise takes an opening circle for its whole square and
+       leaves a hole beside it. */
+    .scene{will-change:transform;opacity:.999;position:absolute;inset:0;min-height:0;grid-template-rows:auto minmax(0,1fr);align-content:start;padding-top:5.5rem}
     .night{grid-template-rows:auto;padding-top:7rem}
     .night .land{height:28lvh}
     .phone{--pw:min(19rem,68vw,28svh);align-self:start}
@@ -286,10 +293,10 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
     .night{--from:81%;--to:88%}
     .morning .sun,.noon .sun,.done .sun{animation:climb linear both;animation-timeline:--day;animation-range:contain var(--from) contain calc(var(--to) + 12%)}
     .dusk>.sun{animation:sink linear both;animation-timeline:--day;animation-range:contain 52% contain 68%}
-    .story .roll>span,.story .one .was,.story .sets .two,.story .clock,.story .rest .sky .sun,.story .count,.story .stars g{animation-timeline:--day;animation-timing-function:linear;animation-fill-mode:both}
+    .story .roll>span,.story .one .was,.story .sets .nxt,.story .clock,.story .rest .sky .sun,.story .count,.story .stars g{animation-timeline:--day;animation-timing-function:linear;animation-fill-mode:both}
     .story .roll>span{animation-name:roll;animation-range:contain 35% contain 39%}
     .story .one .was{animation-name:gone;animation-range:contain 40% contain 41%}
-    .story .sets .two{animation-name:later;animation-range:contain 41% contain 42%}
+    .story .sets .nxt{animation-name:later;animation-range:contain 41% contain 42%}
     .story .clock{animation-name:clock;animation-range:contain 52% contain 65%}
     .story .rest .sky .sun{animation-name:set;animation-range:contain 52% contain 65%}
     .story .count{animation-name:count;animation-range:contain 72% contain 77%}
@@ -319,7 +326,7 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
   @supports (animation-timeline:view()){
     .mq{flex-wrap:nowrap;white-space:nowrap;animation:slide linear both;animation-timeline:view()}
     .mq:nth-child(2){animation-direction:reverse}
-    .end .sun{animation:up linear both;animation-timeline:view();animation-range:entry 20% contain 70%}
+    .end .sun{animation:up linear both;animation-timeline:--end;animation-range:entry 30% entry 100%}
   }
 }
 @keyframes rise{from{translate:-50% 40%}}
@@ -335,7 +342,7 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 @keyframes count{from{--n:0}}
 @keyframes light{from{opacity:.12}}
 @keyframes slide{from{translate:0}to{translate:-30vw}}
-@keyframes up{from{translate:-50% 0}}
+@keyframes up{from{translate:-50% 0%}}
 
 /* Shared plans and profiles. */
 .page{padding-block:clamp(2.5rem,7vw,6rem) clamp(4rem,9vw,8rem)}

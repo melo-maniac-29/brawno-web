@@ -95,7 +95,7 @@ export function OneSet() {
               47.5 × 10
             </span>
           </span>
-          <span className="two">Set 2</span>
+          <span className="nxt">Set 2</span>
           <span>Set 3</span>
         </p>
         <div className="amount">
