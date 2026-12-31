@@ -75,7 +75,7 @@ export function Choose() {
           });
         })}
         <p className="choice about gentle d1 d2 d3 d4 d5 d6">
-          For when you are unsure, or it has been a while. A chair, a wall and a kitchen counter are enough.
+          For when you are unsure, or it has been a while. A chair, a wall and some floor are enough.
         </p>
       </div>
     </div>
