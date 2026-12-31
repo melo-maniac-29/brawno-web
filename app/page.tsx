@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { PLANS } from '../lib/plans';
-import { CODE_URL, ISSUES_URL, RELEASE_URL, RELEASES_URL, SITE_URL } from '../lib/site';
-import { Done, Lift, Rest, Today } from './ui/screens';
+import { CODE_URL, RELEASE_URL, RELEASES_URL, SITE_URL } from '../lib/site';
+import { DoneStage, Lift, LiftStage, RestStage, TodayStage } from './ui/screens';
 import { EXAMPLE, Week, type Day } from './ui/week';
 
 const title = 'Brawno: walk in knowing what to do';
@@ -19,23 +19,17 @@ export const metadata: Metadata = {
 };
 
 const moments = [
-  ['Open it.', 'It tells you what to do today.', <Today key="today" />],
-  ['Lift.', 'One set at a time, with last time already filled in. Do it, tap Done. Is the machine taken? Swap it with one tap.', <Lift key="lift" set={2} />],
-  ['Rest.', 'It counts your rest. Allow notifications, and your phone tells you when it is over.', <Rest key="rest" />],
-  ['Done.', 'The day turns red. You can see your week fill up.', <Done key="done" />],
+  ['open', 'Open it.', 'It tells you what to do today.', <TodayStage key="today" />],
+  ['lift', 'Lift.', 'One set at a time, with last time filled in.', <LiftStage key="lift" />],
+  ['rest', 'Rest.', 'It counts your rest and tells you when it is over, if you allow notifications.', <RestStage key="rest" />],
+  ['done', 'Done.', 'Tap Finish, and the day fills in.', <DoneStage key="done" />],
 ] as const;
 
 const filled: Day[] = [{ state: 'has done', name: 'Chest and shoulders' }, {}, { state: 'has done', name: 'Back and biceps' }, {}, { state: 'has', name: 'Legs' }, {}, {}];
 
-const matters = [
-  ['Yours alone.', 'Your workouts stay on your phone, and you can save it all to one file. No ads, no tracking.'],
-  ['Free.', 'No account, nothing to pay.'],
-  ['Works offline.', 'No internet needed at the gym. Only the 3D view of an exercise needs it, the first time; until then you see a still picture.'],
-] as const;
-
 const steps = [
-  ['Download.', 'On your phone, tap Download for Android, then the file that ends in .apk.'],
-  ['Allow.', 'Open the file. The first time, Android asks whether your browser may install apps: allow it.'],
+  ['Download.', 'On your phone, tap Download for Android, then the file ending in .apk.'],
+  ['Allow.', 'Open the file. If Android asks, let your browser install apps.'],
   ['Install.', 'Tap Install. That is all.'],
 ] as const;
 
@@ -89,21 +83,22 @@ export default function Home() {
         <Week days={EXAMPLE} />
       </div>
 
-      <section aria-labelledby="day">
-        <div className="wrap">
-          <h2 className="t" id="day">
-            A day with Brawno.
-          </h2>
-          <div className="story">
-            {moments.flatMap(([name, text, screen], i) => [
-              <div className="words" key={name}>
+      <section className="day-story" aria-labelledby="day">
+        <h2 className="sr" id="day">
+          A day with Brawno.
+        </h2>
+        <div className="story">
+          {moments.map(([key, name, text, stage]) => (
+            <div className={key === 'lift' ? `moment s-${key} flip` : `moment s-${key}`} key={key}>
+              {key === 'rest' && <span className="ground" />}
+              <div className="words">
                 <h3 className="t">{name}</h3>
                 <p className="lead">{text}</p>
-                {i === 3 && <Week days={filled} kind="small" />}
-              </div>,
-              screen,
-            ])}
-          </div>
+              </div>
+              {stage}
+              {key === 'done' && <Week days={filled} kind="small" />}
+            </div>
+          ))}
         </div>
       </section>
 
@@ -112,40 +107,34 @@ export default function Home() {
           <h2 className="t" id="plans">
             Pick your week.
           </h2>
-          <p className="lead">Take a ready plan, or make your own.</p>
-          {PLANS.map(({ where, who, plans }) => (
-            <div className="kind" key={where}>
-              <div>
+          <p className="lead">Choose how many days, or make your own plan.</p>
+          <div className="kinds">
+            {PLANS.map(({ where, days, note }) => (
+              <div className="kind" key={where}>
                 <h3 className="t">{where}.</h3>
-                <p className="lead">{who}</p>
+                <ul className="days" aria-label="Days a week">
+                  {days.map((n) => (
+                    <li className="t" key={n}>
+                      {n}
+                    </li>
+                  ))}
+                </ul>
+                <p>{note}</p>
               </div>
-              <ul className="plans-list">
-                {plans.map(([title, days]) => (
-                  <li key={title}>
-                    <span>{title}</span>
-                    <span className={`pips p${days}`} aria-hidden="true">
-                      {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-                        <i key={n} />
-                      ))}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+            ))}
+          </div>
           <p className="note">Ready plans are not medical advice, and no coach has checked them. If something hurts, stop.</p>
         </div>
       </section>
 
-      <section aria-label="What matters">
-        <ul className="wrap matters">
-          {matters.map(([name, text]) => (
-            <li key={name}>
-              <h2 className="t">{name}</h2>
-              <p className="lead">{text}</p>
-            </li>
-          ))}
-        </ul>
+      <section aria-labelledby="yours">
+        <div className="wrap">
+          <h2 className="t" id="yours">
+            Yours alone.
+          </h2>
+          <p className="lead">Free, no account, no ads. Your workouts stay on your phone, and it works without internet.</p>
+          <p className="note">Only the 3D view of an exercise needs internet, the first time.</p>
+        </div>
       </section>
 
       <section className="install" aria-labelledby="install">
@@ -177,21 +166,13 @@ export default function Home() {
             Open source.
           </h2>
           <p className="lead">Anyone can read the code, and help.</p>
-          <ul className="doors">
-            <li>
-              <a href={CODE_URL}>
-                <strong>See the source code</strong>
-              </a>
-            </li>
-            <li>
-              <a href={`${CODE_URL}/blob/main/CONTRIBUTING.md`}>
-                <strong>Contribute on GitHub</strong>
-              </a>
-            </li>
-          </ul>
-          <p className="small-links">
-            <a href={ISSUES_URL}>Report a problem</a>
-            <a href={`${CODE_URL}/blob/main/LICENSE`}>MIT licence</a>
+          <p className="actions">
+            <a className="src" href={CODE_URL}>
+              See the source code
+            </a>
+            <a className="src" href={`${CODE_URL}/blob/main/CONTRIBUTING.md`}>
+              Contribute on GitHub
+            </a>
           </p>
         </div>
       </section>

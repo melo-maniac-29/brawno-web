@@ -111,50 +111,72 @@ test('a workout link that is cut off or odd offers no way into the app', async (
   }
 });
 
-/** How much of each screen of the story can be seen: true when nothing cuts it away. */
-const whole = (page: Page) => page.locator('.story .screen').evaluateAll((all) => all.map((e) => getComputedStyle(e).clipPath === 'none'));
-
-test('without movement the story is four whole screens, each beside its words', async ({ page }) => {
+test('without movement the story is four whole steps, one under the other', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const width of [390, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
+  for (const [width, height] of [[390, 844], [1440, 900]] as const) {
+    await page.setViewportSize({ width, height });
     await page.goto('/');
-    expect(await whole(page)).toEqual([true, true, true, true]);
-    const tops = await page.locator('.story .screen').evaluateAll((all) => all.map((e) => e.getBoundingClientRect().top));
-    expect([...tops].sort((a, b) => a - b)).toEqual(tops);
-    expect(new Set(tops).size).toBe(4);
+    const steps = await page.locator('.moment').evaluateAll((all) =>
+      all.map((e) => ({ position: getComputedStyle(e).position, top: e.getBoundingClientRect().top, bottom: e.getBoundingClientRect().bottom, spill: e.scrollHeight - e.clientHeight })),
+    );
+    expect(steps).toHaveLength(4);
+    steps.forEach((step, i) => {
+      expect(step.position).toBe('relative');
+      // About one screen high, and nothing cut off.
+      expect(step.bottom - step.top).toBeGreaterThan(height * 0.75);
+      expect(step.bottom - step.top).toBeLessThan(height * 1.3);
+      expect(step.spill).toBeLessThanOrEqual(1);
+      if (i) expect(step.top).toBeCloseTo(steps[i - 1]!.bottom, 0);
+    });
   }
 });
 
-test('on a wide screen the stage stays and the screen changes as the words pass', async ({ page }) => {
+test('each step of the story holds the whole screen until the next one covers it', async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [390, 700]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const story = await page.locator('.story').evaluate((e) => e.getBoundingClientRect().top + scrollY);
+    for (const [i, name] of ['open', 'lift', 'rest'].entries()) {
+      await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), story + i * height * 1.4 + height * 0.2);
+      const at = await page.evaluate(([w, h]) => [2, h! - 3].map((y) => document.elementFromPoint(w! / 2, y)?.closest('.moment')?.className), [width, height]);
+      for (const top of at) expect(top).toContain(`s-${name}`);
+    }
+  }
+});
+
+test('the weight counts only through weights that exist, and ends on the one lifted', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  const second = page.locator('.story .screen').nth(1);
-  const clip = () => second.evaluate((e) => getComputedStyle(e).clipPath);
-  await page.locator('.story .words').first().evaluate((e) => e.scrollIntoView({ block: 'center' }));
-  expect(await clip()).toContain('58% 0%');
-  await page.locator('.story .words').nth(1).evaluate((e) => e.scrollIntoView({ block: 'center' }));
-  await expect.poll(clip).toContain('0% 0%');
-  // Pinned: the screen is where it was while the next words passed.
-  const at = (await second.boundingBox())!.y;
-  await page.mouse.wheel(0, 200);
-  await page.waitForTimeout(200);
-  expect((await second.boundingBox())!.y).toBeCloseTo(at, 0);
+  const kg = () => page.locator('.story .kg').evaluate((e) => getComputedStyle(e, '::after').content);
+  const story = await page.locator('.story').evaluate((e) => e.getBoundingClientRect().top + scrollY);
+  const seen = new Set<string>();
+  for (let y = 0; y <= 2000; y += 40) {
+    await page.evaluate((to) => scrollTo({ top: to, behavior: 'instant' }), story + y);
+    seen.add(await kg());
+  }
+  expect([...seen].filter((s) => !['"40"', '"42.5"', '"45"', '"47.5"'].includes(s))).toEqual([]);
+  expect(seen.size).toBeGreaterThan(2);
+  expect(await kg()).toBe('"47.5"');
 });
 
-test('the day of the story fills red and gets its tick at the end', async ({ page }) => {
+test('the day of the story fills in and gets its tick at the end', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  const block = page.locator('.story .week li:nth-child(3) .block');
-  await block.evaluate((e) => e.scrollIntoView({ block: 'center' }));
-  await page.mouse.wheel(0, 300);
-  await expect.poll(() => block.evaluate((e) => getComputedStyle(e, '::before').backgroundColor)).toMatch(/^rgb\(2[24]\d, /);
-  await expect(page.locator('.story .week li:nth-child(3) .done-mark')).toBeVisible();
+  const day = page.locator('.story .week li:nth-child(3)');
+  const filled = () => day.locator('.block').evaluate((e) => getComputedStyle(e, '::after').transform);
+  const story = await page.locator('.story').evaluate((e) => e.getBoundingClientRect().top + scrollY);
+  await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), story + 3 * 900 * 1.4 - 100);
+  expect(await filled()).not.toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+  await page.locator('.story').evaluate((e) => scrollTo({ top: e.getBoundingClientRect().bottom + scrollY - innerHeight, behavior: 'instant' }));
+  await expect.poll(filled).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+  await expect(day.locator('.done-mark')).toHaveCSS('opacity', '1');
+  await expect(page.locator('.s-done')).not.toContainText('of 6');
 });
 
-test('every ready plan is named, and there is no picture but the logo', async ({ page }) => {
+test('each kind of plan shows the days one can choose, and there is no picture but the logo', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.plans-list li')).toHaveCount(24);
-  await expect(page.getByText('Gentle start, 3 days')).toBeVisible();
+  const days = await page.locator('.days').evaluateAll((all) => all.map((u) => [...u.children].map((li) => li.textContent).join('')));
+  expect(days).toEqual(['123456', '12345', '1234', '3']);
   expect(await page.locator('img').evaluateAll((all) => all.map((i) => i.getAttribute('src')))).toEqual(['/img/icon.svg']);
 });
 

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { CODE_URL, SITE_URL } from '../lib/site';
+import { colours } from '../lib/colours';
+import { CODE_URL, ISSUES_URL, SITE_URL } from '../lib/site';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -10,10 +11,11 @@ export const metadata: Metadata = {
   icons: { icon: '/img/icon.svg', apple: '/img/touch.png' },
 };
 
+const { dark, light } = colours();
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#0b0c0d' },
-    { media: '(prefers-color-scheme: light)', color: '#f5f5f3' },
+    { media: '(prefers-color-scheme: dark)', color: dark.bg },
+    { media: '(prefers-color-scheme: light)', color: light.bg },
   ],
 };
 
@@ -53,6 +55,9 @@ export default function Layout({ children }: { children: ReactNode }) {
                 </li>
                 <li>
                   <a href="/licences">Licences</a>
+                </li>
+                <li>
+                  <a href={ISSUES_URL}>Report a problem</a>
                 </li>
               </ul>
             </nav>

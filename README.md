@@ -61,7 +61,10 @@ fixed pages.
 
 - The address, the download link and what the released app can do: `lib/site.ts`. Without `RELEASE_URL` the
   site says "Coming soon".
-- The ready plans on the home page are a copy of the app's titles: `lib/plans.ts`.
+- The home page says which ready plans there are (`lib/plans.ts`), copied by hand from the app's
+  `assets/plans`: no test can compare them here, so look again whenever the app's plans change.
+- Colours are the custom properties at the top of `app/globals.css`, named by role. `tool/og.mjs` and the
+  browser's bar read them from there: after a change, `npm run icons` draws the share pictures again.
 - The screens in `app/ui/screens.tsx` show only what the released app does. After a release, look at them again.
 - Exercise names, logo and privacy notice come from the app: `node tool/sync-app.mjs <app checkout>`,
   then `npm run icons`.
