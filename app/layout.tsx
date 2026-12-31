@@ -49,6 +49,9 @@ export default function Layout({ children }: { children: ReactNode }) {
                   <a href="/privacy">Privacy</a>
                 </li>
                 <li>
+                  <a href="/rules">Rules</a>
+                </li>
+                <li>
                   <a href="/delete-account">Delete account</a>
                 </li>
                 <li>

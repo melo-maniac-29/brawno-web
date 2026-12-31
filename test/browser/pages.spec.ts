@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { HOSTILE_ID, PLAN_ID } from '../fixtures';
 
 const missing = ['/u/nobody', '/p/x', '/nothing-here'];
-const pages = ['/', '/privacy', '/delete-account', '/licences', '/u/meera_p', '/u/nobody', `/p/${PLAN_ID}`, `/p/${HOSTILE_ID}`, '/p/x', '/t/ABCD2345', '/t/nope', '/open', '/nothing-here'];
+const pages = ['/', '/privacy', '/rules', '/delete-account', '/licences', '/u/meera_p', '/u/nobody', `/p/${PLAN_ID}`, `/p/${HOSTILE_ID}`, '/p/x', '/t/ABCD2345', '/t/nope', '/open', '/nothing-here'];
 
 /** Errors and requests to anywhere else, collected while a page is used. */
 function watch(page: Page, origin: string) {
