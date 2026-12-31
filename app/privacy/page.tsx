@@ -28,7 +28,9 @@ export default function Privacy() {
       <div>
         <h2 id="this-website">This website</h2>
         <p>
-          It sets no cookies, has no analytics and loads nothing from other sites. It runs on Cloudflare Pages, so{' '}
+          It sets no cookies, has no analytics and loads nothing from other sites. If you press Light or Dark, your browser
+          keeps that choice on your device, and it remembers for one visit that the opening picture was shown. Neither is
+          sent anywhere. It runs on Cloudflare Pages, so{' '}
           <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> receives your network address and handles the
           request. To show a shared plan or a profile, the site asks Brawno&#8217;s service for it, and may keep the
           answer for up to two minutes.

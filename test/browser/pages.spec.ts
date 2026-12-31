@@ -4,6 +4,12 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { HOSTILE_ID, PLAN_ID } from '../fixtures';
 
+// The loader shows once a visit. Its own tests see to it; the others look at the page.
+const seen = () => sessionStorage.setItem('seen', '1');
+test.beforeEach(async ({ page }, info) => {
+  if (!info.title.startsWith('the loader')) await page.addInitScript(seen);
+});
+
 const missing = ['/u/nobody', '/p/x', '/nothing-here'];
 const pages = ['/', '/privacy', '/delete-account', '/licences', '/u/meera_p', '/u/nobody', `/p/${PLAN_ID}`, `/p/${HOSTILE_ID}`, '/p/x', '/t/ABCD2345', '/t/nope', '/w/ABC234XYZ', '/w/nope', '/open', '/nothing-here'];
 
@@ -86,7 +92,7 @@ const SCENES = ['dawn', 'morning', 'noon', 'dusk', 'done', 'night'];
 test('the first screen of a phone says what it is, offers the app and shows the sun and the phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  for (const part of [page.getByRole('heading', { level: 1 }), page.getByRole('link', { name: 'Download for Android' }).first(), page.getByText('For Android 12 or newer').first()]) {
+  for (const part of [page.getByRole('heading', { level: 1 }), page.getByRole('link', { name: 'Get Brawno' }).first(), page.getByText('For Android phones').first()]) {
     await expect(part).toBeInViewport();
   }
   await expect(page.locator('.dawn .phone')).toBeInViewport({ ratio: 0.3 });
@@ -101,7 +107,8 @@ test('without movement each time of day is its own whole scene, one under the ot
   for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await page.setViewportSize({ width, height });
     await page.goto('/');
-    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+    // The root's colour changes with the scroll; nothing moves.
+    expect(await page.evaluate(() => document.getAnimations().filter((a) => (a as CSSAnimation).animationName !== 'canvas').length)).toBe(0);
     const scenes = await page.locator('.scene').evaluateAll((all) =>
       all.map((e) => ({ name: e.classList[1], position: getComputedStyle(e).position, top: e.getBoundingClientRect().top, bottom: e.getBoundingClientRect().bottom, spill: e.scrollHeight - e.clientHeight })),
     );
@@ -158,7 +165,7 @@ test('the weight goes up, the set gets its tick, the clock runs out and the day 
 test('there is one star for each workout of a year, and all are lit at the end', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.stars circle')).toHaveCount(156);
-  await expect(page.getByText('Three a week makes 156 in a year')).toBeAttached();
+  await expect(page.getByText('a year has 156 of them')).toBeAttached();
   await at(page, 100);
   await expect.poll(() => page.locator('.stars g').evaluateAll((all) => all.filter((g) => getComputedStyle(g).opacity !== '1').length)).toBe(0);
 });
@@ -175,7 +182,7 @@ test('every choice of days and place shows the ready plans for it, and every pla
       expect(titles.length > 0).toBe(none === 0);
       expect(none).toBeLessThanOrEqual(1);
       for (const title of titles) seen.add(title);
-      for (const card of await page.locator('article.choice:visible').all()) await expect(card.locator('li')).toHaveCount(days);
+      for (const card of await page.locator('article.choice:visible').all()) await expect(card.locator(':scope > ul > li')).toHaveCount(days);
     }
   }
   expect([...seen].sort()).toEqual(plans.map((p) => p.title).sort());
@@ -288,7 +295,8 @@ test('the home page of a first visit on a phone is under 300 KB and has no pictu
 
 test('the delete page has no button until deleting on the web works', async ({ page }) => {
   await page.goto('/delete-account');
-  await expect(page.getByRole('button')).toHaveCount(0);
+  // The one button of this page is the light switch in the header and the footer.
+  await expect(page.locator('button:not([data-switch])')).toHaveCount(0);
 });
 
 // The stand-in has this profile only the first time it is asked.
@@ -310,4 +318,85 @@ test('the headers are the ones we mean', async ({ request }) => {
     expect(headers['set-cookie']).toBeUndefined();
   }
   expect((await request.get('/.well-known/assetlinks.json')).headers()['content-type']).toContain('application/json');
+});
+
+test('light or dark follows the device until chosen, and the choice stays on the next page', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await page.goto('/');
+  const ground = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const light = await ground();
+  const button = page.locator('header.site [data-switch]');
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  expect(await ground()).not.toBe(light);
+  await expect(page.locator('footer.site [data-switch]')).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/privacy');
+  expect(await ground()).not.toBe(light);
+  expect(await page.locator('meta[name=theme-color]').first().getAttribute('content')).toBe('#0b1020');
+  await page.locator('header.site [data-switch]').press('Enter');
+  expect(await ground()).toBe(light);
+});
+
+test.describe('without scripts', () => {
+  test.use({ javaScriptEnabled: false });
+  test('there is no switch and no loader, and the page is whole', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('[data-switch]').first()).toBeHidden();
+    await expect(page.locator('.loader')).toBeHidden();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  });
+});
+
+test('the loader shows once a visit, leaves by itself, and not again', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.loader')).toBeHidden({ timeout: 3000 });
+  await page.reload();
+  expect(await page.locator('.loader').isVisible()).toBe(false);
+});
+
+test('the loader ends at once on a key, and is never shown to who asks for less movement', async ({ page, browser }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.keyboard.press('Tab');
+  expect(await page.locator('.loader').isVisible()).toBe(false);
+  const still = await browser.newPage({ reducedMotion: 'reduce' });
+  await still.goto('http://127.0.0.1:8788/', { waitUntil: 'domcontentloaded' });
+  expect(await still.locator('.loader').isVisible()).toBe(false);
+  await still.close();
+});
+
+test('the footer of every page leads to the app, the project and the small print', async ({ page }) => {
+  for (const path of ['/', '/privacy', '/u/meera_p']) {
+    await page.goto(path);
+    for (const name of ['How to install', 'Releases', 'Source code', 'Report a problem', 'Contribute', 'Privacy', 'Delete account', 'Licences']) {
+      await expect(page.locator('footer.site').getByRole('link', { name })).toBeVisible();
+    }
+  }
+});
+
+test('the weights of the hills only ever go where the numbers go', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.chart text')).toHaveText(['30 kg', '45 kg', '50 kg']);
+});
+
+test('past either end of a page is the colour that is at that end, in light and dark', async ({ page }) => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    for (const [path, first] of [['/', '.scene.dawn'], ['/privacy', 'body'], ['/u/meera_p', 'body']] as const) {
+      await page.goto(path);
+      const colour = (selector: string) => page.locator(selector).evaluate((e) => getComputedStyle(e).backgroundColor);
+      expect(await colour('html')).toBe(await colour(first));
+      await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+      await expect.poll(() => colour('html')).toBe(await colour('footer.site'));
+      await expect(page.locator('html')).toHaveCSS('overscroll-behavior-y', 'none');
+    }
+  }
+});
+
+test('"See how it works" goes to the first step of the day', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'See how it works' }).click();
+  await expect(page.getByRole('heading', { name: 'Your day is waiting.' })).toBeInViewport();
+  await expect.poll(() => page.evaluate(() => document.querySelector('.scene.morning')!.contains(document.elementFromPoint(100, 450)))).toBe(true);
 });

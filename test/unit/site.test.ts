@@ -11,7 +11,7 @@ describe.each(pages)('%s', (file) => {
   const text = read(file);
 
   it('runs and styles nothing inline', () => {
-    expect(text).not.toMatch(/<script(?![^>]*\ssrc="\/link\.js")/);
+    expect(text).not.toMatch(/<script(?![^>]*\ssrc="\/(?:link|theme)\.js")/);
     expect(text).not.toMatch(/<style|\sstyle="|\son[a-z]+="/);
   });
 
@@ -37,7 +37,7 @@ it('shows "coming soon" and no download link while there is no release', () => {
   if (RELEASE_URL) expect(home).toContain(`href="${RELEASE_URL}"`);
   else {
     expect(home).toContain('Coming soon');
-    expect(home).not.toContain('Download for Android');
+    expect(home).not.toContain('Get Brawno');
   }
 });
 

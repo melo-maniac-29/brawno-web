@@ -7,9 +7,9 @@ export const PLAN_COUNT = plans.length;
 const DAY = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 export const KINDS = [
-  ['lift', 'Already lifting'],
+  ['lift', 'I already lift'],
   ['new', 'New to the gym'],
-  ['db', 'Two dumbbells'],
+  ['db', 'Two dumbbells at home'],
   ['none', 'No equipment'],
   ['gentle', 'Gentle start'],
 ] as const;
@@ -18,7 +18,6 @@ const kindOf = (p: (typeof plans)[number]) =>
   p.id.includes('steady') ? 'gentle' : p.place === 'dumbbells' ? 'db' : p.place === 'none' ? 'none' : p.id.endsWith('-start') ? 'new' : 'lift';
 
 const DAYS = [1, 2, 3, 4, 5, 6];
-const listed = (all: number[]) => (all.length > 1 ? `${all.slice(0, -1).join(', ')} or ${all.at(-1)}` : `${all[0]}`);
 
 export function Choose() {
   return (
@@ -53,25 +52,31 @@ export function Choose() {
                 <li key={w.day}>
                   <b>{DAY[w.day]}</b>
                   <strong>{w.name}</strong>
-                  <span>
-                    {w.first.join(', ')}
-                    {w.more > 0 && ` and ${w.more} more`}
-                  </span>
+                  <ol>
+                    {w.exercises.map((name, i) => (
+                      <li key={i}>{name}</li>
+                    ))}
+                  </ol>
                   <em>About {w.minutes} min</em>
                 </li>
               ))}
             </ul>
           </article>
         ))}
-        {KINDS.map(([kind, name]) => {
+        {KINDS.flatMap(([kind]) => {
           const has = DAYS.filter((n) => plans.some((p) => p.days === n && kindOf(p) === kind));
-          const not = DAYS.filter((n) => !has.includes(n));
-          return (
-            <p className={`choice none-ready ${kind} ${not.map((n) => `d${n}`).join(' ')}`} key={kind}>
-              {name} has ready plans for {listed(has)} {has.length === 1 && has[0] === 1 ? 'day' : 'days'} a week. Pick {has.length > 1 ? 'one of those' : 'that'}, or make your own.
-            </p>
-          );
+          return DAYS.filter((n) => !has.includes(n)).map((n) => {
+            const near = has.reduce((best, h) => (Math.abs(h - n) < Math.abs(best - n) ? h : best));
+            return (
+              <p className={`choice none-ready ${kind} d${n}`} key={`${kind}${n}`}>
+                There is no ready plan for {n} {n === 1 ? 'day' : 'days'} here. Try {near}, or make your own in the app.
+              </p>
+            );
+          });
         })}
+        <p className="choice about gentle d1 d2 d3 d4 d5 d6">
+          For when you are unsure, or it has been a while. A chair, a wall and a kitchen counter are enough.
+        </p>
       </div>
     </div>
   );

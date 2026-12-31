@@ -152,7 +152,8 @@ describe('what people typed', () => {
     ['plan', () => plan(HOSTILE_ID)],
   ])('is escaped everywhere on a %s', async (_, make) => {
     const { text } = await make();
-    expect(text).not.toMatch(/<script|<img src=x|onerror=alert\(\d\)>|[\u202a-\u202e]/);
+    // The one script is ours.
+    expect(text.replace('<script src="/theme.js"></script>', '')).not.toMatch(/<script|<img src=x|onerror=alert\(\d\)>|[\u202a-\u202e]/);
     expect(text).not.toMatch(/="[^"]*"onmouseover/);
     expect(text).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
   });

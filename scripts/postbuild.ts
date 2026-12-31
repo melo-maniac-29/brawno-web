@@ -18,11 +18,13 @@ const once = (page: string) => {
 };
 const strip = (page: string) =>
   once(page)
-    // Our own script is the one that stays.
-    .replace(/<script(?![^>]*src="\/link\.js")[^>]*>[\s\S]*?<\/script>/g, '')
+    // Our own scripts are the ones that stay.
+    .replace(/<script(?![^>]*src="\/(?:link|theme)\.js")[^>]*>[\s\S]*?<\/script>/g, '')
     .replace(/<link[^>]*as="script"[^>]*>/g, '')
     .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<meta name="next-size-adjust"[^>]*>/g, '');
+    .replace(/<meta name="next-size-adjust"[^>]*>/g, '')
+    // Last in the head: it reads the style sheet, and runs before anything is painted.
+    .replace('</head>', '<script src="/theme.js"></script></head>');
 
 for (const file of files.filter((f) => f.endsWith('.html'))) {
   await writeFile(join(OUT, file), strip(await readFile(join(OUT, file), 'utf8')));
@@ -33,7 +35,7 @@ const head = shell.match(/<head>([\s\S]*?)<\/head>/)?.[1] ?? '';
 const body = shell.match(/<body>([\s\S]*?)<\/body>/)?.[1] ?? '';
 const [before, after] = body.split('__CONTENT__');
 if (before === undefined || after === undefined) throw new Error('The shell page has no place for content');
-const links = (head.match(/<(link|meta name="theme-color")[^>]*>/g) ?? []).join('');
+const links = (head.match(/<(link|meta name="theme-color")[^>]*>|<script src="\/theme\.js"><\/script>/g) ?? []).join('');
 if (!links.includes('rel="stylesheet"')) throw new Error('The shell page has no style sheet');
 const parts = { head: links, before, after };
 const build = createHash('sha256').update(JSON.stringify(parts)).update(await readFile('data/exercises.json')).digest('hex').slice(0, 12);
@@ -45,7 +47,7 @@ await writeFile(
 // Next's scripts, the data they would load, and the shell.
 for (const file of files) {
   const name = file.split('/').pop() ?? '';
-  if (/\.(js|map|txt)$/.test(name) && !['robots.txt', 'link.js', 'fonts/OFL.txt'].includes(file) && name !== 'OFL.txt') {
+  if (/\.(js|map|txt)$/.test(name) && !['robots.txt', 'link.js', 'theme.js', 'fonts/OFL.txt'].includes(file) && name !== 'OFL.txt') {
     await rm(join(OUT, file), { force: true });
   }
 }

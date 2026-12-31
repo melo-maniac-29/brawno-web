@@ -79,7 +79,7 @@ export function Today() {
 
 export function OneSet() {
   return (
-    <Phone kind="p-set" label="One set of the lat pulldown: 47.5 kilograms, 10 times. Last time it was 45 kilograms. The first set is ticked. There are round buttons for less and more, and a Done button.">
+    <Phone kind="p-set" label="One set of the lat pulldown: 47.5 kilograms, 10 times. Last time it was 45 kilograms. Last time: 45 kilograms, 10 times in every set, so it suggests 47.5. The first set is ticked. There are round buttons for less and more, and a Done button.">
       <div className="body">
         <p className="bar">
           <span>1 of 6</span>
@@ -87,6 +87,17 @@ export function OneSet() {
         </p>
         <p className="name">Lat pulldown</p>
         <p className="quiet">Hands wide, thighs under the pads. Pull the bar to your upper chest, then let it back slowly.</p>
+        <div className="lasttime">
+          <p>Last time</p>
+          <p className="three-sets">
+            <span>45 × 10</span>
+            <span>45 × 10</span>
+            <span>45 × 10</span>
+          </p>
+          <p>
+            <b>10 every time. Try 47.5 kg.</b>
+          </p>
+        </div>
         <p className="sets">
           <span className="one">
             <span className="was">Set 1</span>

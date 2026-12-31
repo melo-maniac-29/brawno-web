@@ -1,20 +1,24 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import { colours } from '../lib/colours';
 import exercises from '../data/exercises.json';
-import { CODE_URL, ISSUES_URL, RELEASE_URL, RELEASES_URL, SITE_URL } from '../lib/site';
+import { CODE_URL, ISSUES_URL, RELEASE_URL, RELEASES_URL, SITE_CODE_URL, SITE_URL } from '../lib/site';
+import { Edge, GitHubMark } from './ui/drawings';
+import { Logo } from './ui/logo';
 import { Done, OneSet, Rest, Today } from './ui/phone';
 import { Choose, PLAN_COUNT } from './ui/plans';
 import { Hills, Stars, WORKOUTS } from './ui/scenery';
 
-const title = 'Brawno: walk in knowing what to do';
+const title = 'Brawno: know what to do at the gym';
+export const viewport: Viewport = { themeColor: colours().dark.deep };
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
     siteName: 'Brawno',
     title,
-    description: 'A plan, every exercise shown, and what you lifted last time. At the gym or at home. Free, no account.',
+    description: 'No plan in your head? No problem. Brawno tells you the exercise, the weight and when to go again. At the gym or at home.',
     url: SITE_URL,
-    images: [{ url: '/og/home.jpg', width: 1200, height: 630, alt: 'Walk in knowing what to do. Brawno.' }],
+    images: [{ url: '/og/home.jpg', width: 1200, height: 630, alt: 'Walk in. Know what to do. Brawno.' }],
   },
   twitter: { card: 'summary_large_image' },
 };
@@ -26,78 +30,75 @@ const moments = [
   {
     time: 'morning',
     when: 'Before you go',
-    name: 'Open it.',
-    text: 'Your day is already there: what to do, how heavy last time, and how long it takes.',
+    name: 'Your day is waiting.',
+    text: 'Open the app and today is there: which exercises, how heavy last time, how long it takes.',
     phone: <Today />,
-    note: ['Your week', 'Monday is done. Today and Friday to go.'],
   },
   {
     time: 'noon',
     when: 'At the machine',
-    name: 'One set at a time.',
-    text: 'Your numbers are filled in. Change them if you like, then tap Done.',
+    name: 'Just this one set.',
+    text: 'The weight and the count are filled in from last time. Lifted something else? Change it. Then tap Done.',
     phone: <OneSet />,
-    note: ['Machine taken?', 'Swap the exercise with one tap.'],
+    note: ['Someone on your machine?', 'Swap the exercise in one tap.'],
   },
   {
     time: 'dusk',
     when: 'Between two sets',
-    name: 'Watch the sun go down.',
-    text: 'When it is gone, go again. Allow notifications, and your phone tells you, even in your pocket.',
+    name: 'Rest until the sun is down.',
+    text: 'No clock to watch. Allow notifications, put the phone away, and it tells you when to go again.',
     phone: <Rest />,
-    note: ['Rest is over', 'Lat pulldown, set 3. 47.5 kg, 10 times.'],
+    note: ['Rest is over.', 'Lat pulldown, set 3: 47.5 kg, 10 times.'],
   },
   {
     time: 'done',
     when: 'On your way out',
-    name: 'Done.',
-    text: 'See what you did and your new bests. And you know what comes next.',
+    name: 'Done. Go home proud.',
+    text: 'You see what you did, what you lifted for the first time, and what comes next.',
     phone: <Done />,
-    note: ['Lat pulldown', '45 kg last time, 47.5 kg today.'],
   },
 ] as const;
 
-const example = [30, 30, 32.5, 35, 35, 37.5, 40, 42.5, 42.5, 45, 47.5, 50];
+const example = [30, 35, 32.5, 37.5, 40, 37.5, 40, 45, 42.5, 47.5, 45, 50];
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 // The times done at that weight, the last set of the month.
-const times = [8, 10, 8, 6, 8, 8, 6, 6, 8, 8, 6, 5];
-// The hills of the graph: each month the top of a slope, over its column, as high as its weight.
-const top = (kg: number) => 560 - (kg - 25) * 19;
-const points = example.map((kg, i) => [i * 120 + 60, top(kg)] as const);
+const times = [8, 6, 10, 8, 6, 10, 8, 6, 8, 6, 8, 5];
+// The hills of the graph: a smooth line through each month's weight that never goes past one (a monotone curve).
+const points = example.map((kg, i) => [i * 120 + 60, 560 - (kg - 25) * 19] as const);
+const rise = points.slice(1).map(([, y], i) => (y - points[i]![1]) / 120);
+const slope = points.map((_, i) => {
+  const [a = 0, b = 0] = [rise[i - 1], rise[i]];
+  return a * b > 0 ? (2 * a * b) / (a + b) : 0;
+});
 const ridge = (drop: number) =>
   `M0 ${points[0]![1] + drop}H60${points
     .slice(1)
-    .map(([x, y], i) => `C${x - 60} ${points[i]![1] + drop} ${x - 60} ${y + drop} ${x} ${y + drop}`)
+    .map(([x, y], i) => `C${x - 80} ${points[i]![1] + slope[i]! * 40 + drop} ${x - 40} ${y - slope[i + 1]! * 40 + drop} ${x} ${y + drop}`)
     .join('')}H1440V600H0z`;
+// The weights written large on the graph: the first, one in the middle and the last.
+const written = [0, 7, 11];
 
-const marquee = [
-  ['Lat pulldown', 'Goblet squat', 'Bench press', 'Romanian deadlift', 'Push-up', 'Seated cable row'],
-  ['Hip thrust', 'Front plank', 'Shoulder press', 'Split squat', 'Dumbbell curl', 'Face pull'],
-  ['Bird dog', 'Leg press', 'Calf raise', 'Glute bridge', 'Wall sit', 'Dead bug'],
-];
+const names = ['Goblet squat', 'Bench press', 'Lat pulldown', 'Push-up', 'Hip thrust', 'Front plank', 'Dumbbell curl', 'Bird dog'];
 
-function Get() {
-  return RELEASE_URL ? (
+/** The one button of the page, and beside it where to go instead. */
+function Get({ second }: { second?: boolean }) {
+  return (
     <>
       <p className="go">
-        <a className="b" href={RELEASE_URL}>
-          Download for Android
-        </a>
-        <a className="src" href={CODE_URL}>
-          See the source code
-        </a>
+        {RELEASE_URL ? (
+          <a className="b" href={RELEASE_URL}>
+            Get Brawno
+          </a>
+        ) : (
+          <strong>Coming soon</strong>
+        )}
+        {second && (
+          <a className="src" href="#how">
+            See how it works
+          </a>
+        )}
       </p>
-      <p className="small">Free. No account. For Android 12 or newer.</p>
-    </>
-  ) : (
-    <>
-      <p className="go">
-        <strong>Coming soon</strong>
-        <a className="src" href={CODE_URL}>
-          See the source code
-        </a>
-      </p>
-      <p className="small">Free. No account. For Android 12 or newer.</p>
+      <p className="small">Free. No ads. No account needed. For Android phones.</p>
     </>
   );
 }
@@ -105,21 +106,29 @@ function Get() {
 export default function Home() {
   return (
     <>
+      <div className="loader" aria-hidden="true">
+        <Logo id="o-load" />
+      </div>
       <div className="story">
+        {/* Where "See how it works" goes: the first step of the day. */}
+        <span id="how" />
         <div className="stage">
           <section className="scene dawn">
             <i className="sun" />
             <Hills />
             <div className="words">
-              <h1>Walk in knowing what to do.</h1>
-              <p>A plan, every exercise shown, and what you lifted last time.</p>
-              <Get />
+              <h1>
+                Walk in. <br />
+                Know what to do.
+              </h1>
+              <p>No plan in your head? No problem. Brawno tells you the exercise, the weight and when to go again. At the gym or at home.</p>
+              <Get second />
               <ul className="facts">
                 <li>
-                  <b>{PLAN_COUNT}</b> ready plans
+                  <b>{PLAN_COUNT}</b> plans ready to start
                 </li>
                 <li>
-                  <b>{EXERCISES}</b> exercises shown
+                  <b>{EXERCISES}</b> exercises, each with a picture
                 </li>
                 <li>
                   <b>0</b> ads
@@ -128,7 +137,7 @@ export default function Home() {
             </div>
             <Today />
           </section>
-          {moments.map(({ time, when, name, text, phone, note }) => (
+          {moments.map(({ time, when, name, text, phone, ...rest }) => (
             <section className={`scene ${time}`} key={time}>
               <i className="sun" />
               <Hills />
@@ -138,9 +147,11 @@ export default function Home() {
                 <p>{text}</p>
               </div>
               {phone}
-              <p className="side">
-                <b>{note[0]}</b> {note[1]}
-              </p>
+              {'note' in rest && (
+                <p className="side">
+                  <b>{rest.note[0]}</b> {rest.note[1]}
+                </p>
+              )}
             </section>
           ))}
           <section className="scene night">
@@ -149,72 +160,62 @@ export default function Home() {
             <Hills />
             <div className="words">
               <h2>Every star is a day you went.</h2>
-              <p>Three a week makes {WORKOUTS} in a year. Brawno remembers them all, on your phone.</p>
+              <p>Go three times a week and a year has {WORKOUTS} of them. Missed some? The sky does not count those.</p>
             </div>
           </section>
         </div>
       </div>
 
       <section className="part hill choosing" aria-labelledby="days">
+        <Edge />
         <div className="wrap">
           <div className="two">
-            <h2 id="days">How many days a week?</h2>
-            <p>There are {PLAN_COUNT} ready plans. Pick one, change what you like, or make your own.</p>
+            <h2 id="days">How many days have you got?</h2>
+            <p>Even one is a start. Pick a number, and here is your week.</p>
           </div>
           <Choose />
-          <p className="small">Ready plans are not medical advice, and no coach has checked them. If something hurts, stop.</p>
+          <p className="after">Swap any exercise, move any day, or build your own from nothing.</p>
+          <p className="small">No coach or doctor has checked these plans. If something hurts, stop.</p>
         </div>
       </section>
 
       <section className="part see" aria-labelledby="see">
         <div className="wrap two">
           <div>
-            <h2 id="see">Never done it? See it first.</h2>
-            <p>
-              The app shows {EXERCISES} exercises, each with the muscles it works and, for most, the mistakes people often
-              make. Every exercise in the ready plans also says how to do it.
-            </p>
-          </div>
-          <div className="card">
+            <h2 id="see">First time? Nobody has to know.</h2>
+            <p>See the exercise before you try it, which muscles it works, and what people often get wrong.</p>
             <h3>Lat pulldown</h3>
             <p>Take the bar, hands wide, then sit with your thighs under the pads. Pull it to your upper chest, then return slowly.</p>
-            <p>
-              <b>Works</b> lats, upper back, biceps
-            </p>
-            <p>
-              <b>Watch for</b>
-            </p>
-            <ul>
-              <li>Leaning far back</li>
-              <li>Bar stops too high</li>
-              <li>Shoulders creep up to the ears</li>
-            </ul>
+            <p>Watch for: leaning far back, stopping the bar too high, shoulders creeping up to the ears.</p>
           </div>
-        </div>
-        <div className="lines-of-names" aria-hidden="true">
-          {marquee.map((row) => (
-            <p className="mq" key={row[0]}>
-              {row.map((n) => (
-                <span key={n}>{n}</span>
-              ))}
-            </p>
-          ))}
+          <ul className="names" aria-hidden="true">
+            {names.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className="part hill graph" aria-labelledby="graph">
+      <section className="part graph" aria-labelledby="graph">
         <div className="wrap">
           <h2 id="graph">These hills are your bench press.</h2>
-          <p>Brawno draws this from your own sets. Here is an example year. Each dot is the last set of a month: from 30 kg in January to 50 kg in December.</p>
+          <p>Every set you save adds to the line. An example year: 30 kg in January, 50 kg in December.</p>
         </div>
-        <svg viewBox="0 0 1440 600" preserveAspectRatio="none" aria-hidden="true">
-          <path className="h1" d={ridge(0)} />
-          <path className="h2" d={ridge(90)} />
-          <path className="h3" d={ridge(180)} />
-          <path className="dots" vectorEffect="non-scaling-stroke" d={points.slice(0, -1).map(([x, y]) => `M${x} ${y}h0`).join('')} />
-          {/* The last dot is the sun of the year. */}
-          <path className="dots last" vectorEffect="non-scaling-stroke" d={`M${points.at(-1)!.join(' ')}h0`} />
-        </svg>
+        <div className="chart" aria-hidden="true">
+          <svg viewBox="0 0 1440 600" preserveAspectRatio="none">
+            <path className="h1" d={ridge(0)} />
+            <path className="dots" vectorEffect="non-scaling-stroke" d={points.slice(0, -1).map(([x, y]) => `M${x} ${y}h0`).join('')} />
+            {/* The last dot is the sun of the year. */}
+            <path className="dots last" vectorEffect="non-scaling-stroke" d={`M${points.at(-1)!.join(' ')}h0`} />
+          </svg>
+          <svg>
+            {written.map((i) => (
+              <text key={i} x={`${(points[i]![0] / 1440) * 100}%`} y={`${(points[i]![1] / 600) * 100}%`} dy="-.7em">
+                {example[i]} kg
+              </text>
+            ))}
+          </svg>
+        </div>
         <ol className="months">
           {example.map((kg, i) => (
             <li key={months[i]}>
@@ -224,73 +225,81 @@ export default function Home() {
         </ol>
       </section>
 
-      <section className="part hill mine" aria-labelledby="mine">
+      <section className="part mine" aria-labelledby="mine">
         <div className="wrap">
-          <div className="two">
-            <h2 id="mine">It is all yours.</h2>
-            <p>Made in the open by one person, in their spare time. Anyone can read the code, and help.</p>
-          </div>
-          <div className="three">
-            <div>
-              <h3>On your phone, nowhere else</h3>
-              <p>No account, no ads, no tracking.</p>
-              <p>
-                Save a backup when you like: one file with your workouts and every past set, your own exercises, body weight
-                and settings. Keep it private.
-              </p>
+          <h2 id="mine" className="sr">
+            It is all yours
+          </h2>
+          {[
+            ['It stays on your phone.', 'No account, no tracking. Want a copy? Save everything to one file and keep it where you like.'],
+            ['No signal? No difference.', 'Basement gym, holiday, aeroplane: it works. Only the 3D figures need internet, the first time you look at one.'],
+            ['Free. All of it.', 'Nothing locked, nothing to pay later. Take your sets with you as a spreadsheet file whenever you want.'],
+          ].map(([line, text]) => (
+            <div className="tale" key={line}>
+              <h3>{line}</h3>
+              <p>{text}</p>
             </div>
-            <div>
-              <h3>Works without internet</h3>
-              <p>In a cellar gym, on holiday, on a plane. Your plans, the rest timer and your history are all on the phone.</p>
-              <p>Only the 3D pictures are downloaded, the first time you look at one.</p>
-            </div>
-            <div>
-              <h3>Free, all of it</h3>
-              <p>Nothing to pay, nothing locked.</p>
-              <p>Take your sets with you as a CSV file for a spreadsheet. The code is under the MIT licence.</p>
-            </div>
-          </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="part open" aria-labelledby="open">
+        <div className="wrap">
+          <h2 id="open">Made in the open.</h2>
+          <p>One person makes Brawno in their spare time, and every line of it is public. Read it, copy it, or make it better.</p>
+          <ul className="help">
+            <li>
+              Found a mistake? Tell us. <a href={`${ISSUES_URL}/new`}>Report a problem</a>
+            </li>
+            <li>
+              An exercise explained badly? Say it better. <a href={`${CODE_URL}/blob/main/CONTRIBUTING.md`}>How to help</a>
+            </li>
+            <li>You write code? Pick something.</li>
+          </ul>
           <p className="go">
-            <a className="src" href={CODE_URL}>
+            <a className="b" href={CODE_URL}>
+              <GitHubMark />
               Read the code
             </a>
-            <a className="src" href={`${CODE_URL}/blob/main/CONTRIBUTING.md`}>
-              Contribute on GitHub
-            </a>
-            <a className="src" href={ISSUES_URL}>
-              Report a problem
-            </a>
+          </p>
+          <p className="small">
+            The app and <a href={SITE_CODE_URL}>this website</a> are under the MIT licence. Issues are public, so put no
+            personal data in them.
           </p>
         </div>
       </section>
 
-      <section className="part hill install" aria-labelledby="install">
+      <section className="part install" aria-labelledby="install">
         <div className="wrap">
-          <h2 id="install">Three steps to install.</h2>
-          <ol className="three">
-            <li>
-              <h3>Download</h3>
-              <p>On your phone, tap Download for Android, then the file ending in .apk.</p>
-            </li>
-            <li>
-              <h3>Allow</h3>
-              <p>Open the file. If Android asks, let your browser install apps.</p>
-            </li>
-            <li>
-              <h3>Install</h3>
-              <p>Tap Install. That is all.</p>
-            </li>
-          </ol>
+          <h2 id="install">On your phone in three steps.</h2>
+          <div className="steps">
+            <ol>
+              <li>
+                <h3>Get it</h3>
+                <p>Tap Get Brawno on your phone, then the file ending in .apk.</p>
+              </li>
+              <li>
+                <h3>Allow it</h3>
+                <p>Your phone may ask if your browser can install apps. Say yes.</p>
+              </li>
+              <li>
+                <h3>Open it</h3>
+                <p>Tap Install, then Open. Answer a few questions and your first week is there.</p>
+              </li>
+            </ol>
+          </div>
           <p className="small">
-            You need Android 12 or newer. Brawno does not update itself: to hear of a new version, watch the{' '}
-            <a href={RELEASES_URL}>releases on GitHub</a>.
+            Android 12 or newer. Brawno does not update itself; new versions are on <a href={RELEASES_URL}>GitHub</a>.
           </p>
+          <p className="small">On an iPhone? There is no version for it yet.</p>
         </div>
       </section>
 
       <section className="hill end" aria-labelledby="end">
+        <Edge />
         <i className="sun" />
-        <h2 id="end">Start today.</h2>
+        <Hills />
+        <h2 id="end">Today is a good day to start.</h2>
         <div>
           <Get />
         </div>

@@ -4,15 +4,20 @@
 /* Every colour of the site. Change them here and nowhere else (lib/colours.ts reads them). First the roles, by
    theme; then the colours of the sky, which the scenes further down put together. */
 :root{color-scheme:dark light;
-  --bg:#141626;--raised:#242740;--control:#3b3f5c;--planned:#6f7393;--ink:#f6f3f1;--quiet:#a6a7bb;--line:#3b3f5c;--done:#ffa869;--done-dot:#ffa869;--on-done:#141626;
-  --night:#141626;--indigo:#3a3565;--hill-1:#54406f;--hill-2:#2b2a50;--plum:#7d5180;--plum-2:#8a5583;--rose:#c9707a;--coral:#f7a58c;--coral-2:#f3a08a;
-  --apricot:#ffa869;--apricot-1:#ffc48f;--apricot-2:#ffae7d;--apricot-3:#ffd0a0;--cream:#fff0d9;--paper:#fdf6ef;--paper-2:#efe6df;--dim-on-paper:#5a5b6e;
+  --bg:#0b1020;--raised:#182238;--control:#26345a;--planned:#6d7ca6;--ink:#f6f3f1;--quiet:#a6a7bb;--line:#26345a;--done:#ff8a2b;--done-dot:#ff8a2b;--on-done:#0b1020;
+  --night:#0b1020;--deep:#16264f;--hill-1:#22407f;--hill-2:#0f1a38;--blue:#1f3a75;--blue-2:#2b4f98;--flame:#f0522b;--orange:#ff7a45;--orange-2:#ff6b35;
+  --amber:#ff8a2b;--amber-1:#ffb45c;--amber-2:#ff9a45;--amber-3:#ffcb85;--cream:#fff0d9;--paper:#fdf6ef;--paper-2:#efe6df;--dim-on-paper:#5a5b6e;
   --gutter:clamp(1.25rem,5vw,4.5rem)}
 @media (prefers-color-scheme:light){:root{
-  --bg:#fdf6ef;--raised:#efe6df;--control:#e4d8cf;--planned:#85839a;--ink:#141626;--quiet:#5a5b6e;--line:#e4d8cf;--done:#ffa869;--done-dot:#d65f1c;--on-done:#141626}}
+  --bg:#fdf6ef;--raised:#efe6df;--control:#e4d8cf;--planned:#85839a;--ink:#0b1020;--quiet:#5a5b6e;--line:#e4d8cf;--done:#ff8a2b;--done-dot:#d65f1c;--on-done:#0b1020}}
 
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* What shows when a page is pulled past an end: the sky at the top, the footer's hill at the bottom. The root has
+   the top's colour in the first half of the page and the footer's in the second; the body covers it everywhere else. */
+html{--top:var(--bg);background:var(--top);overscroll-behavior-y:none;animation:canvas linear both;animation-timeline:scroll(root)}
+html:has(.story){--top:var(--deep)}
+@keyframes canvas{0%,50%{background-color:var(--top)}50.1%,100%{background-color:var(--night)}}
 body{overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:1.0625rem/1.55 H,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 img{display:block;max-width:100%}
 ul,ol{list-style:none}
@@ -35,8 +40,6 @@ p,li{text-wrap:pretty}
 header.site .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;min-height:4.5rem}
 /* The word: the mark stands for the b. */
 .brand{display:flex;align-items:center;min-height:3rem}
-.brand svg{height:2rem;width:auto;fill:var(--ink)}
-.brand circle{fill:var(--done)}
 
 /* The one button, a pill. */
 .b{position:relative;z-index:0;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.5rem;padding:.75rem min(2rem,7vw);border-radius:999px;font:600 1.0625rem/1.25 H,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:center;text-decoration:none;color:var(--bg);border:0;background:none}
@@ -53,13 +56,16 @@ header.site .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content
 
 /* The home page: one day, from dawn to night, each time of day its own scene. Without movement they are one under
    the other; with it they are one stage, and each opens out of the sun of the one before. */
+header.site .logo{width:min(9.43rem,44vw);height:auto}
+.logo{display:block}
+.logo .o-sun{transform-box:view-box}
 body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:var(--paper);color:var(--paper)}
 .story h1,.story h2,.part h2,.end h2{font-weight:500;letter-spacing:-.045em;line-height:.98;text-wrap:balance}
 .story h1{font-size:min(14vw,4.5rem);overflow-wrap:break-word}
 .story h2{font-size:min(11vw,3.25rem)}
-@media (min-width:56rem){.story h1{font-size:min(8vw,15vh)}.story h2{font-size:min(6vw,11vh)}}
-.scene{position:relative;overflow:clip;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:2rem;justify-items:center;padding:6.5rem var(--gutter) 3rem;background:var(--sky);color:var(--on);--x:84%;--y:62%;--d:34vw}
-.words{position:relative;z-index:2;justify-self:start;max-width:36rem}
+@media (min-width:56rem){.story h1{font-size:min(8.6vw,16vh)}.story h2{font-size:min(8.6vw,14.5vh)}.words>p,.part p,.side{font-size:1.25rem}.words .when{font-size:1.125rem}}
+.scene{--edge:max(var(--gutter),calc((100% - 90rem) / 2 + var(--gutter)));position:relative;overflow:clip;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:2rem;justify-items:center;padding:6.5rem var(--edge) 3rem;background:var(--sky);color:var(--on);--x:84%;--y:62%;--d:34vw}
+.words{position:relative;z-index:2;justify-self:start;max-width:42rem}
 .words h1,.words h2{margin-bottom:1.25rem}
 .words>p{font-size:clamp(1.0625rem,1.4vw,1.375rem);max-width:24em}
 .words .when{font-weight:600;margin-bottom:.75rem}
@@ -95,32 +101,34 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 }
 
 /* The times of day. In the dark theme they are dusk and night versions of the same drawing. */
-.dawn{--sky:var(--indigo);--sun:var(--apricot);--b1:var(--rose);--b2:var(--plum-2);--b3:var(--hill-1);--h1:var(--hill-1);--h2:var(--hill-2);--h3:var(--night);--on:var(--paper)}
-.morning{--sky:var(--coral);--sun:var(--cream);--b1:var(--apricot-3);--b2:var(--apricot-1);--b3:var(--apricot-2);--h1:var(--rose);--h2:var(--plum-2);--h3:var(--plum);--on:var(--night);--y:44%;--ox:84%;--oy:62%}
-.noon{--sky:var(--apricot-3);--sun:var(--paper);--b1:var(--cream);--b2:var(--apricot-1);--b3:var(--apricot-2);--h1:var(--coral-2);--h2:var(--rose);--h3:var(--plum);--on:var(--night);--y:30%;--ox:85%;--oy:44%}
-.dusk{--sky:var(--plum);--sun:var(--apricot);--b1:var(--rose);--b2:var(--plum-2);--b3:var(--hill-1);--h1:var(--hill-1);--h2:var(--indigo);--h3:var(--hill-2);--on:var(--paper);--y:56%;--ox:85%;--oy:30%}
-.done{--sky:var(--apricot);--sun:var(--cream);--b1:var(--apricot-3);--b2:var(--apricot-1);--b3:var(--apricot-2);--h1:var(--coral-2);--h2:var(--rose);--h3:var(--plum-2);--on:var(--night);--y:36%;--ox:85%;--oy:56%}
-.night{--sky:var(--night);--h1:var(--indigo);--h2:var(--hill-2);--h3:var(--night);--on:var(--paper);--ox:85%;--oy:36%}
+.dawn{--sky:var(--deep);--sun:var(--amber);--b1:var(--flame);--b2:var(--blue-2);--b3:var(--hill-1);--h1:var(--hill-1);--h2:var(--hill-2);--h3:var(--night);--on:var(--paper)}
+.morning{--sky:var(--orange);--sun:var(--cream);--b1:var(--amber-3);--b2:var(--amber-1);--b3:var(--amber-2);--h1:var(--flame);--h2:var(--blue-2);--h3:var(--blue);--on:var(--night);--y:44%;--ox:84%;--oy:62%}
+.noon{--sky:var(--amber-3);--sun:var(--paper);--b1:var(--cream);--b2:var(--amber-1);--b3:var(--amber-2);--h1:var(--orange-2);--h2:var(--flame);--h3:var(--blue);--on:var(--night);--y:30%;--ox:85%;--oy:44%}
+.dusk{--sky:var(--blue);--sun:var(--amber);--b1:var(--flame);--b2:var(--blue-2);--b3:var(--hill-1);--h1:var(--hill-1);--h2:var(--deep);--h3:var(--hill-2);--on:var(--paper);--y:56%;--ox:85%;--oy:30%}
+.done{--sky:var(--amber);--sun:var(--cream);--b1:var(--amber-3);--b2:var(--amber-1);--b3:var(--amber-2);--h1:var(--orange-2);--h2:var(--flame);--h3:var(--blue-2);--on:var(--night);--y:36%;--ox:85%;--oy:56%}
+.night{--sky:var(--night);--h1:var(--deep);--h2:var(--hill-2);--h3:var(--night);--on:var(--paper);--ox:85%;--oy:36%}
 @media (prefers-color-scheme:dark){
   /* The same day seen from a dark room: the suns glow low and no ground is bright. */
-  .dawn{--b1:var(--plum);--b2:var(--hill-1);--b3:var(--hill-2)}
-  .morning{--sky:var(--hill-1);--sun:var(--apricot);--b1:var(--rose);--b2:var(--plum-2);--b3:var(--plum);--h1:var(--indigo);--h2:var(--hill-2);--h3:var(--night);--on:var(--paper)}
-  .noon{--sky:var(--indigo);--sun:var(--apricot-1);--b1:var(--plum-2);--b2:var(--plum);--b3:var(--hill-1);--h1:var(--hill-1);--h2:var(--hill-2);--h3:var(--night);--on:var(--paper)}
-  .dusk{--sky:var(--hill-2);--b1:var(--plum-2);--b2:var(--hill-1);--b3:var(--indigo);--h1:var(--indigo);--h2:var(--raised);--h3:var(--night)}
-  .done{--sky:var(--plum);--sun:var(--apricot);--b1:var(--rose);--b2:var(--plum-2);--b3:var(--hill-1);--h1:var(--hill-1);--h2:var(--indigo);--h3:var(--hill-2);--on:var(--paper)}
+  .dawn{--b1:var(--blue);--b2:var(--hill-1);--b3:var(--hill-2)}
+  .morning{--sky:var(--hill-1);--sun:var(--amber);--b1:var(--flame);--b2:var(--blue-2);--b3:var(--blue);--h1:var(--deep);--h2:var(--hill-2);--h3:var(--night);--on:var(--paper)}
+  .noon{--sky:var(--deep);--sun:var(--amber-1);--b1:var(--blue-2);--b2:var(--blue);--b3:var(--hill-1);--h1:var(--hill-1);--h2:var(--hill-2);--h3:var(--night);--on:var(--paper)}
+  .dusk{--sky:var(--hill-2);--b1:var(--blue-2);--b2:var(--hill-1);--b3:var(--deep);--h1:var(--deep);--h2:var(--raised);--h3:var(--night)}
+  .done{--sky:var(--blue);--sun:var(--amber);--b1:var(--flame);--b2:var(--blue-2);--b3:var(--hill-1);--h1:var(--hill-1);--h2:var(--deep);--h3:var(--hill-2);--on:var(--paper)}
   .morning .b,.noon .b,.done .b{color:var(--night)}
   .morning .b::before,.noon .b::before,.done .b::before{background:var(--paper)}
 }
+/* One sun at a time: where the phone shows one, the sky's sun is low, half behind the hills. */
+.scene.dawn,.scene.morning,.scene.dusk,.scene.done{--y:84%;--b3:transparent}
 /* On a narrow screen the sun sits beside the phone, under the words. */
-@media (max-width:55.98rem){.scene.night{--ox:86%;--oy:70%}.scene:not(.night){--x:86%;--y:70%;--d:32vw;--ox:86%;--oy:70%}.scene.dawn{--y:76%;--b3:transparent}}
+@media (max-width:55.98rem){.scene.night{--ox:86%;--oy:70%}.scene:not(.night){--x:86%;--d:32vw;--ox:86%;--oy:70%}.scene:not(.night,.noon){--y:78%}.scene.noon{--y:68%}}
 .night{align-content:start;min-height:100svh;padding-top:7rem;text-align:center}
 .night .words{justify-self:center}
-.night .sun{--x:var(--ox);--y:var(--oy);--d:1rem;--sun:var(--apricot);box-shadow:none}
+.night .sun{--x:var(--ox);--y:var(--oy);--d:1rem;--sun:var(--amber);box-shadow:none}
 .night .words>p{margin-inline:auto}
 .stars{position:absolute;z-index:-2;inset:36% 0 auto;width:100%;height:46%}
 @media (min-width:56rem){.stars{inset:52% 0 auto;height:34%}}
 .night .land{height:28svh}
-.stars .s1{fill:var(--apricot)}
+.stars .s1{fill:var(--amber)}
 .stars .s2{fill:var(--paper)}
 .stars .s3{fill:var(--planned)}
 
@@ -136,10 +144,10 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .ph .sky svg{position:absolute;bottom:-1px;width:100%;height:34%}
 .ph .sky .h1{fill:var(--p-h1)}
 .ph .sky .h2{fill:var(--p-h2)}
-.p-today{--p-sky:var(--coral-2);--p-sun:var(--cream);--p-b1:var(--apricot-1);--p-b2:var(--apricot-2);--p-h1:var(--rose);--p-h2:var(--plum);--p-on:var(--night)}
-.ph.p-done{--p-sky:var(--apricot);--p-sun:var(--cream);--p-b1:var(--apricot-3);--p-b2:var(--apricot-1);--p-h1:var(--coral-2);--p-h2:var(--rose);--p-on:var(--night)}
+.p-today{--p-sky:var(--orange-2);--p-sun:var(--cream);--p-b1:var(--amber-1);--p-b2:var(--amber-2);--p-h1:var(--flame);--p-h2:var(--blue);--p-on:var(--night)}
+.ph.p-done{--p-sky:var(--amber);--p-sun:var(--cream);--p-b1:var(--amber-3);--p-b2:var(--amber-1);--p-h1:var(--orange-2);--p-h2:var(--flame);--p-on:var(--night)}
 @media (prefers-color-scheme:dark){
-  .ph.p-today,.ph.p-done{--p-sky:var(--indigo);--p-sun:var(--apricot);--p-b1:var(--plum-2);--p-b2:var(--hill-1);--p-h1:var(--hill-1);--p-h2:var(--hill-2);--p-on:var(--paper)}
+  .ph.p-today,.ph.p-done{--p-sky:var(--deep);--p-sun:var(--amber);--p-b1:var(--blue-2);--p-b2:var(--hill-1);--p-h1:var(--hill-1);--p-h2:var(--hill-2);--p-on:var(--paper)}
 }
 .ph .head{height:44%;padding:2.5em 1.5em 0;color:var(--p-on);font-weight:500}
 .wk{display:flex;justify-content:space-between}
@@ -160,6 +168,10 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .bar{display:flex;justify-content:space-between;font-size:.9375em;font-weight:600}
 .p-set .body{padding-top:2.75em}
 .p-set .name{font-size:2.75em;font-weight:500;letter-spacing:-.045em;line-height:1;margin-block:.45em .3em}
+.lasttime{margin-top:1.25em;padding:1em 1.1em;border-radius:1.5em;background:var(--raised);font-size:.9375em}
+.lasttime p+p{margin-top:.5em}
+.three-sets{display:flex;gap:.5em}
+.three-sets span{flex:1;text-align:center;padding-block:.35em;border-radius:2em;background:var(--bg);font-weight:600}
 .sets{display:flex;gap:.5em;margin-block:auto 1.25em;font-size:.875em;font-weight:600}
 .sets>span{display:grid;place-items:center;white-space:nowrap;min-height:2.6em;padding-inline:1em;border-radius:3em;background:var(--raised)}
 .sets .one{padding:0;background:none;place-items:stretch}
@@ -178,12 +190,12 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .rounds i{display:grid;place-items:center;width:2.2em;height:2.2em;border-radius:50%;background:var(--raised);font-style:normal;font-size:1.5625em}
 .p-set .key{margin-top:.25em}
 .words-row{display:flex;justify-content:space-between;margin-top:1em;font-size:.9375em}
-.p-rest{--p-sky:var(--indigo);--p-sun:var(--apricot);--p-b1:var(--plum-2);--p-b2:var(--hill-1);--p-h1:var(--hill-1);--p-h2:var(--hill-2);background:var(--night);color:var(--paper)}
+.p-rest{--p-sky:var(--deep);--p-sun:var(--amber);--p-b1:var(--blue-2);--p-b2:var(--hill-1);--p-h1:var(--hill-1);--p-h2:var(--hill-2);background:var(--night);color:var(--paper)}
 .ph.p-rest .sky{height:74%}
-.p-rest .sky .sun{--x:50%;--y:44%;--d:13em}
-.p-rest .sky svg{height:42%}
+.p-rest .sky .sun{--x:50%;--y:40%;--d:15em}
+.p-rest .sky svg{height:38%}
 .p-rest .bar{padding:2.75em 1.6em 0}
-.clock{position:absolute;inset:26% 0 auto;text-align:center;font-weight:480;font-size:7em;letter-spacing:-.07em;line-height:1;color:var(--night)}
+.clock{position:absolute;inset:calc(29.6% - .5em) 0 auto;text-align:center;font-weight:480;font-size:5.5em;letter-spacing:-.07em;line-height:1;color:var(--night)}
 .clock::after{counter-reset:m var(--m) s var(--s);content:counter(m) ":" counter(s,decimal-leading-zero)}
 .clock{--m:1;--s:14}
 .ph.p-rest .body{justify-content:flex-end}
@@ -199,19 +211,20 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .bests{--n:2}
 
 /* After the day: the plans, one exercise, the graph, what stays yours, the install. */
-.part{padding-block:clamp(4.5rem,9vw,8rem)}
-.part h2,.end h2{font-size:min(clamp(2.5rem,6.5vw,6rem),12vw);overflow-wrap:break-word}
+.part{padding-block:clamp(5rem,12vw,11rem);background:var(--bg)}
+.part h2,.end h2{font-size:min(clamp(2.75rem,7vw,7rem),12vw);overflow-wrap:break-word}
 .part h3{font-size:clamp(1.5rem,2.2vw,2rem);font-weight:500;letter-spacing:-.035em;line-height:1.05}
-.part p{max-width:36em}
+.part p{max-width:34em}
 .part .small{margin-top:2.5rem;font-size:1rem;color:var(--quiet)}
 .two{display:grid;gap:1.5rem 5vw;align-items:end}
 @media (min-width:56rem){.two{grid-template-columns:1fr 1fr}}
-/* Each part comes over the one before as a hill. */
-.hill{position:relative;z-index:1}
-.hill::before{content:"";position:absolute;inset:auto 0 100%;height:clamp(2.5rem,7vw,6.5rem);background:inherit;border-radius:62% 38% 0 0/100% 100% 0 0;transform-origin:bottom}
-.graph::before{border-radius:35% 65% 0 0/100% 100% 0 0}
-.install::before{border-radius:28% 72% 0 0/100% 100% 0 0}
-.choosing,.install{background:var(--bg)}
+/* Each part comes over the one before as two drawn hills. */
+.hill{position:relative;z-index:1;background:var(--ground)}
+.edge{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:clamp(3rem,9vw,8rem);pointer-events:none}
+.edge .back{fill:var(--ridge)}
+.edge .front{fill:var(--ground)}
+.choosing{--ground:var(--bg);--ridge:var(--amber-3)}
+@media (prefers-color-scheme:dark){.choosing{--ridge:var(--hill-2)}}
 .pick{display:flex;flex-wrap:wrap;gap:.5rem;border:0;min-width:0}
 .pick>span{display:flex}
 .pick input{position:absolute;opacity:0;width:1px;height:1px}
@@ -228,68 +241,75 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .found{margin-top:3rem}
 .choice+.choice{margin-top:3rem}
 .choice ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17rem,100%),1fr));gap:1rem;margin-top:1.25rem}
-.choice li{position:relative;isolation:isolate;overflow:clip;display:flex;flex-direction:column;gap:.35rem;padding:1.5rem;border-radius:2rem;background:var(--apricot-3);color:var(--night);line-height:1.4}
-.choice li::after{content:"";position:absolute;z-index:-1;width:6rem;height:6rem;right:-1.5rem;top:-2rem;border-radius:50%;background:var(--cream)}
-.choice li:nth-child(3n+2){background:var(--coral)}
-.choice li:nth-child(3n+2)::after{background:var(--apricot-1)}
-.choice li:nth-child(3n){background:var(--apricot-1)}
+.choice>ul>li{position:relative;isolation:isolate;overflow:clip;display:flex;flex-direction:column;gap:.35rem;padding:1.5rem;border-radius:2rem;background:var(--raised);line-height:1.4}
 .choice b{font-weight:600;font-size:1rem}
 .choice strong{font-weight:500;font-size:1.75rem;letter-spacing:-.035em;line-height:1.05;margin-top:1.5rem}
+.choice ol{margin-top:.75rem;font-size:1.0625rem}
+.choice ol li{all:unset;display:block;padding-block:.2rem}
 .choice em{font-style:normal;font-weight:600;margin-top:auto;padding-top:.5rem}
 .none-ready{font-size:1.25rem}
+.about{font-size:1.25rem;margin-top:2rem}
+.after{margin-top:3rem;font-weight:600}
+.story,.hero-anchor{position:relative}
+#how{position:absolute;top:104svh}
 .choose:has(#d1:checked) .choice:not(.d1),.choose:has(#d2:checked) .choice:not(.d2),.choose:has(#d3:checked) .choice:not(.d3),
 .choose:has(#d4:checked) .choice:not(.d4),.choose:has(#d5:checked) .choice:not(.d5),.choose:has(#d6:checked) .choice:not(.d6),
 .choose:has(#k-lift:checked) .choice:not(.lift),.choose:has(#k-new:checked) .choice:not(.new),.choose:has(#k-db:checked) .choice:not(.db),
 .choose:has(#k-none:checked) .choice:not(.none),.choose:has(#k-gentle:checked) .choice:not(.gentle){display:none}
 
-.see{overflow:clip;padding-top:0}
-.see .two{align-items:start}
-.see .two p{margin-top:1.5rem}
-.card{padding:clamp(1.5rem,3vw,2.5rem);border-radius:2rem;background:var(--raised)}
-.see .card p{margin-top:1rem}
-.card ul{margin-top:.25rem;list-style:disc;padding-left:1.25rem}
-.lines-of-names{margin-top:clamp(3rem,7vw,6rem)}
-.mq{display:flex;flex-wrap:wrap;column-gap:.35em;max-width:none!important;padding-inline:var(--gutter);font-size:clamp(2rem,6.5vw,6.5rem);font-weight:500;letter-spacing:-.05em;line-height:1.16}
-.mq span:nth-child(3n+1){color:var(--done-dot)}
-.mq span:nth-child(3n){color:var(--plum-2)}
-
-.graph{view-timeline:--graph;--sun-of-year:var(--cream);background:var(--coral);color:var(--night);padding-bottom:0;--h1:var(--apricot-1);--h2:var(--rose);--h3:var(--plum)}
+/* The graph is the one coloured thing of its part: the year as one orange hill. */
+.graph{view-timeline:--graph}
 .graph h2+p{margin-top:1.5rem}
-.graph>svg{display:block;width:100%;height:clamp(16rem,40vw,34rem);margin-top:2rem}
-.graph .dots{stroke:var(--paper);stroke-width:14px;stroke-linecap:round;fill:none}
-.graph .last{stroke:var(--sun-of-year,var(--paper));stroke-width:36px}
-.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.5rem,1fr));gap:1.5rem .25rem;max-width:none;padding:1.5rem var(--gutter) clamp(4rem,9vw,8rem);background:var(--plum);color:var(--paper);text-align:center}
+.chart{position:relative;height:clamp(18rem,42vw,36rem);margin-top:3rem}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.chart text{fill:currentColor;font-weight:500;font-size:clamp(1.25rem,3vw,2.75rem);letter-spacing:-.05em;text-anchor:middle}
+.chart text:first-of-type{text-anchor:start}
+.chart text:last-of-type{text-anchor:end}
+.graph .h1{fill:var(--done)}
+.graph .dots{stroke:var(--ink);stroke-width:14px;stroke-linecap:round;fill:none}
+.graph .last{stroke-width:36px}
+.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.5rem,1fr));gap:1.5rem .25rem;max-width:none;padding:1.5rem var(--gutter) 0;text-align:center}
 @media (min-width:72rem){.months{grid-template-columns:repeat(12,minmax(0,1fr));padding-inline:0}}
-.months small{display:block;font-size:.875rem}
-.months span{display:block;font-size:1rem}
+.months span,.months small{display:block;font-size:1rem}
 .months b{font-weight:600;white-space:nowrap}
-.mine{background:var(--indigo);color:var(--paper)}
-.three{display:grid;gap:1rem;margin-top:3.5rem}
-.three>*{padding:clamp(1.5rem,2.5vw,2.25rem);border-radius:2rem;background:var(--raised);color:var(--ink)}
-.three p{margin-top:1rem}
-.mine .three>*:nth-child(1){background:var(--apricot);color:var(--night)}
-.mine .three>*:nth-child(2){background:var(--paper);color:var(--night)}
-.mine .three>*:nth-child(3){background:var(--plum);color:var(--paper)}
-@media (min-width:56rem){.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-.end{view-timeline:--end;isolation:isolate;clip-path:inset(-10rem 0 0);display:flex;flex-direction:column;align-items:center;gap:1rem;min-height:min(100svh,56rem);padding:clamp(5rem,14vh,9rem) var(--gutter) 3rem;background:var(--rose);color:var(--night);text-align:center}
-.end .sun{--x:50%;--y:calc(100% - var(--d) * .1);--d:min(66vw,44rem);--sun:var(--apricot);--b1:var(--apricot-2);--b2:var(--coral-2);--b3:transparent}
-.end h2{font-size:min(clamp(3.5rem,11vw,10rem),17vw)}
+/* Three large lines, a sentence each. */
+.tale{display:grid;gap:1rem 6vw;align-items:baseline}
+.tale+.tale{margin-top:clamp(3.5rem,8vw,7rem)}
+.tale h3{font-size:clamp(2.25rem,6vw,5.5rem);letter-spacing:-.045em;text-wrap:balance}
+@media (min-width:56rem){.tale{grid-template-columns:1.6fr 1fr}}
+
+.open h2+p,.see h2+p{margin-top:2rem}
+.help{margin-top:3rem;font-size:clamp(1.5rem,2.6vw,2.25rem);font-weight:500;letter-spacing:-.035em;line-height:1.2}
+.help li+li{margin-top:1.25rem}
+.help a{display:inline-flex;align-items:center;min-height:3rem;font-size:1.0625rem;font-weight:600;letter-spacing:0;margin-left:.75rem}
+.open .go{margin-top:2.5rem}
+.open .b{gap:.75rem;color:var(--on-done)}
+.open .b::before{background:var(--done)}
+.mark{width:1.5rem;height:1.5rem;fill:currentColor;flex:none}
+
+/* Three numbered lines. */
+.steps ol{margin-top:3.5rem;counter-reset:step}
+.steps li{display:grid;grid-template-columns:4rem minmax(0,1fr);gap:0 1.5rem;counter-increment:step}
+.steps li+li{margin-top:3rem}
+.steps li::before{content:counter(step);grid-row:span 2;color:var(--done-dot);font-weight:480;font-size:4rem;letter-spacing:-.07em;line-height:.9}
+.steps p{margin-top:.5rem}
+
+/* The exercises: all in ink, one orange as it passes the middle. */
+.see h3{margin-top:3.5rem}
+.see h3~p{margin-top:1rem}
+.names li{font-size:clamp(2.25rem,5.5vw,5.5rem);font-weight:500;letter-spacing:-.05em;line-height:1.2}
+.names li:nth-child(3){color:var(--done-dot)}
+
+/* The last call: one screen of sunset, the footer the night after it. */
+.end{view-timeline:--end;--ground:var(--flame);--ridge:var(--orange);--h1:var(--blue-2);--h2:var(--blue);--h3:var(--hill-2);isolation:isolate;clip-path:inset(-10rem 0 0);display:flex;flex-direction:column;align-items:center;gap:1rem;min-height:100svh;padding:clamp(5rem,13vh,9rem) var(--gutter) 30svh;color:var(--night);text-align:center}
+.end .land{left:0;width:100%;height:22svh}
+.end .sun{--x:50%;--y:calc(100% - 22svh);--d:min(62vw,30svh);--sun:var(--amber);--b1:var(--amber-2);--b2:var(--orange-2);--b3:transparent}
+.end h2{font-size:min(clamp(3rem,9vw,8rem),14vw);max-width:11em}
 .end .go{justify-content:center}
-
 @media (prefers-color-scheme:dark){
-  .choice li,.choice li:nth-child(n){background:var(--raised);color:var(--ink)}
-  .choice li::after,.choice li:nth-child(n)::after{background:var(--hill-1)}
-  .graph{--sun-of-year:var(--apricot);background:var(--hill-2);color:var(--paper);--h1:var(--indigo);--h2:var(--hill-1);--h3:var(--plum)}
-  .graph .dots{stroke:var(--apricot-1)}
-  .graph .last{stroke:var(--apricot)}
-  .mine{background:var(--night)}
-  .mine .three>*:nth-child(n){background:var(--raised);color:var(--paper)}
-  .mine .three>*:nth-child(1){background:var(--hill-1)}
-  .mine .three>*:nth-child(3){background:var(--indigo)}
-  .mq span:nth-child(3n){color:var(--rose)}
-  .end{background:var(--hill-2);color:var(--paper)}
-  .end .sun{--d:min(42vw,18rem);--b1:var(--plum);--b2:var(--hill-1)}
+  .end{--ground:var(--hill-2);--ridge:var(--deep);--h1:var(--hill-1);--h2:var(--deep);--h3:var(--night);color:var(--paper)}
+  .end .sun{--d:min(42vw,22svh);--b1:var(--blue);--b2:var(--hill-1)}
   .end .b{color:var(--night)}
   .end .b::before{background:var(--paper)}
 }
@@ -302,6 +322,9 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
   .pick label{transition:background-color .25s,color .25s,translate .25s}
   .choice{transition:translate .5s cubic-bezier(.2,.7,.2,1);@starting-style{translate:0 1.5rem}}
   .dawn .sun{animation:rise 1.1s cubic-bezier(.2,.7,.2,1) backwards}
+  /* The o of the logo is the hero's sun in small: they rise together. */
+  body:has(.story) header.site .o-sun,.loading .loader .o-sun{animation:o-rise .9s cubic-bezier(.2,.7,.2,1) backwards}
+  .switch{transition:translate .2s,background-color .2s}
 }
 /* One stage that holds still while the day goes by. Not on a short screen, where a scene may not fit. */
 @media (prefers-reduced-motion:no-preference) and (min-height:40rem){
@@ -314,7 +337,7 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
     .night{grid-template-rows:auto;padding-top:7rem}
     .night .land{height:28lvh}
     .phone{--pw:min(19rem,68vw,28svh);align-self:start}
-    .dawn .phone{justify-self:start}
+    .dawn .land{z-index:2;height:19lvh}
     .land{height:36lvh}
     .scene:focus-within{z-index:2}
     .scene:not(.dawn){animation:open linear both;animation-timeline:--day;animation-range:contain var(--from) contain var(--to)}
@@ -326,12 +349,12 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
     .morning .sun,.noon .sun,.done .sun{animation:climb linear both;animation-timeline:--day;animation-range:contain var(--from) contain calc(var(--to) + 12%)}
     .dusk>.sun{animation:sink linear both;animation-timeline:--day;animation-range:contain 52% contain 68%}
     .night .sun{animation:shrink linear both;animation-timeline:--day;animation-range:contain 82% contain 96%}
-    .story .roll>span,.story .one .was,.story .sets .nxt,.story .clock,.story .rest .sky .sun,.story .count,.story .stars g{animation-timeline:--day;animation-timing-function:linear;animation-fill-mode:both}
+    .story .roll>span,.story .one .was,.story .sets .nxt,.story .clock,.story .p-rest .sky .sun,.story .count,.story .stars g{animation-timeline:--day;animation-timing-function:linear;animation-fill-mode:both}
     .story .roll>span{animation-name:roll;animation-range:contain 35% contain 39%}
     .story .one .was{animation-name:gone;animation-range:contain 40% contain 41%}
     .story .sets .nxt{animation-name:later;animation-range:contain 41% contain 42%}
-    .story .clock{animation-name:clock;animation-range:contain 52% contain 65%}
-    .story .rest .sky .sun{animation-name:set;animation-range:contain 52% contain 65%}
+    .story .clock{animation-name:clock,with;animation-range:contain 52% contain 65%}
+    .story .p-rest .sky .sun{animation-name:set;animation-range:contain 52% contain 65%}
     .story .count{animation-name:count;animation-range:contain 72% contain 77%}
     .story .stars g{animation-name:light}
     .story .stars g:nth-of-type(n+2){animation-range:contain 88% contain 89%}
@@ -351,30 +374,26 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
       .scene{grid-template-rows:minmax(0,1fr);align-content:stretch}
       .phone,.dawn .phone{--pw:min(21rem,38lvh,30vw);align-self:center;justify-self:start}
       .dawn{--y:62%}
-      .land{height:40lvh}
+      .land,.dawn .land{z-index:-1;height:40lvh}
     }
   }
 }
 @media (prefers-reduced-motion:no-preference){
   @supports (animation-timeline:view()){
-    .mq{flex-wrap:nowrap;white-space:nowrap;animation:slide linear both;animation-timeline:view()}
-    .mq:nth-child(2){animation-direction:reverse}
-    .end .sun{animation:up linear both;animation-timeline:--end;animation-range:entry 30% entry 100%}
-    .hill::before{animation:swell linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
+    .names li,.names li:nth-child(3){color:var(--ink);animation:middle linear;animation-timeline:view()}
+    .end .sun{animation:up linear both;animation-timeline:--end;animation-range:entry 30% entry 95%}
+    .edge path{animation:settle linear both;animation-timeline:view();animation-range:entry 0% cover 60%}
     .part h2,.end h2{animation:unmask linear both;animation-timeline:view();animation-range:entry 0% cover 18%}
-    .choice li,.three>*,.months li,.card,.card li{animation:arrive linear both;animation-timeline:view();animation-range:entry 0% cover 24%}
-    .choice li:nth-child(3n+2),.three>:nth-child(3n+2),.months li:nth-child(3n+2),.card li:nth-child(2){animation-range:entry 20% cover 30%}
-    .choice li:nth-child(3n),.three>:nth-child(3n),.months li:nth-child(3n),.card li:nth-child(3){animation-range:entry 40% cover 36%}
     /* The hills of the graph rise, the near one last, and the dots ride on the first. */
-    .graph svg path{transform-origin:0 600px;animation:swell linear both;animation-timeline:--graph;animation-range:entry 20% cover 40%}
-    .graph svg .h2{animation-range:entry 30% cover 44%}
-    .graph svg .h3{animation-range:entry 40% cover 48%}
+    .chart svg:first-child path{transform-origin:0 600px;animation:swell linear both;animation-timeline:--graph;animation-range:entry 20% cover 40%}
   }
 }
 @keyframes swell{from{scale:1 0}}
+@keyframes settle{from{translate:0 35px}}
 @keyframes unmask{from{clip-path:inset(0 0 100% 0);translate:0 .4em}to{clip-path:inset(-15% -5%);translate:0 0}}
-@keyframes arrive{from{translate:0 3.5rem;scale:.94}}
 @keyframes shrink{from{scale:11}}
+@keyframes o-rise{from{translate:0 56px}}
+@keyframes middle{44%,56%{color:var(--done-dot)}40%,60%{color:var(--ink)}}
 @keyframes rise{from{translate:-50% 40%}}
 @keyframes open{from{clip-path:circle(0% at var(--ox) var(--oy))}to{clip-path:circle(150% at var(--ox) var(--oy))}}
 @keyframes climb{from{translate:-50% -20%}}
@@ -384,11 +403,11 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .story .one .was{opacity:0}
 @keyframes later{from{background:var(--raised);color:var(--ink)}}
 @keyframes clock{0%{--m:1;--s:30}33.3%{--m:1;--s:0}33.4%{--m:0;--s:59}100%{--m:0;--s:0}}
-@keyframes set{from{translate:-50% -50%}to{translate:-50% 60%}}
+@keyframes set{from{translate:-50% -50%}to{translate:-50% calc(-50% + 4.5em)}}
+@keyframes with{to{translate:0 .818em}}
 @keyframes count{from{--n:0}}
 @keyframes light{from{opacity:.12}}
-@keyframes slide{from{translate:0}to{translate:-30vw}}
-@keyframes up{from{translate:-50% 0%}}
+@keyframes up{from{translate:-50% 40%}}
 
 /* Shared plans and profiles. */
 .page{padding-block:clamp(2.5rem,7vw,6rem) clamp(4rem,9vw,8rem)}
@@ -445,7 +464,44 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .prose pre{white-space:pre-wrap;background:var(--raised);padding:1.5rem;border-radius:2rem;font-size:.8125rem;margin-top:1rem}
 .prose h1.t{font-size:min(clamp(2.75rem,8vw,5.5rem),12vw);margin-bottom:2rem}
 
-footer.site .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem 3rem;padding-block:2.5rem 3rem}
-footer.site ul{display:flex;flex-wrap:wrap;gap:0 2rem}
-footer.site a{display:inline-flex;align-items:center;min-height:3rem;font-weight:600;text-decoration:none}
-footer.site a:hover{text-decoration:underline}
+/* Light or dark: sun and moon, the present one on a disc. */
+.switch{display:inline-flex;align-items:center;justify-content:center;gap:.75rem;min-width:3rem;min-height:3rem;padding:min(.25rem,1vw);border:0;border-radius:999px;background:none;color:inherit;font:600 1rem H,system-ui,sans-serif;cursor:pointer}
+.switch[hidden]{display:none}
+.switch>span{display:flex;gap:min(.125rem,.5vw);padding:min(.25rem,1vw);border-radius:999px;background:var(--control);color:var(--ink)}
+.switch svg{box-sizing:border-box;width:min(2.25rem,11vw);height:min(2.25rem,11vw);padding:min(.5rem,2.5vw);border-radius:50%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.switch svg:first-child,.switch[aria-pressed=true] svg:last-child{background:var(--amber);color:var(--night)}
+.switch[aria-pressed=true] svg:first-child{background:none;color:inherit}
+.switch:hover{translate:0 -2px}
+.switch:active{translate:0 1px}
+header.site .wrap{gap:min(1rem,3vw)}
+body:has(.story) header.site .switch>span{background:var(--night);color:var(--paper)}
+
+/* The loader: only public/theme.js shows it, and it leaves by itself even if the script stops. */
+.loader{display:none}
+.loading .loader{display:grid;place-items:center;position:fixed;inset:0;z-index:100;background:var(--night);color:var(--paper);animation:loader-gone 0s 2s forwards}
+.loader .logo{width:min(70vw,24rem);height:auto}
+@keyframes loader-gone{to{visibility:hidden}}
+.arriving .dawn>.sun{view-transition-name:sun}
+.arriving.loading .loader g[clip-path]{view-transition-name:sun}
+.arriving.loading .dawn>.sun{view-transition-name:none}
+
+/* A change of theme opens as a circle from the switch. */
+.theming::view-transition-old(root){animation:none}
+.theming::view-transition-new(root){animation:circle .5s ease-out}
+.theming header.site .brand,.theming .page h1,.theming .story h1{view-transition-name:none}
+@keyframes circle{from{clip-path:circle(0 at var(--tx) var(--ty))}to{clip-path:circle(160vmax at var(--tx) var(--ty))}}
+
+/* The end of the day, on every page. */
+footer.site{--ground:var(--night);--ridge:var(--hill-2);position:relative;z-index:1;margin-top:clamp(3rem,9vw,8rem);background:var(--ground);color:var(--paper)}
+body:has(.story) footer.site{margin-top:0}
+.few{position:absolute;inset:0 0 40%;width:100%;height:60%;fill:var(--planned)}
+footer.site .wrap{position:relative;padding-block:2rem 3rem}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1rem;align-items:start}
+.cols h2{font-weight:600;font-size:1rem;color:var(--amber);margin-bottom:.5rem}
+.cols a{display:inline-flex;align-items:center;min-height:3rem;font-weight:500;font-size:1.125rem;text-decoration:none;overflow-wrap:anywhere}
+.cols a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.3em}
+.cols .switch{justify-self:start;align-self:center}
+@media (min-width:56rem){.cols{grid-template-columns:repeat(3,minmax(0,1fr)) auto}}
+footer.site .logo{width:100%;height:auto;margin-top:3rem}
+footer.site .o-sun{translate:0 20px}
+.bye{text-align:center;margin-top:1.5rem;font-size:1.25rem}

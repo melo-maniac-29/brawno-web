@@ -4,6 +4,8 @@
 export const SITE_URL = 'https://brawno.pages.dev';
 export const CODE_URL = 'https://github.com/melo-maniac-29/brawno';
 export const ISSUES_URL = `${CODE_URL}/issues`;
+/** This website's own code. */
+export const SITE_CODE_URL = 'https://github.com/melo-maniac-29/brawno-web';
 
 /**
  * The download: the newest release. With `null` the site says "Coming soon" and links nowhere.
@@ -32,4 +34,4 @@ export const SECURITY_HEADERS: Record<string, string> = {
 export const RELEASES_URL = `${CODE_URL}/releases`;
 
 /** What a shared page offers someone without the app: no promise of a download that is not there. */
-export const APP_LINK_TEXT = RELEASE_URL ? 'Get the app, free' : 'What is Brawno?';
+export const APP_LINK_TEXT = RELEASE_URL ? 'Get Brawno' : 'What is Brawno?';

@@ -12,11 +12,11 @@ const circle = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${
 
 const pictures = {
   // A sun.
-  home: ['Walk in knowing<br>what to do.', 'A plan, every exercise, what you lifted. Free.', circle(1130, 690, 390, c.done)],
+  home: ['Walk in. Know<br>what to do.', 'The exercise, the weight, and when to go again.', circle(1130, 690, 390, c.done)],
   // A week.
   plan: ['A training<br>plan.', 'Shared with you on Brawno', [0, 1, 2, 3, 4, 5, 6].map((d) => circle(120 + d * 160, 555, d % 2 || d > 5 ? 10 : 48, d % 2 || d > 5 ? c.control : c.planned)).join('')],
   // A person.
-  profile: ['A profile<br>on Brawno.', 'Walk in knowing what to do', circle(990, 330, 190, c.control)],
+  profile: ['A profile<br>on Brawno.', 'Know what to do at the gym', circle(990, 330, 190, c.control)],
   // Two people.
   team: ['Train<br>together.', 'You are invited to train with a friend', circle(900, 420, 170, c.planned) + circle(1090, 420, 170, c.done)],
   // A clock: a circle filled to a level.

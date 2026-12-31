@@ -59,7 +59,7 @@ for (const file of (await readdir(from('assets/plans'))).sort()) {
       const routine = plan.routines[r];
       const main = routine.exercises.filter((e) => !e.part);
       const work = main.length ? main : routine.exercises;
-      return [{ day, name: routine.name, first: work.slice(0, 3).map((e) => names[e.id]), more: Math.max(work.length - 3, 0), minutes: minutes(routine) }];
+      return [{ day, name: routine.name, exercises: work.map((e) => names[e.id]), minutes: minutes(routine) }];
     }),
   });
 }
