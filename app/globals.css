@@ -560,3 +560,4 @@ footer.site :focus-visible,.scene.dawn .go :focus-visible{outline-color:var(--pa
 @media (min-width:56rem){.scene.dawn{padding-top:5.5rem}.dawn>.words{align-self:safe center}}
 @media (min-width:56rem) and (max-height:50rem){.story .dawn h1{font-size:min(7vw,11.5vh)}.dawn .words h1{margin-bottom:.75rem}.dawn .go{margin-top:1.25rem}.facts{margin-top:1.25rem}.facts b{font-size:2rem}}
 @media (min-width:56rem) and (max-width:71.98rem){.scene:not(.night){grid-template-columns:minmax(0,1fr) auto minmax(0,.1fr);gap:2rem}.facts{gap:1rem 1.75rem}}
+.cols .switch{flex-wrap:wrap;justify-content:flex-start;grid-column:1/-1}
