@@ -44,12 +44,17 @@ it('shows "coming soon" and no download link while there is no release', () => {
 it.each([
   ['index.html', 'home'],
   ['t.html', 'team'],
+  ['w.html', 'team'],
 ])('%s has a title, a description and a picture for chats', (file, image) => {
   const text = read(file);
   expect(text).toMatch(/<meta property="og:title" content="[^"]+"/);
   expect(text).toMatch(/<meta property="og:description" content="[^"]+"/);
   expect(text).toContain(`<meta property="og:image" content="https://brawno.pages.dev/og/${image}.jpg"`);
   expect(existsSync(`out/og/${image}.jpg`)).toBe(true);
+});
+
+it('answers every invitation with its one page', () => {
+  for (const line of ['/t/* /t 200', '/w/* /w 200']) expect(read('_redirects').split('\n')).toContain(line);
 });
 
 it('runs Functions only for profiles and plans', () => {

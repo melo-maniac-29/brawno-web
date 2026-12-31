@@ -1,0 +1,42 @@
+import type { Metadata } from 'next';
+import { APP_LINK_TEXT, RELEASE_OPENS_LINKS, SITE_URL } from '../../lib/site';
+
+// The same file answers every /w/{code} (_redirects), as /t does. public/link.js reads the code from the
+// address. Nothing is looked up, so the page tells a guesser nothing.
+const title = 'A planned workout';
+const description = 'You are invited to a workout in Brawno.';
+export const metadata: Metadata = {
+  title,
+  description,
+  robots: { index: false },
+  openGraph: { type: 'website', siteName: 'Brawno', title, description, images: [{ url: `${SITE_URL}/og/team.jpg`, width: 1200, height: 630 }] },
+  twitter: { card: 'summary_large_image' },
+};
+
+export default function Workout() {
+  return (
+    <div className="wrap page">
+      <h1 className="t">{title}</h1>
+      <div data-link="w" hidden>
+        <p className="lead">Your code for this workout:</p>
+        <p className="t code threes" data-code />
+        <div className="actions">
+          <a className="b" data-open="brawno://w/">
+            Open in Brawno
+          </a>
+          <a className="src" href="/">
+            {APP_LINK_TEXT}
+          </a>
+        </div>
+        {!RELEASE_OPENS_LINKS && <p className="note">The first release of Brawno cannot open invitations. A version with online features opens this link.</p>}
+      </div>
+      <p className="lead" data-wrong hidden>
+        This link is not complete. Ask for it again.
+      </p>
+      <noscript>
+        <p>To open this invitation, turn on JavaScript, or open the link on a phone that has it on.</p>
+      </noscript>
+      <script src="/link.js" defer />
+    </div>
+  );
+}
