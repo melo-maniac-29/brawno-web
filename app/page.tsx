@@ -55,7 +55,7 @@ const moments = [
     time: 'done',
     when: 'On your way out',
     name: 'Done. Go home proud.',
-    text: 'You see what you did, what you lifted for the first time, and what comes next.',
+    text: 'You see what you did, your best lifts so far, and what comes next.',
     phone: <Done />,
   },
 ] as const;
