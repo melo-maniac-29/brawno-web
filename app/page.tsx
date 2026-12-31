@@ -32,7 +32,7 @@ const moments = [
     time: 'morning',
     when: 'Before you go',
     name: 'Your day is waiting.',
-    text: 'Open the app and today is there: which exercises, how heavy last time, how long it takes.',
+    text: 'Open the app and today is there: which exercises, what weight, how long it takes.',
     phone: <Today />,
   },
   {
@@ -41,7 +41,7 @@ const moments = [
     name: 'Just this one set.',
     text: 'The weight and the count are filled in from last time. Lifted something else? Change it. Then tap Done.',
     phone: <OneSet />,
-    note: ['Someone on your machine?', 'Swap the exercise in one tap.'],
+    note: ['Someone on your machine?', 'Tap “Machine taken?” and pick another.'],
   },
   {
     time: 'dusk',
@@ -160,7 +160,7 @@ export default function Home() {
             <i className="sun" />
             <Hills />
             <div className="words">
-              <h2>Every star is a day you went.</h2>
+              <h2>Every star is a workout.</h2>
               <p>Go three times a week and a year has {WORKOUTS} of them. Missed some? The sky does not count those.</p>
             </div>
           </section>

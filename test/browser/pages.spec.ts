@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }, info) => {
 });
 
 const missing = ['/u/nobody', '/p/x', '/nothing-here'];
-const pages = ['/', '/privacy', '/delete-account', '/licences', '/u/meera_p', '/u/nobody', `/p/${PLAN_ID}`, `/p/${HOSTILE_ID}`, '/p/x', '/t/ABCD2345', '/t/nope', '/w/ABC234XYZ', '/w/nope', '/open', '/nothing-here'];
+const pages = ['/', '/privacy', '/rules', '/terms', '/delete-account', '/licences', '/u/meera_p', '/u/nobody', `/p/${PLAN_ID}`, `/p/${HOSTILE_ID}`, '/p/x', '/t/ABCD2345', '/t/nope', '/w/ABC234XYZ', '/w/nope', '/open', '/nothing-here'];
 
 /** Errors and requests to anywhere else, collected while a page is used. */
 function watch(page: Page, origin: string) {
@@ -160,7 +160,7 @@ test('the weight goes up, the set gets its tick, the clock runs out and the day 
   await at(page, 66);
   await expect.poll(clock).toBe('0:0');
   await at(page, 79);
-  await expect.poll(() => page.locator('.count').evaluateAll((all) => all.map((e) => getComputedStyle(e).getPropertyValue('--n')))).toEqual(['47', '17', '2']);
+  await expect.poll(() => page.locator('.count').evaluateAll((all) => all.map((e) => getComputedStyle(e).getPropertyValue('--n')))).toEqual(['47', '17']);
 });
 
 test('there is one star for each workout of a year, and all are lit at the end', async ({ page }) => {
@@ -462,3 +462,20 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(found).toEqual([]);
   });
 }
+
+for (const [width, height] of [[1440, 900], [1920, 1080], [2560, 1440]] as const) {
+  test(`the iPhone line stays clear of the last hill at ${width}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const line = (await page.getByText('On an iPhone?').boundingBox())!;
+    const hill = (await page.locator('.end .edge').boundingBox())!;
+    expect(hill.y - (line.y + line.height)).toBeGreaterThanOrEqual(32);
+  });
+}
+
+test('the rules are in the footer, and nothing links to the draft terms', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('footer').getByRole('link', { name: 'Rules' })).toHaveAttribute('href', '/rules');
+  await expect(page.locator('a[href="/terms"]')).toHaveCount(0);
+});

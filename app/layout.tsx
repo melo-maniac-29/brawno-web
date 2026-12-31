@@ -35,6 +35,7 @@ const columns: [string, [string, string][]][] = [
     'The small print',
     [
       ['Privacy', '/privacy'],
+      ['Rules', '/rules'],
       ['Delete account', '/delete-account'],
       ['Licences', '/licences'],
     ],
