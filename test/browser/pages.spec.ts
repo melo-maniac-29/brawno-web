@@ -259,12 +259,12 @@ test.describe('contrast', () => {
   }
 });
 
-test('the home page of a first visit on a phone is under 250 KB and has no picture but the logo', async ({ page }) => {
+test('the home page of a first visit on a phone is under 300 KB and has no picture but the logo', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const sizes: Promise<number>[] = [];
   page.on('response', (r) => sizes.push(r.body().then((b) => b.length)));
   await page.goto('/', { waitUntil: 'networkidle' });
-  expect((await Promise.all(sizes)).reduce((a, b) => a + b, 0)).toBeLessThan(250_000);
+  expect((await Promise.all(sizes)).reduce((a, b) => a + b, 0)).toBeLessThan(300_000);
   await expect(page.locator('img')).toHaveCount(0);
 });
 

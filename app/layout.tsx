@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { colours } from '../lib/colours';
 import { CODE_URL, ISSUES_URL, SITE_URL } from '../lib/site';
-import { RAWNO } from '../lib/word';
+import { Logo } from './ui/logo';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -33,11 +33,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <header className="site">
           <div className="wrap">
             <a className="brand" href="/">
-              <svg viewBox="19 13 313 72" width="139" height="32" role="img" aria-label="Brawno">
-                <rect x="21" y="15" width="15" height="68" rx="7.5" />
-                <circle cx="55" cy="60" r="23" />
-                <path d={RAWNO} />
-              </svg>
+              <Logo />
             </a>
             <a className="src" href={CODE_URL}>
               GitHub

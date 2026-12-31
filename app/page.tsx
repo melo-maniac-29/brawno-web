@@ -145,6 +145,7 @@ export default function Home() {
           ))}
           <section className="scene night">
             <Stars />
+            <i className="sun" />
             <Hills />
             <div className="words">
               <h2>Every star is a day you went.</h2>
@@ -154,7 +155,7 @@ export default function Home() {
         </div>
       </div>
 
-      <section className="part choosing" aria-labelledby="days">
+      <section className="part hill choosing" aria-labelledby="days">
         <div className="wrap">
           <div className="two">
             <h2 id="days">How many days a week?</h2>
@@ -201,7 +202,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="part graph" aria-labelledby="graph">
+      <section className="part hill graph" aria-labelledby="graph">
         <div className="wrap">
           <h2 id="graph">These hills are your bench press.</h2>
           <p>Brawno draws this from your own sets. Here is an example year. Each dot is the last set of a month: from 30 kg in January to 50 kg in December.</p>
@@ -210,7 +211,9 @@ export default function Home() {
           <path className="h1" d={ridge(0)} />
           <path className="h2" d={ridge(90)} />
           <path className="h3" d={ridge(180)} />
-          <path className="dots" vectorEffect="non-scaling-stroke" d={points.map(([x, y]) => `M${x} ${y}h0`).join('')} />
+          <path className="dots" vectorEffect="non-scaling-stroke" d={points.slice(0, -1).map(([x, y]) => `M${x} ${y}h0`).join('')} />
+          {/* The last dot is the sun of the year. */}
+          <path className="dots last" vectorEffect="non-scaling-stroke" d={`M${points.at(-1)!.join(' ')}h0`} />
         </svg>
         <ol className="months">
           {example.map((kg, i) => (
@@ -221,7 +224,7 @@ export default function Home() {
         </ol>
       </section>
 
-      <section className="part mine" aria-labelledby="mine">
+      <section className="part hill mine" aria-labelledby="mine">
         <div className="wrap">
           <div className="two">
             <h2 id="mine">It is all yours.</h2>
@@ -261,7 +264,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="part install" aria-labelledby="install">
+      <section className="part hill install" aria-labelledby="install">
         <div className="wrap">
           <h2 id="install">Three steps to install.</h2>
           <ol className="three">
@@ -285,7 +288,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="end" aria-labelledby="end">
+      <section className="hill end" aria-labelledby="end">
         <i className="sun" />
         <h2 id="end">Start today.</h2>
         <div>
