@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title,
   description,
   robots: { index: false },
-  openGraph: { type: 'website', siteName: 'Brawno', title, description, images: [{ url: `${SITE_URL}/og/team.jpg`, width: 1200, height: 630 }] },
+  openGraph: { type: 'website', siteName: 'Brawno', title, description, images: [{ url: `${SITE_URL}/og/workout.jpg`, width: 1200, height: 630 }] },
   twitter: { card: 'summary_large_image' },
 };
 

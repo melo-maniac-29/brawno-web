@@ -177,7 +177,7 @@ test('each kind of plan shows the days one can choose, and there is no picture b
   await page.goto('/');
   const days = await page.locator('.days').evaluateAll((all) => all.map((u) => [...u.children].map((li) => li.textContent).join('')));
   expect(days).toEqual(['123456', '12345', '1234', '3']);
-  expect(await page.locator('img').evaluateAll((all) => all.map((i) => i.getAttribute('src')))).toEqual(['/img/icon.svg']);
+  expect(await page.locator('img').evaluateAll((all) => all.map((i) => i.getAttribute('src')))).toEqual([]);
 });
 
 test('the home page of a first visit on a phone is under 200 KB', async ({ page }) => {

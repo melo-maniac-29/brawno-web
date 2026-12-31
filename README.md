@@ -66,8 +66,9 @@ fixed pages.
 - Colours are the custom properties at the top of `app/globals.css`, named by role. `tool/og.mjs` and the
   browser's bar read them from there: after a change, `npm run icons` draws the share pictures again.
 - The screens in `app/ui/screens.tsx` show only what the released app does. After a release, look at them again.
-- Exercise names, logo and privacy notice come from the app: `node tool/sync-app.mjs <app checkout>`,
-  then `npm run icons`.
+- Exercise names and privacy notice come from the app: `node tool/sync-app.mjs <app checkout>`.
+- The logo is `docs/logo.svg` (the tile, also `public/img/icon.svg`) and `docs/logo-word.svg` (the word; the
+  header draws it from `lib/word.ts`). After a change, `npm run icons` draws the touch icon and share pictures.
 
 ## Licence
 

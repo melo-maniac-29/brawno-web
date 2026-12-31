@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { colours } from '../lib/colours';
 import { CODE_URL, ISSUES_URL, SITE_URL } from '../lib/site';
+import { RAWNO } from '../lib/word';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -24,7 +25,6 @@ export default function Layout({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <link rel="preload" href="/fonts/hanken.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/hanken-italic.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>
         <a className="skip" href="#main">
@@ -32,9 +32,12 @@ export default function Layout({ children }: { children: ReactNode }) {
         </a>
         <header className="site">
           <div className="wrap">
-            <a className="brand t" href="/">
-              <img src="/img/icon.svg" alt="" width="36" height="36" />
-              Brawno
+            <a className="brand" href="/">
+              <svg viewBox="19 13 313 72" width="139" height="32" role="img" aria-label="Brawno">
+                <rect x="21" y="15" width="15" height="68" rx="7.5" />
+                <circle cx="55" cy="60" r="23" />
+                <path d={RAWNO} />
+              </svg>
             </a>
             <a className="src" href={CODE_URL}>
               GitHub

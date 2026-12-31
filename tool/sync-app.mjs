@@ -16,5 +16,4 @@ await writeFile('data/exercises.json', JSON.stringify(names, null, 1) + '\n');
 await copyFile(from('PRIVACY.md'), 'content/privacy.md');
 // The logo: the site's header and icons, and the top of this repository's README.
 await mkdir('docs', { recursive: true });
-await copyFile(from('docs/design/logo/icon.svg'), 'public/img/icon.svg');
 await copyFile(from('docs/design/logo/readme.svg'), 'docs/logo.svg');

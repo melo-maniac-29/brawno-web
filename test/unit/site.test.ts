@@ -44,7 +44,7 @@ it('shows "coming soon" and no download link while there is no release', () => {
 it.each([
   ['index.html', 'home'],
   ['t.html', 'team'],
-  ['w.html', 'team'],
+  ['w.html', 'workout'],
 ])('%s has a title, a description and a picture for chats', (file, image) => {
   const text = read(file);
   expect(text).toMatch(/<meta property="og:title" content="[^"]+"/);
