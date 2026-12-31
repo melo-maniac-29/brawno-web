@@ -214,8 +214,8 @@ export default function Home() {
             <path className="dots last" vectorEffect="non-scaling-stroke" d={`M${points.at(-1)!.join(' ')}h0`} />
           </svg>
           <svg>
-            {written.map((i) => (
-              <text key={i} x={`${(points[i]![0] / 1440) * 100}%`} y={`${(points[i]![1] / 600) * 100}%`} dy="-.7em">
+            {written.map((i, at) => (
+              <text key={i} x={`${(points[i]![0] / 1440) * 100}%`} y={`${(points[i]![1] / 600) * 100}%`} dy={['1.4em', '-.7em', '-1.1em'][at]}>
                 {example[i]} kg
               </text>
             ))}
