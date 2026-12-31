@@ -15,8 +15,8 @@
 | Address | What it is | Made |
 |---|---|---|
 | `/`, `/privacy`, `/delete-account`, `/licences` | About the app | at build time |
-| `/t/{code}` | Invitation to a team workout | at build time, one file for every code |
-| `/w/{code}` | Invitation to a planned workout | at build time, one file for every code |
+| `/t/{code}` | Invitation to train together | at build time, one file for every code |
+| `/w/{code}` | Invitation to a workout together | at build time, one file for every code |
 | `/u/{handle}` | A public profile | by a Pages Function |
 | `/p/{id}` | A shared plan | by a Pages Function |
 | `/.well-known/assetlinks.json` | Lets Android open links in the app | at build time |

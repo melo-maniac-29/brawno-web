@@ -1,18 +1,15 @@
-/* One circle, words and space. See the app's design: nothing slanted, no lines, no cards. */
+/* One day under one sun. Flat shapes only: a disc with bands, hills, stars. */
 @font-face{font-family:H;src:url(/fonts/hanken.woff2) format('woff2');font-weight:100 900;font-display:swap}
 
-/* Every colour of the site, by its role. Change them here and nowhere else (lib/colours.ts reads them).
-   "alt" is the other ground. "done" is for finished work and marks with a tick, "done-dot" for small marks without
-   one, "call" for the last ground before the footer. */
+/* Every colour of the site. Change them here and nowhere else (lib/colours.ts reads them). First the roles, by
+   theme; then the colours of the sky, which the scenes further down put together. */
 :root{color-scheme:dark light;
   --bg:#141626;--raised:#242740;--control:#3b3f5c;--planned:#6f7393;--ink:#f6f3f1;--quiet:#a6a7bb;--line:#3b3f5c;--done:#ffa869;--done-dot:#ffa869;--on-done:#141626;
-  --alt-bg:#f6f4f5;--alt-raised:#e7e4e9;--alt-control:#d0ccd5;--alt-planned:#85839a;--alt-ink:#141626;--alt-quiet:#5a5b6e;--alt-line:#d0ccd5;--alt-done:#ff9d57;
-  --call:#ffa869;--on-call:#141626;--call-button:#141626;--call-button-ink:#f6f3f1;
+  --night:#141626;--indigo:#3a3565;--hill-1:#54406f;--hill-2:#2b2a50;--plum:#7d5180;--plum-2:#8a5583;--rose:#c9707a;--coral:#f7a58c;--coral-2:#f3a08a;
+  --apricot:#ffa869;--apricot-1:#ffc48f;--apricot-2:#ffae7d;--apricot-3:#ffd0a0;--cream:#fff0d9;--paper:#fdf6ef;--paper-2:#efe6df;--dim-on-paper:#5a5b6e;
   --gutter:clamp(1.25rem,5vw,4.5rem)}
 @media (prefers-color-scheme:light){:root{
-  --bg:#f6f4f5;--raised:#e7e4e9;--control:#d0ccd5;--planned:#85839a;--ink:#141626;--quiet:#5a5b6e;--line:#d0ccd5;--done:#ff9d57;--done-dot:#d65f1c;--on-done:#141626;
-  --alt-bg:#141626;--alt-raised:#242740;--alt-control:#3b3f5c;--alt-planned:#6f7393;--alt-ink:#f6f3f1;--alt-quiet:#a6a7bb;--alt-line:#3b3f5c;--alt-done:#ffa869;
-  --call:#ff9d57;--on-call:#141626;--call-button:#141626;--call-button-ink:#f6f3f1}}
+  --bg:#fdf6ef;--raised:#efe6df;--control:#e4d8cf;--planned:#85839a;--ink:#141626;--quiet:#5a5b6e;--line:#e4d8cf;--done:#ffa869;--done-dot:#d65f1c;--on-done:#141626}}
 
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -54,201 +51,303 @@ header.site .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 2rem;margin-top:2rem}
 .note{margin-top:1.25rem;font-size:1.0625rem;color:var(--quiet);max-width:34rem}
 
-/* The week: seven slanted blocks. Each leans from its bottom left corner, so the first one starts on the same
-   edge as the words. --h is a block's height; --lean, the lean, follows from it (14 degrees). */
-.week{--h:7rem;--lean:calc(var(--h) * .25);--gap:min(.75rem,1.1vw);display:flex;align-items:flex-start}
-.week li{flex:var(--g,1) 1 var(--lean);min-width:0;display:flex;flex-direction:column;gap:.75rem}
-.week li+li{margin-left:calc(var(--gap) - var(--lean))}
-.block{position:relative;z-index:0;height:var(--h);display:flex;flex-direction:column;justify-content:flex-end;gap:.15rem;padding:0 var(--lean) 12px calc(var(--lean) * .5 + 8px);overflow:hidden}
-.block::before,.block::after{position:absolute;inset:0;z-index:-1;background:var(--raised);clip-path:polygon(var(--lean) 0,100% 0,calc(100% - var(--lean)) 100%,0 100%)}
-.block::before{content:""}
-.block b{font:500 min(1.75rem,4.8vw)/1.05 H,system-ui,sans-serif;letter-spacing:-.03em;overflow-wrap:break-word}
-.block small{font-size:min(.9375rem,3.4vw);font-weight:750}
-.day-name{font-size:min(.9375rem,3.4vw);line-height:1.2;font-weight:650;color:var(--quiet)}
-.has .day-name{color:var(--ink)}
-.has .block::before{background:var(--control)}
-.done .block::before{background:var(--done)}
-.now .block{color:var(--bg)}
-.now .block::before{background:var(--ink)}
-/* A day that is done has a tick, so colour is not the only sign. */
-.done .block{color:var(--on-done)}
-.done-mark{position:absolute;top:1rem;left:calc(var(--lean) + .5rem);width:min(.7rem,2.4vw);height:min(1.35rem,4.6vw);border:solid currentColor;border-width:0 .25rem .25rem 0;transform:rotate(45deg)}
-.short{display:none}
-
-/* Home. One idea carries it: the app's slanted week. */
-.hero{padding-top:clamp(1.25rem,4vh,3rem);display:grid;grid-template-columns:minmax(0,1fr)}
-.hero h1.t{font-size:min(clamp(3.5rem,14vw,11rem),15.5vw);letter-spacing:-.05em;line-height:.9}
-.hero strong{color:var(--ink)}
-.hero-row{margin-top:1.5rem}
-.hero-row .actions{margin-top:1.25rem;gap:0 1.25rem}
-.hero-row .note{margin-top:.5rem}
-.hero-screen{display:none}
-.soon{color:var(--quiet)}
-.quiet{display:inline-flex;align-items:center;min-height:3rem;color:var(--quiet)}
-.hero .week{--h:clamp(136px,19vh,208px);--g:1;--rise:1.5rem;align-items:flex-end;margin-top:clamp(2rem,4vh,3rem);padding-bottom:clamp(2rem,6vw,4rem)}
-.hero .week .has{--g:2.4}
-.hero .now .block{height:calc(var(--h) + var(--rise))}
-@media (min-width:64rem){
-  .hero{grid-template-columns:minmax(0,1fr) auto;column-gap:3rem;align-items:center}
-  .hero h1.t{font-size:min(8.6vw,15.5vh,10.5rem);align-self:end}
-  .hero-row{grid-column:1;display:flex;gap:1rem 3rem;align-items:flex-end;align-self:start}
-  .hero-row .lead{flex:1}
-  .hero-screen{display:block;grid-column:2;grid-row:1/span 2;width:min(21rem,26vw,(100vh - 22rem)*.529);min-width:15rem}
-  .hero .week{grid-column:1/-1;--h:clamp(128px,17vh,200px);margin-top:1.5rem}
+/* The home page: one day, from dawn to night, each time of day its own scene. Without movement they are one under
+   the other; with it they are one stage, and each opens out of the sun of the one before. */
+body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:var(--paper);color:var(--paper)}
+.story h1,.story h2,.part h2,.end h2{font-weight:500;letter-spacing:-.045em;line-height:.98;text-wrap:balance}
+.story h1{font-size:min(14vw,4.5rem);overflow-wrap:break-word}
+.story h2{font-size:min(11vw,3.25rem)}
+@media (min-width:56rem){.story h1{font-size:min(8vw,15vh)}.story h2{font-size:min(6vw,11vh)}}
+.scene{position:relative;overflow:clip;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:2rem;justify-items:center;padding:6.5rem var(--gutter) 3rem;background:var(--sky);color:var(--on);--x:84%;--y:62%;--d:34vw}
+.words{position:relative;z-index:2;justify-self:start;max-width:36rem}
+.words h1,.words h2{margin-bottom:1.25rem}
+.words>p{font-size:clamp(1.0625rem,1.4vw,1.375rem);max-width:24em}
+.words .when{font-weight:600;margin-bottom:.75rem}
+.story .go,.end .go,.mine .go{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.75rem;margin-top:1.75rem}
+.words .small,.end .small{font-size:1rem;margin-top:.5rem}
+.facts{display:none;gap:3rem;margin-top:3rem}
+.facts b{display:block;font-weight:480;font-size:2.75rem;letter-spacing:-.05em;line-height:1}
+.scene .b,.end .b{color:var(--night)}
+.scene .b::before,.end .b::before{background:var(--paper)}
+.end .b,.morning .b,.noon .b,.done .b{color:var(--paper)}
+.end .b::before,.morning .b::before,.noon .b::before,.done .b::before{background:var(--night)}
+.sun{position:absolute;z-index:-1;left:var(--x);top:var(--y);width:var(--d);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:var(--sun);box-shadow:0 0 0 calc(var(--d) * .3) var(--b1),0 0 0 calc(var(--d) * .65) var(--b2),0 0 0 calc(var(--d) * 1.05) var(--b3)}
+.land{position:absolute;z-index:-1;left:-2vw;width:104vw;bottom:-1px;height:34svh}
+.land .h1,.graph .h1{fill:var(--h1)}
+.land .h2,.graph .h2{fill:var(--h2)}
+.land .h3,.graph .h3{fill:var(--h3)}
+.side{display:none}
+@media (min-width:56rem){
+  .scene{grid-template-columns:minmax(0,1fr) auto minmax(0,.55fr);align-items:center;justify-items:start;gap:3rem;padding-block:6rem 3rem;--x:85%;--d:26vh}
+  .facts{display:flex}
 }
-/* On a narrow screen only today is wide enough for its name; the others are stripes. */
-@media (max-width:55.99rem){
-  .home{--gap:4px}
-  .hero .week{--rise:.75rem;--h:clamp(112px,14vh,176px);margin-top:1.25rem}
-  .hero-row{margin-top:1rem}
-  .hero .week .has{--g:1}
-  .hero .week .now{--g:6.5}
-  .home li:not(.now) b,.home .long{display:none}
-  .home .short{display:inline}
-  .home .done-mark{top:.75rem;left:calc(var(--lean) + .1rem);width:.45rem;height:.85rem;border-width:0 .17rem .17rem 0}
+@media (min-width:72rem){
+  .side{display:block;align-self:end;margin-bottom:12vh;max-width:15rem;padding:1.25rem 1.4rem;border-radius:1.75rem;background:var(--paper);color:var(--night);font-size:1rem;line-height:1.4}
+  .side b{display:block}
 }
-main>section{padding-block:clamp(4.5rem,10vw,8rem)}
 
-/* Grounds: a slanted top edge, as on the app's rest screen. */
-.slant{--slope:6vw;clip-path:polygon(0 var(--slope),100% 0,100% 100%,0 100%);margin-top:calc(var(--slope) * -1);padding-top:calc(clamp(4.5rem,10vw,8rem) + var(--slope))!important}
-.flip{--bg:var(--alt-bg);--raised:var(--alt-raised);--control:var(--alt-control);--planned:var(--alt-planned);--ink:var(--alt-ink);--quiet:var(--alt-quiet);--line:var(--alt-line);--done:var(--alt-done);background:var(--bg);color:var(--ink)}
-.last{background:var(--call);color:var(--on-call);--ink:var(--on-call);--quiet:var(--on-call);--bg:var(--call)}
-.last h2.t{font-size:min(clamp(3.5rem,13vw,13rem),15vw);max-width:9em;line-height:.9}
-.last .b{min-height:4.5rem;font-size:1.25rem;padding-inline:min(3rem,8vw);color:var(--call-button-ink)}
-.last .b::before{background:var(--call-button)}
+/* The times of day. In the dark theme they are dusk and night versions of the same drawing. */
+.dawn{--sky:var(--indigo);--sun:var(--apricot);--b1:var(--rose);--b2:var(--plum-2);--b3:var(--hill-1);--h1:var(--hill-1);--h2:var(--hill-2);--h3:var(--night);--on:var(--paper)}
+.morning{--sky:var(--coral);--sun:var(--cream);--b1:var(--apricot-3);--b2:var(--apricot-1);--b3:var(--apricot-2);--h1:var(--rose);--h2:var(--plum-2);--h3:var(--plum);--on:var(--night);--y:44%;--ox:84%;--oy:62%}
+.noon{--sky:var(--apricot-3);--sun:var(--paper);--b1:var(--cream);--b2:var(--apricot-1);--b3:var(--apricot-2);--h1:var(--coral-2);--h2:var(--rose);--h3:var(--plum);--on:var(--night);--y:30%;--ox:85%;--oy:44%}
+.dusk{--sky:var(--plum);--sun:var(--apricot);--b1:var(--rose);--b2:var(--plum-2);--b3:var(--hill-1);--h1:var(--hill-1);--h2:var(--indigo);--h3:var(--hill-2);--on:var(--paper);--y:56%;--ox:85%;--oy:30%}
+.done{--sky:var(--apricot);--sun:var(--cream);--b1:var(--apricot-3);--b2:var(--apricot-1);--b3:var(--apricot-2);--h1:var(--coral-2);--h2:var(--rose);--h3:var(--plum-2);--on:var(--night);--y:36%;--ox:85%;--oy:56%}
+.night{--sky:var(--night);--h1:var(--indigo);--h2:var(--hill-2);--h3:var(--night);--on:var(--paper);--ox:85%;--oy:36%}
+@media (prefers-color-scheme:dark){
+  .morning{--sky:var(--hill-1);--sun:var(--apricot);--b1:var(--rose);--b2:var(--plum-2);--b3:var(--plum);--h1:var(--indigo);--h2:var(--hill-2);--h3:var(--night);--on:var(--paper)}
+  .noon{--sky:var(--indigo);--sun:var(--cream);--b1:var(--apricot);--b2:var(--plum-2);--b3:var(--hill-1);--h1:var(--hill-1);--h2:var(--hill-2);--h3:var(--night);--on:var(--paper)}
+  .dusk{--sky:var(--hill-2);--b1:var(--plum-2);--b2:var(--hill-1);--b3:var(--indigo);--h1:var(--indigo);--h2:var(--raised);--h3:var(--night)}
+  .done{--sky:var(--plum);--sun:var(--apricot);--b1:var(--rose);--b2:var(--plum-2);--b3:var(--hill-1);--h1:var(--hill-1);--h2:var(--indigo);--h3:var(--hill-2);--on:var(--paper)}
+  .morning .b,.noon .b,.done .b{color:var(--night)}
+  .morning .b::before,.noon .b::before,.done .b::before{background:var(--paper)}
+}
+/* On a narrow screen the sun sits beside the phone, under the words. */
+@media (max-width:55.98rem){.scene:not(.night){--x:86%;--y:70%;--d:32vw;--ox:86%;--oy:70%}.scene.dawn{--y:76%;--b3:transparent}}
+.night{align-content:start;min-height:100svh;padding-top:7rem;text-align:center}
+.night .words{justify-self:center}
+.night .words>p{margin-inline:auto}
+.stars{position:absolute;z-index:-2;inset:52% 0 auto;width:100%;height:30%}
+.night .land{height:28svh}
+.stars .s1{fill:var(--apricot)}
+.stars .s2{fill:var(--paper)}
+.stars .s3{fill:var(--planned)}
 
-/* The app's screens, drawn. In the hero, a phone's screen: 1em is a share of its width. */
-.screen{container-type:inline-size;width:min(22.5rem,100%);aspect-ratio:36/62;justify-self:center;background:var(--bg);border:2px solid var(--control);border-radius:1.75rem;overflow:clip}
-.screen .app{height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:1.1em;font-size:5.6cqi;line-height:1.3}
-.app .t{line-height:1}
-.screen .name{font-size:1.9em}
-.bars{display:flex;align-items:center;gap:.3em}
-.bars i{width:2.4em;height:.6em;background:var(--planned);transform:skewX(-14deg)}
-.bars .now{background:var(--ink)}
-.bars .did{background:var(--done)}
-.bars span{margin-left:.4em;color:var(--quiet)}
-.amount{display:flex;align-items:center;gap:.4em}
-.screen .amount>b{font-size:3.6em}
-.amount small{margin-right:auto;align-self:flex-end;color:var(--quiet)}
-.step{display:grid;place-items:center;width:2.6em;height:2.6em;background:var(--control);clip-path:polygon(.5em 0,100% 0,calc(100% - .5em) 100%,0 100%);font-weight:750}
-.kg::after{content:"47.5"}
-.reps::after{content:"10"}
-.last-time{color:var(--quiet)}
-.key{display:grid;place-items:center;min-height:3em;padding-inline:min(1.5em,6vw);background:var(--control);clip-path:polygon(.875em 0,100% 0,calc(100% - .875em) 100%,0 100%);font-weight:750;font-size:1.15em}
-.key.main{background:var(--ink);color:var(--bg)}
+/* The phone: 1em is 16 px of a 360 px wide one. */
+.phone{--pw:min(22.5rem,78vw);position:relative;z-index:1;width:var(--pw);aspect-ratio:36/76;border-radius:calc(var(--pw) * .13);overflow:clip;box-shadow:0 0 0 calc(var(--pw) * .025) var(--night);font-size:calc(var(--pw) / 22.5);line-height:1.35;background:var(--bg);color:var(--ink);text-align:left}
+.ph{position:relative;isolation:isolate;height:100%;display:flex;flex-direction:column}
+.ph p{text-wrap:pretty}
+.ph .body{flex:1;display:flex;flex-direction:column;padding:0 1.5em 1.5em}
+.ph .quiet{font-size:.9375em;color:var(--quiet)}
+.ph .key{display:grid;place-items:center;min-height:3.45em;padding-inline:1em;border-radius:3em;background:var(--ink);color:var(--bg);font-weight:600;font-size:1.125em;margin-top:auto;text-align:center}
+.ph .sky{position:absolute;z-index:-1;inset:0 0 auto;height:44%;overflow:clip;background:var(--p-sky)}
+.ph .sky .sun{--x:80%;--y:56%;--d:7em;--sun:var(--p-sun);--b1:var(--p-b1);--b2:var(--p-b2);--b3:transparent}
+.ph .sky svg{position:absolute;bottom:-1px;width:100%;height:34%}
+.ph .sky .h1{fill:var(--p-h1)}
+.ph .sky .h2{fill:var(--p-h2)}
+.p-today{--p-sky:var(--coral-2);--p-sun:var(--cream);--p-b1:var(--apricot-1);--p-b2:var(--apricot-2);--p-h1:var(--rose);--p-h2:var(--plum);--p-on:var(--night)}
+.ph.p-done{--p-sky:var(--apricot);--p-sun:var(--cream);--p-b1:var(--apricot-3);--p-b2:var(--apricot-1);--p-h1:var(--coral-2);--p-h2:var(--rose);--p-on:var(--night)}
+@media (prefers-color-scheme:dark){
+  .ph.p-today,.ph.p-done{--p-sky:var(--indigo);--p-sun:var(--apricot);--p-b1:var(--plum-2);--p-b2:var(--hill-1);--p-h1:var(--hill-1);--p-h2:var(--hill-2);--p-on:var(--paper)}
+}
+.ph .head{height:44%;padding:2.5em 1.5em 0;color:var(--p-on);font-weight:500}
+.wk{display:flex;justify-content:space-between}
+.wk span{display:grid;justify-items:center;gap:.4em;font-size:.75em;font-weight:700}
+.wk i{display:grid;place-items:center;width:2.5em;height:2.5em;border-radius:50%}
+.wk .x{background:var(--cream);color:var(--night)}
+.wk .t{background:var(--night)}
+.wk .p{background:var(--paper);opacity:.55}
+.wk .o::after{content:"";width:.45em;height:.45em;border-radius:50%;background:currentColor}
+.tick{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ph .title{font-size:2.75em;letter-spacing:-.045em;line-height:.98;max-width:5.5em;margin-block:.6em .2em}
+.ph .title.big{font-size:4.75em;margin-top:.35em}
+.row{display:flex;justify-content:space-between;align-items:center;gap:1em;padding-block:.55em;font-weight:600;font-size:1.0625em}
+.row small{display:block;font-weight:400;font-size:.82em;color:var(--quiet)}
+.row b{white-space:nowrap}
+.tabs{display:flex;justify-content:space-between;margin-top:1em;font-size:.75em;font-weight:500;color:var(--quiet)}
+.tabs b{color:var(--ink);text-decoration:underline;text-decoration-color:var(--done-dot);text-decoration-thickness:.25em;text-underline-offset:.5em}
+.bar{display:flex;justify-content:space-between;font-size:.9375em;font-weight:600}
+.p-set .body{padding-top:2.75em}
+.p-set .name{font-size:2.75em;font-weight:500;letter-spacing:-.045em;line-height:1;margin-block:.45em .3em}
+.sets{display:flex;gap:.5em;margin-block:auto 1.25em;font-size:.875em;font-weight:600}
+.sets>span{display:grid;place-items:center;white-space:nowrap;min-height:2.6em;padding-inline:1em;border-radius:3em;background:var(--raised)}
+.sets .one{padding:0;background:none;place-items:stretch}
+.one>span{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:.4em;min-height:2.6em;padding-inline:1em;border-radius:3em}
+.one .is{background:var(--done);color:var(--on-done)}
+.one .was{background:var(--ink);color:var(--bg);opacity:0}
+.sets .two{background:var(--ink);color:var(--bg)}
+.amount{display:flex;justify-content:space-between;align-items:center;margin-bottom:1em}
+.num{font-weight:480;font-size:7em;letter-spacing:-.07em;line-height:.9;margin-left:-.04em}
+.num.small{font-size:4.5em}
+.roll{display:block;height:.9em;overflow:clip}
+.roll>span{display:block;translate:0 -.9em}
+.roll>span>span{display:block;height:.9em}
+.rounds{display:flex;gap:.5em}
+.rounds.up{flex-direction:column}
+.rounds i{display:grid;place-items:center;width:2.2em;height:2.2em;border-radius:50%;background:var(--raised);font-style:normal;font-size:1.5625em}
+.p-set .key{margin-top:.25em}
+.words-row{display:flex;justify-content:space-between;margin-top:1em;font-size:.9375em}
+.p-rest{--p-sky:var(--indigo);--p-sun:var(--apricot);--p-b1:var(--plum-2);--p-b2:var(--hill-1);--p-h1:var(--hill-1);--p-h2:var(--hill-2);background:var(--night);color:var(--paper)}
+.ph.p-rest .sky{height:74%}
+.p-rest .sky .sun{--x:50%;--y:44%;--d:13em}
+.p-rest .sky svg{height:42%}
+.p-rest .bar{padding:2.75em 1.6em 0}
+.clock{position:absolute;inset:26% 0 auto;text-align:center;font-weight:480;font-size:7em;letter-spacing:-.07em;line-height:1;color:var(--night)}
+.clock::after{counter-reset:m var(--m) s var(--s);content:counter(m) ":" counter(s,decimal-leading-zero)}
+.clock{--m:1;--s:14}
+.ph.p-rest .body{justify-content:flex-end}
+.next{font-size:1.9em;font-weight:500;letter-spacing:-.04em}
+.pair{display:flex;flex-wrap:wrap;gap:.6em;margin-top:1em}
+.ph .pair .key{flex:1 1 7em;margin:0;font-size:1em;background:var(--paper);color:var(--night)}
+.ph .pair .key:first-child{background:var(--hill-1);color:var(--paper)}
+.counts{display:flex;justify-content:space-between;margin-bottom:.5em;color:var(--quiet);font-size:.875em}
+.counts b{display:block;font-weight:480;font-size:3em;letter-spacing:-.05em;line-height:1;color:var(--ink)}
+.count::after{counter-reset:n var(--n);content:counter(n)}
+.minutes{--n:47}
+.sets-done{--n:17}
+.bests{--n:2}
 
-/* A day: each step is the whole stage, the app's own screen at full size, on its own ground. */
-.day-story{padding-block:0!important}
-.moment{position:relative;display:flex;flex-direction:column;gap:clamp(1rem,3svh,2.5rem);min-height:min(100svh,52rem);padding:clamp(2rem,6svh,4rem) var(--gutter);background:var(--bg);color:var(--ink)}
-/* The slanted edge stands above the step, so that nothing of the last one shows once it has arrived. */
-.moment::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:6vw;background:inherit;clip-path:polygon(0 100%,100% 0,100% 100%)}
-.moment>*{position:relative;width:100%;max-width:81rem;margin-inline:auto}
-.s-open,.s-done{background:var(--raised)}
-.moment .words h3{font-size:min(clamp(2.25rem,5vw,4rem),12vw,9svh)}
-.moment .lead{margin-top:.5rem;max-width:36rem}
-.stage{flex:1 0 24rem;container-type:size}
-.stage .app{height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:.75rem;font-size:max(1.0625rem,min(1.8cqi,3.6cqb));line-height:1.3}
-.daybox{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:.5em;margin-bottom:1em;padding:1.5em 3em 1.5em 2.5em;background:var(--ink);color:var(--bg);clip-path:polygon(2.5em 0,100% 0,calc(100% - 2.5em) 100%,0 100%);font-weight:750}
-.daybox b{font-size:clamp(3rem,min(13cqi,24cqb),13rem);letter-spacing:-.05em;overflow-wrap:break-word}
-.stage .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75em 2em}
-.stage .foot .key{flex:0 1 20rem;min-width:min(9em,100%)}
-.stage .name{font-size:clamp(2.25rem,min(7cqi,12cqb),7rem)}
-.stage .amount>b{font-size:min(23cqi,28cqb);letter-spacing:-.05em;line-height:.9}
-.stage .step{width:min(17cqi,19cqb);height:min(14cqi,16cqb);font-size:max(1.5rem,min(4cqi,8cqb))}
-.s-rest .ground{position:absolute;inset:34% 0 0;max-width:none;background:var(--control);clip-path:polygon(0 6vw,100% 0,100% 100%,0 100%)}
-.stage .clock{font-size:min(44cqi,60cqb);letter-spacing:-.06em;white-space:nowrap}
-.clock::after{counter-reset:s var(--s);content:"1:" counter(s,decimal-leading-zero)}
-.clock{--s:27}
-.next{font-size:1.25em;font-weight:750}
-.pair{display:flex;flex-wrap:wrap;gap:.25em}
-.pair .key{flex:1;background:var(--bg)}
-.pair .key.main{background:var(--ink)}
-.stage .all{font-size:clamp(3.5rem,min(15cqi,26cqb),14rem);letter-spacing:-.05em}
-.stage .app>.key{min-height:3.5em}
-.s-done .stage{flex-basis:18rem}
-.s-done .stage .app{justify-content:flex-end}
-/* The week across the whole stage; the day just done is the wide one, filled in. */
-.week.small{--h:clamp(8rem,24svh,15rem);max-width:none;padding-bottom:4vw;font-size:1.25rem}
-.week.small .short,.small li:not(:nth-child(3)) b{display:none}
-.week.small li:nth-child(3){--g:5}
-.week.small li:nth-child(3) .block::after{content:"";background:var(--done);transform-origin:bottom}
-.small .done-mark{top:1rem;left:calc(var(--lean) * .6)}
-@media (max-width:40rem){.week.small{--gap:4px}.small b{font-size:1rem!important}.small .done-mark{left:calc(var(--lean) * .3);width:.45rem;height:.85rem;border-width:0 .17rem .17rem 0}}
+/* After the day: the plans, one exercise, the graph, what stays yours, the install. */
+.part{padding-block:clamp(4.5rem,9vw,8rem)}
+.part h2,.end h2{font-size:min(clamp(2.5rem,6.5vw,6rem),12vw);overflow-wrap:break-word}
+.part h3{font-size:clamp(1.5rem,2.2vw,2rem);font-weight:500;letter-spacing:-.035em;line-height:1.05}
+.part p{max-width:36em}
+.part .small{margin-top:2.5rem;font-size:1rem;color:var(--quiet)}
+.two{display:grid;gap:1.5rem 5vw;align-items:end}
+@media (min-width:56rem){.two{grid-template-columns:1fr 1fr}}
+.choosing{position:relative;z-index:1;background:var(--bg);border-radius:clamp(2rem,7vw,7rem) clamp(2rem,7vw,7rem) 0 0}
+.pick{display:flex;flex-wrap:wrap;gap:.5rem;border:0;min-width:0}
+.pick span{display:flex}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.pick label{display:flex;flex:1;align-items:center;justify-content:center;min-height:3.25rem;padding:.5rem 1.25rem;border-radius:999px;background:var(--raised);font-weight:600;cursor:pointer;text-align:center}
+.pick label:hover{background:var(--control)}
+.pick label:active{translate:0 2px}
+.pick input:focus-visible+label{outline:3px solid var(--ink);outline-offset:4px}
+.days-pick{margin-top:3rem}
+.days-pick span{flex:1 1 3.25rem}
+.days-pick label{min-height:clamp(3.5rem,7vw,6.5rem);padding-inline:.25rem;font-size:clamp(1.5rem,3.5vw,3rem);font-weight:500;letter-spacing:-.04em}
+.days-pick small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.days-pick input:checked+label{background:var(--ink);color:var(--bg)}
+.kinds-pick{margin-top:1rem}
+.kinds-pick input:checked+label{background:var(--done);color:var(--on-done)}
+.found{margin-top:3rem}
+.choice+.choice{margin-top:3rem}
+.choice ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(17rem,100%),1fr));gap:1rem;margin-top:1.25rem}
+.choice li{position:relative;isolation:isolate;overflow:clip;display:flex;flex-direction:column;gap:.35rem;padding:1.5rem;border-radius:2rem;background:var(--apricot-3);color:var(--night);line-height:1.4}
+.choice li::after{content:"";position:absolute;z-index:-1;width:6rem;height:6rem;right:-1.5rem;top:-2rem;border-radius:50%;background:var(--cream)}
+.choice li:nth-child(3n+2){background:var(--coral)}
+.choice li:nth-child(3n+2)::after{background:var(--apricot-1)}
+.choice li:nth-child(3n){background:var(--apricot-1)}
+.choice b{font-weight:600;font-size:1rem}
+.choice strong{font-weight:500;font-size:1.75rem;letter-spacing:-.035em;line-height:1.05;margin-top:1.5rem}
+.choice em{font-style:normal;font-weight:600;margin-top:auto;padding-top:.5rem}
+.none-ready{font-size:1.25rem}
+.choose:has(#d1:checked) .choice:not(.d1),.choose:has(#d2:checked) .choice:not(.d2),.choose:has(#d3:checked) .choice:not(.d3),
+.choose:has(#d4:checked) .choice:not(.d4),.choose:has(#d5:checked) .choice:not(.d5),.choose:has(#d6:checked) .choice:not(.d6),
+.choose:has(#k-lift:checked) .choice:not(.lift),.choose:has(#k-new:checked) .choice:not(.new),.choose:has(#k-db:checked) .choice:not(.db),
+.choose:has(#k-none:checked) .choice:not(.none),.choose:has(#k-gentle:checked) .choice:not(.gentle){display:none}
 
-/* Plans: per kind the days one can choose, as large slanted blocks. */
-.flip .lead{margin-top:1rem}
-.kinds{display:grid;gap:clamp(3.5rem,7vw,6rem) 4rem;margin-block:clamp(3.5rem,7vw,6rem)}
-.kind h3.t{font-size:min(clamp(2rem,3.5vw,3rem),11vw)}
-.days{display:flex;flex-wrap:wrap;gap:.25rem;margin-block:1.25rem}
-.days li{display:grid;place-items:center;flex:1 1 2.75rem;max-width:5.5rem;height:5rem;background:var(--ink);color:var(--bg);clip-path:polygon(1.25rem 0,100% 0,calc(100% - 1.25rem) 100%,0 100%);font-size:2.5rem}
-.kind p{color:var(--quiet);max-width:30rem}
-@media (min-width:56rem){.kinds{grid-template-columns:1fr 1fr}}
+.see{overflow:clip;padding-top:0}
+.see .two{align-items:start}
+.see .two p{margin-top:1.5rem}
+.card{padding:clamp(1.5rem,3vw,2.5rem);border-radius:2rem;background:var(--raised)}
+.see .card p{margin-top:1rem}
+.card ul{margin-top:.25rem;list-style:disc;padding-left:1.25rem}
+.lines-of-names{margin-top:clamp(3rem,7vw,6rem)}
+.mq{display:flex;flex-wrap:wrap;column-gap:.35em;max-width:none!important;padding-inline:var(--gutter);font-size:clamp(2rem,6.5vw,6.5rem);font-weight:500;letter-spacing:-.05em;line-height:1.16}
+.mq span:nth-child(3n+1){color:var(--done-dot)}
+.mq span:nth-child(3n){color:var(--plum-2)}
+@media (prefers-color-scheme:dark){.mq span:nth-child(3n){color:var(--rose)}}
 
-.install .lead{color:var(--quiet)}
-.steps{display:grid;gap:3rem;margin-top:clamp(3rem,6vw,5rem)}
-.number{display:block;font-size:6rem;line-height:1}
-.steps h3.t{margin-top:1rem}
-.steps .lead{margin-top:.5rem}
-@media (min-width:56rem){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.graph{background:var(--coral);color:var(--night);padding-bottom:0;--h1:var(--apricot-1);--h2:var(--rose);--h3:var(--plum)}
+.graph h2+p{margin-top:1.5rem}
+.graph>svg{display:block;width:100%;height:clamp(14rem,42vw,34rem);margin-top:2rem}
+.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.5rem,1fr));gap:1rem .5rem;max-width:none;padding-block:1.5rem 3rem;background:var(--plum);color:var(--paper)}
+.months span{display:block;font-size:1rem}
+.months b{font-weight:600;white-space:nowrap}
+.mine{background:var(--indigo);color:var(--paper)}
+.three{display:grid;gap:1rem;margin-top:3.5rem}
+.three>*{padding:clamp(1.5rem,2.5vw,2.25rem);border-radius:2rem;background:var(--raised);color:var(--ink)}
+.three p{margin-top:1rem}
+.mine .three>*:nth-child(1){background:var(--apricot);color:var(--night)}
+.mine .three>*:nth-child(2){background:var(--paper);color:var(--night)}
+.mine .three>*:nth-child(3){background:var(--plum);color:var(--paper)}
+@media (min-width:56rem){.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-main>section h2.t{max-width:12em}
-#yours~.lead,#open~.lead{margin-top:1.5rem}
-.open{padding-bottom:calc(clamp(4.5rem,10vw,8rem) + 6vw)!important}
+.end{position:relative;isolation:isolate;overflow:clip;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3rem;min-height:min(100svh,56rem);padding:clamp(5rem,14vh,9rem) var(--gutter) 3rem;background:var(--rose);color:var(--night);text-align:center}
+.end .sun{--x:50%;--y:100%;--d:min(66vw,44rem);--sun:var(--apricot);--b1:var(--apricot-2);--b2:var(--coral-2);--b3:transparent}
+.end h2{font-size:min(clamp(3.5rem,11vw,10rem),17vw)}
+.end .go{justify-content:center}
+@media (prefers-color-scheme:dark){.end{background:var(--hill-2);color:var(--paper)}.end .sun{--b1:var(--plum);--b2:var(--hill-1)}.end>div{color:var(--night)}}
 
-/* Movement, only for someone who has not asked for less. Once on opening: the week assembles, today rises,
-   the weight and reps count up. */
-@property --s{syntax:'<integer>';inherits:true;initial-value:30}
+/* Movement, only for someone who has not asked for less. */
+@property --m{syntax:'<integer>';inherits:true;initial-value:0}
+@property --s{syntax:'<integer>';inherits:true;initial-value:0}
+@property --n{syntax:'<integer>';inherits:true;initial-value:0}
 @media (prefers-reduced-motion:no-preference){
-  .hero li:not(.now) .block::before{animation:assemble .5s cubic-bezier(.2,.7,.2,1) backwards}
-  .hero li:nth-child(2) .block::before{animation-delay:.05s}
-  .hero li:nth-child(3) .block::before{animation-delay:.1s}
-  .hero li:nth-child(4) .block::before{animation-delay:.15s}
-  .hero li:nth-child(5) .block::before{animation-delay:.2s}
-  .hero li:nth-child(6) .block::before{animation-delay:.25s}
-  .hero li:nth-child(7) .block::before{animation-delay:.3s}
-  .hero .done-mark{animation:mark .35s .45s cubic-bezier(.2,.7,.2,1)}
-  .hero .now .block::before{animation:rise .6s .6s cubic-bezier(.2,.7,.2,1) backwards}
-  .hero .kg::after{animation:kg .9s .5s backwards}
-  .hero .reps::after{animation:reps .9s .5s backwards}
+  .dawn .sun{animation:rise 1.1s cubic-bezier(.2,.7,.2,1) backwards}
 }
-/* The story holds still while the next step wipes over it. Not on a short screen, where a step may not fit. */
-@media (min-height:40rem) and (prefers-reduced-motion:no-preference){
-  .moment{position:sticky;top:0;height:100svh;min-height:0;margin-bottom:40svh}
-  .moment:last-child{margin-bottom:0}
-  .story::after{content:"";display:block;height:50svh}
-  .stage{flex:1 1 0;min-height:0}
-  /* The ranges are shares of the story's own scroll: each step arrives, then counts, drains or fills. */
+/* One stage that holds still while the day goes by. Not on a short screen, where a scene may not fit. */
+@media (prefers-reduced-motion:no-preference) and (min-height:40rem){
   @supports (animation-timeline:view()){
-    .story{view-timeline-name:--day}
-    .story .kg::after,.story .reps::after,.story .clock,.story .ground,.week.small .block::after,.small li:nth-child(3) .done-mark{animation-timeline:--day;animation-timing-function:linear;animation-fill-mode:both}
-    .story .kg::after{animation-name:kg;animation-range:contain 27% contain 37%}
-    .story .reps::after{animation-name:reps;animation-range:contain 29% contain 37%}
-    .story .clock{animation-name:clock;animation-range:contain 50% contain 80%}
-    .story .ground{animation-name:drain;animation-range:contain 50% contain 80%}
-    .small li:nth-child(3) .block::after{animation-name:fill;animation-range:contain 86% contain 95%}
-    .small li:nth-child(3) .done-mark{animation-name:appear;animation-range:contain 93% contain 96%}
+    .story{height:750svh;view-timeline:--day}
+    .stage{position:sticky;top:0;height:100lvh;overflow:clip}
+    .scene{position:absolute;inset:0;min-height:0;grid-template-rows:auto minmax(0,1fr);align-content:start;padding-top:5.5rem}
+    .night{grid-template-rows:auto;padding-top:7rem}
+    .night .land{height:28lvh}
+    .phone{--pw:min(19rem,68vw,28svh);align-self:start}
+    .dawn .phone{justify-self:start}
+    .land{height:36lvh}
+    .scene:focus-within{z-index:2}
+    .scene:not(.dawn){animation:open linear both;animation-timeline:--day;animation-range:contain var(--from) contain var(--to)}
+    .morning{--from:10%;--to:16%}
+    .noon{--from:27%;--to:33%}
+    .dusk{--from:46%;--to:52%}
+    .done{--from:65%;--to:71%}
+    .night{--from:81%;--to:88%}
+    .morning .sun,.noon .sun,.done .sun{animation:climb linear both;animation-timeline:--day;animation-range:contain var(--from) contain calc(var(--to) + 12%)}
+    .dusk>.sun{animation:sink linear both;animation-timeline:--day;animation-range:contain 52% contain 68%}
+    .story .roll>span,.story .one .was,.story .sets .two,.story .clock,.story .rest .sky .sun,.story .count,.story .stars g{animation-timeline:--day;animation-timing-function:linear;animation-fill-mode:both}
+    .story .roll>span{animation-name:roll;animation-range:contain 35% contain 39%}
+    .story .one .was{animation-name:gone;animation-range:contain 40% contain 41%}
+    .story .sets .two{animation-name:later;animation-range:contain 41% contain 42%}
+    .story .clock{animation-name:clock;animation-range:contain 52% contain 65%}
+    .story .rest .sky .sun{animation-name:set;animation-range:contain 52% contain 65%}
+    .story .count{animation-name:count;animation-range:contain 72% contain 77%}
+    .story .stars g{animation-name:light}
+    .story .stars g:nth-of-type(n+2){animation-range:contain 88% contain 89%}
+    .story .stars g:nth-of-type(n+3){animation-range:contain 89% contain 90%}
+    .story .stars g:nth-of-type(n+4){animation-range:contain 90% contain 91%}
+    .story .stars g:nth-of-type(n+5){animation-range:contain 91% contain 92%}
+    .story .stars g:nth-of-type(n+6){animation-range:contain 92% contain 93%}
+    .story .stars g:nth-of-type(n+7){animation-range:contain 93% contain 94%}
+    .story .stars g:nth-of-type(n+8){animation-range:contain 94% contain 95%}
+    .story .stars g:nth-of-type(n+9){animation-range:contain 95% contain 96%}
+    .story .stars g:nth-of-type(n+10){animation-range:contain 96% contain 97%}
+    .story .stars g:nth-of-type(n+11){animation-range:contain 97% contain 98%}
+    .story .stars g:nth-of-type(n+12){animation-range:contain 98% contain 99%}
+    .story .stars g:nth-of-type(n+13){animation-range:contain 99% contain 100%}
+    .story .stars g:first-of-type{animation-name:none}
+    @media (min-width:56rem){
+      .scene{grid-template-rows:minmax(0,1fr);align-content:stretch}
+      .phone,.dawn .phone{--pw:min(21rem,38lvh,30vw);align-self:center;justify-self:start}
+      .dawn{--y:62%}
+      .land{height:40lvh}
+    }
   }
 }
-@keyframes assemble{from{transform:scaleY(0);transform-origin:bottom}to{transform-origin:bottom}}
-@keyframes mark{50%{scale:1.7}}
-@keyframes rise{from{clip-path:polygon(var(--lean) var(--rise),100% var(--rise),calc(100% - var(--lean)) 100%,0 100%)}}
-/* Only weights that exist: steps of 2.5. */
-@keyframes kg{0%{content:"40"}33%{content:"42.5"}66%{content:"45"}100%{content:"47.5"}}
-@keyframes reps{0%{content:"8"}50%{content:"9"}100%{content:"10"}}
-@keyframes clock{from{--s:30}to{--s:2}}
-@keyframes drain{from{top:30%}to{top:88%}}
-@keyframes fill{from{transform:scaleY(0)}}
-@keyframes appear{from{opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    .mq{flex-wrap:nowrap;white-space:nowrap;animation:slide linear both;animation-timeline:view()}
+    .mq:nth-child(2){animation-direction:reverse}
+    .end .sun{animation:up linear both;animation-timeline:view();animation-range:entry 20% contain 70%}
+  }
+}
+@keyframes rise{from{translate:-50% 40%}}
+@keyframes open{from{clip-path:circle(0% at var(--ox) var(--oy))}to{clip-path:circle(150% at var(--ox) var(--oy))}}
+@keyframes climb{from{translate:-50% -20%}}
+@keyframes sink{to{translate:-50% 10%}}
+@keyframes roll{from{translate:0 0}}
+@keyframes gone{from{opacity:1}to{opacity:0}}
+.story .one .was{opacity:0}
+@keyframes later{from{background:var(--raised);color:var(--ink)}}
+@keyframes clock{0%{--m:1;--s:30}33.3%{--m:1;--s:0}33.4%{--m:0;--s:59}100%{--m:0;--s:0}}
+@keyframes set{from{translate:-50% -50%}to{translate:-50% 60%}}
+@keyframes count{from{--n:0}}
+@keyframes light{from{opacity:.12}}
+@keyframes slide{from{translate:0}to{translate:-30vw}}
+@keyframes up{from{translate:-50% 0}}
 
 /* Shared plans and profiles. */
 .page{padding-block:clamp(2.5rem,7vw,6rem) clamp(4rem,9vw,8rem)}
 .page h1.t{max-width:16ch}
 .page .lead{margin-top:1.5rem}
+/* A disc of the day above the title of a shared page. */
+.page:not(.prose)>h1::before{content:"";display:block;width:3.5rem;height:3.5rem;margin-bottom:2rem;border-radius:50%;background:var(--done)}
 /* A shared plan's week: training days are circles, other days small dots. A list on a narrow screen, seven across on
    a wide one. */
 .plan{margin-top:clamp(2.5rem,6vw,5rem);display:grid;gap:.5rem}
 .plan li{display:grid;grid-template-columns:3em 3rem minmax(0,1fr);align-items:center;gap:.75rem;min-height:3rem}
-.plan li+li{margin-left:0}
+.day-name{font-size:.9375rem;font-weight:600}
 .plan li::before{content:"";grid-area:1/2;justify-self:center;width:.625rem;height:.625rem;border-radius:50%;background:var(--control)}
 .plan li.has::before{width:3rem;height:3rem;background:var(--planned)}
 .plan .day-name{grid-area:1/1;color:var(--quiet)}

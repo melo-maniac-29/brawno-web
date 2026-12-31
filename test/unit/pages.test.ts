@@ -125,7 +125,7 @@ describe('a shared plan', () => {
   it('is a week with exercises, and opens in the app', async () => {
     const { response, text } = await plan(PLAN_ID);
     expect(response.status).toBe(200);
-    for (const part of ['Barbell bench press', 'Towel hang', 'Monday: Chest, shoulders and triceps', 'Tuesday: rest', '3 sets of 6 to 10 reps, rest 2 min 30 s']) expect(text).toContain(part);
+    for (const part of ['Barbell bench press', 'Towel hang', 'Monday: Chest, shoulders and triceps', 'Tuesday: rest', '3 sets of 6 to 10 times, rest 2 min 30 s']) expect(text).toContain(part);
     expect(text).toContain(`href="brawno://plan/${PLAN_ID}"`);
     expect(meta(text, 'og:title')).toBe('Build muscle, 3 days, a training plan');
     expect(meta(text, 'og:description')).toBe('3 days a week at the gym, by Meera Pillai: Chest, shoulders and triceps, Back and biceps, Legs and glutes.');
@@ -133,7 +133,7 @@ describe('a shared plan', () => {
   });
 
   it('gives each kind of set its own line', async () => {
-    expect((await plan(PLAN_ID)).text).toContain('1 set (warm-up) of 8 reps, rest 60 s\n3 sets of 6 to 10 reps, rest 2 min 30 s</p>');
+    expect((await plan(PLAN_ID)).text).toContain('1 set (warm-up) of 8 times, rest 60 s\n3 sets of 6 to 10 times, rest 2 min 30 s</p>');
   });
 
   it('is friendly when it was taken down or the id is not one', async () => {
@@ -181,7 +181,7 @@ describe('the parts', () => {
     expect(weekOf({ title: '', place: 'gym', days: 3, routines })).toEqual([0, null, 1, null, 0, null, null]);
   });
   it('says sets in plain words', () => {
-    expect(sets({ reps: [5, 5] })).toBe('1 set of 5 reps');
+    expect(sets({ reps: [5, 5] })).toBe('1 set of 5 times');
     expect(sets({ count: 2, seconds: 40, metres: 1200, rest: 60, type: 'drop' })).toBe('2 sets (drop) of 40 s, 1.2 km, rest 60 s');
   });
 });

@@ -3,8 +3,8 @@ import { APP_LINK_TEXT, RELEASE_OPENS_LINKS, SITE_URL } from '../../lib/site';
 
 // The same file answers every /w/{code} (_redirects), as /t does. public/link.js reads the code from the
 // address. Nothing is looked up, so the page tells a guesser nothing.
-const title = 'A planned workout';
-const description = 'You are invited to a workout in Brawno.';
+const title = 'A workout together';
+const description = 'You are invited to a workout together in Brawno.';
 export const metadata: Metadata = {
   title,
   description,
@@ -18,7 +18,7 @@ export default function Workout() {
     <div className="wrap page">
       <h1 className="t">{title}</h1>
       <div data-link="w" hidden>
-        <p className="lead">Your code for this workout:</p>
+        <p className="lead">Your code for this workout together:</p>
         <p className="t code threes" data-code />
         <div className="actions">
           <a className="b" data-open="brawno://w/">

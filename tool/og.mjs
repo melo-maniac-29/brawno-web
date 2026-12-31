@@ -18,9 +18,9 @@ const pictures = {
   // A person.
   profile: ['A profile<br>on Brawno.', 'Walk in knowing what to do', circle(990, 330, 190, c.control)],
   // Two people.
-  team: ['Train<br>together.', 'You are invited to a team workout', circle(900, 420, 170, c.planned) + circle(1090, 420, 170, c.done)],
+  team: ['Train<br>together.', 'You are invited to train with a friend', circle(900, 420, 170, c.planned) + circle(1090, 420, 170, c.done)],
   // A clock: a circle filled to a level.
-  workout: ['A planned<br>workout.', 'You are invited to train', `<clipPath id="l"><rect x="0" y="390" width="1200" height="240"/></clipPath>${circle(930, 390, 230, c.raised)}<circle cx="930" cy="390" r="230" fill="${c.done}" clip-path="url(#l)"/>`],
+  workout: ['A workout<br>together.', 'You are invited to train', `<clipPath id="l"><rect x="0" y="390" width="1200" height="240"/></clipPath>${circle(930, 390, 230, c.raised)}<circle cx="930" cy="390" r="230" fill="${c.done}" clip-path="url(#l)"/>`],
 };
 
 await mkdir('public/og', { recursive: true });

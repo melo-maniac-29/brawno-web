@@ -54,7 +54,7 @@ export function describe(sets: Sets): string {
   const parts: string[] = [];
   if (sets.reps) {
     const [low, high] = sets.reps;
-    parts.push(low === high ? `${low} ${low === 1 ? 'rep' : 'reps'}` : `${low} to ${high} reps`);
+    parts.push(low === high ? `${low} ${low === 1 ? 'time' : 'times'}` : `${low} to ${high} times`);
   }
   if (sets.seconds) parts.push(time(sets.seconds));
   if (sets.metres) parts.push(sets.metres < 1000 ? `${sets.metres} m` : `${sets.metres / 1000} km`);

@@ -5,13 +5,13 @@ import { APP_LINK_TEXT, RELEASE_OPENS_LINKS, SITE_URL } from '../../lib/site';
 // the code from the address. Nothing is looked up, so the page tells a guesser nothing.
 export const metadata: Metadata = {
   title: 'Train together',
-  description: 'You are invited to a team workout in Brawno.',
+  description: 'You are invited to train together in Brawno.',
   robots: { index: false },
   openGraph: {
     type: 'website',
     siteName: 'Brawno',
     title: 'Train together',
-    description: 'You are invited to a team workout in Brawno.',
+    description: 'You are invited to train together in Brawno.',
     images: [{ url: `${SITE_URL}/og/team.jpg`, width: 1200, height: 630 }],
   },
   twitter: { card: 'summary_large_image' },
@@ -22,7 +22,7 @@ export default function Team() {
     <div className="wrap page">
       <h1 className="t">Train together</h1>
       <div data-link="t" hidden>
-        <p className="lead">Your code for this team workout:</p>
+        <p className="lead">Your code to train together:</p>
         <p className="t code" data-code />
         <div className="actions">
           <a className="b" data-open="brawno://join/">
@@ -32,7 +32,7 @@ export default function Team() {
             {APP_LINK_TEXT}
           </a>
         </div>
-        {!RELEASE_OPENS_LINKS && <p className="note">The first release of Brawno has no team workouts. A version with online features opens this link.</p>}
+        {!RELEASE_OPENS_LINKS && <p className="note">The first release of Brawno cannot train together. A version with online features opens this link.</p>}
       </div>
       <p className="lead" data-wrong hidden>
         This link is not complete. Ask for it again.
