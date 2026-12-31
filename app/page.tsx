@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
+import { PLANS } from '../lib/plans';
 import { CODE_URL, ISSUES_URL, RELEASE_URL, RELEASES_URL, SITE_URL } from '../lib/site';
-import { Rest, Sets, Today } from './ui/screens';
-import { EXAMPLE, Week } from './ui/week';
+import { Done, Lift, Rest, Today } from './ui/screens';
+import { EXAMPLE, Week, type Day } from './ui/week';
 
 const title = 'Brawno: walk in knowing what to do';
 export const metadata: Metadata = {
@@ -19,22 +20,56 @@ export const metadata: Metadata = {
 
 const moments = [
   ['Open it.', 'It tells you what to do today.', <Today key="today" />],
-  ['Lift.', 'It shows what you lifted last time. Tick each set as you go.', <Sets key="sets" />],
+  ['Lift.', 'One set at a time, with last time already filled in. Do it, tap Done. Is the machine taken? Swap it with one tap.', <Lift key="lift" set={2} />],
   ['Rest.', 'It counts your rest. Allow notifications, and your phone tells you when it is over.', <Rest key="rest" />],
+  ['Done.', 'The day turns red. You can see your week fill up.', <Done key="done" />],
 ] as const;
 
+const filled: Day[] = [{ state: 'has done', name: 'Chest and shoulders' }, {}, { state: 'has done', name: 'Back and biceps' }, {}, { state: 'has', name: 'Legs' }, {}, {}];
+
 const matters = [
-  [
-    'Your week.',
-    'Take a ready plan for the gym, for two dumbbells or for no equipment, or make your own.',
-    'Ready plans are not medical advice, and no coach has checked them.',
-  ],
-  [
-    'Yours.',
-    'Your workouts stay on your phone, and you can save a copy. No ads, no tracking.',
-    'It works without internet. The 3D view of an exercise needs it once; until then you see a picture.',
-  ],
+  ['Yours alone.', 'Your workouts stay on your phone, and you can save it all to one file. No ads, no tracking.'],
+  ['Free.', 'No account, nothing to pay.'],
+  ['Works offline.', 'No internet needed at the gym. Only the 3D view of an exercise needs it, the first time; until then you see a still picture.'],
 ] as const;
+
+const steps = [
+  ['Download.', 'On your phone, tap Download for Android, then the file that ends in .apk.'],
+  ['Allow.', 'Open the file. The first time, Android asks whether your browser may install apps: allow it.'],
+  ['Install.', 'Tap Install. That is all.'],
+] as const;
+
+function Get() {
+  return RELEASE_URL ? (
+    <div>
+      <p className="actions">
+        <a className="b" href={RELEASE_URL}>
+          Download for Android
+        </a>
+        <a className="src" href={CODE_URL}>
+          See the source code
+        </a>
+      </p>
+      <p className="note">
+        For Android 12 or newer. <a href="#install">How to install it</a>
+      </p>
+    </div>
+  ) : (
+    <div>
+      <p className="soon">
+        <strong>Coming soon</strong> for Android 12 or newer.
+      </p>
+      <p className="actions">
+        <a className="src" href={CODE_URL}>
+          See the source code
+        </a>
+        <a className="quiet" href={RELEASES_URL}>
+          Releases on GitHub
+        </a>
+      </p>
+    </div>
+  );
+}
 
 export default function Home() {
   return (
@@ -46,35 +81,10 @@ export default function Home() {
             Brawno gives you a plan, shows you every exercise and remembers what you lifted. At the gym or at home.{' '}
             <strong>Free, no account.</strong>
           </p>
-          {RELEASE_URL ? (
-            <div>
-              <p className="actions">
-                <a className="b" href={RELEASE_URL}>
-                  Download for Android
-                </a>
-                <a className="src" href={CODE_URL}>
-                  See the source code
-                </a>
-              </p>
-              <p className="note">
-                For Android 12 or newer. <a href={`${CODE_URL}#get-it`}>How to install it</a>
-              </p>
-            </div>
-          ) : (
-            <div>
-              <p className="soon">
-                <strong>Coming soon</strong> for Android 12 or newer.
-              </p>
-              <p className="actions">
-                <a className="src" href={CODE_URL}>
-                  See the source code
-                </a>
-                <a className="quiet" href={RELEASES_URL}>
-                  Releases on GitHub
-                </a>
-              </p>
-            </div>
-          )}
+          <Get />
+        </div>
+        <div className="hero-screen">
+          <Lift />
         </div>
         <Week days={EXAMPLE} />
       </div>
@@ -84,32 +94,81 @@ export default function Home() {
           <h2 className="t" id="day">
             A day with Brawno.
           </h2>
-          <div className="moments">
-            {moments.map(([name, text, screen]) => (
-              <div className="moment" key={name}>
-                <div>
-                  <h3 className="t">{name}</h3>
-                  <p className="lead">{text}</p>
-                </div>
-                {screen}
-              </div>
-            ))}
+          <div className="story">
+            {moments.flatMap(([name, text, screen], i) => [
+              <div className="words" key={name}>
+                <h3 className="t">{name}</h3>
+                <p className="lead">{text}</p>
+                {i === 3 && <Week days={filled} kind="small" />}
+              </div>,
+              screen,
+            ])}
           </div>
+        </div>
+      </section>
+
+      <section className="slant flip" aria-labelledby="plans">
+        <div className="wrap">
+          <h2 className="t" id="plans">
+            Pick your week.
+          </h2>
+          <p className="lead">Take a ready plan, or make your own.</p>
+          {PLANS.map(({ where, who, plans }) => (
+            <div className="kind" key={where}>
+              <div>
+                <h3 className="t">{where}.</h3>
+                <p className="lead">{who}</p>
+              </div>
+              <ul className="plans-list">
+                {plans.map(([title, days]) => (
+                  <li key={title}>
+                    <span>{title}</span>
+                    <span className={`pips p${days}`} aria-hidden="true">
+                      {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+                        <i key={n} />
+                      ))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <p className="note">Ready plans are not medical advice, and no coach has checked them. If something hurts, stop.</p>
         </div>
       </section>
 
       <section aria-label="What matters">
         <ul className="wrap matters">
-          {matters.map(([name, text, small]) => (
+          {matters.map(([name, text]) => (
             <li key={name}>
               <h2 className="t">{name}</h2>
-              <div>
-                <p className="lead">{text}</p>
-                <p className="note">{small}</p>
-              </div>
+              <p className="lead">{text}</p>
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="install" aria-labelledby="install">
+        <div className="wrap">
+          <h2 className="t" id="install">
+            Three steps.
+          </h2>
+          <ol className="steps">
+            {steps.map(([name, text], i) => (
+              <li key={name}>
+                <span className="t number" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <h3 className="t">{name}</h3>
+                <p className="lead">{text}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="note">
+            You need a phone with Android 12 or newer. The app does not update itself: to hear of a new version, watch the{' '}
+            <a href={RELEASES_URL}>releases on GitHub</a>.
+          </p>
+        </div>
       </section>
 
       <section className="open" aria-labelledby="open">
@@ -134,6 +193,15 @@ export default function Home() {
             <a href={ISSUES_URL}>Report a problem</a>
             <a href={`${CODE_URL}/blob/main/LICENSE`}>MIT licence</a>
           </p>
+        </div>
+      </section>
+
+      <section className="slant last" aria-labelledby="last">
+        <div className="wrap">
+          <h2 className="t" id="last">
+            Know what to do today.
+          </h2>
+          <Get />
         </div>
       </section>
     </>

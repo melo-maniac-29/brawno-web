@@ -16,6 +16,7 @@
 |---|---|---|
 | `/`, `/privacy`, `/delete-account`, `/licences` | About the app | at build time |
 | `/t/{code}` | Invitation to a team workout | at build time, one file for every code |
+| `/w/{code}` | Invitation to a planned workout | at build time, one file for every code |
 | `/u/{handle}` | A public profile | by a Pages Function |
 | `/p/{id}` | A shared plan | by a Pages Function |
 | `/.well-known/assetlinks.json` | Lets Android open links in the app | at build time |
@@ -23,6 +24,10 @@
 Next.js writes the fixed pages as files. Its scripts are then taken out (`scripts/postbuild.ts`), so write links
 as `<a>` and do not use client components. Only the two Functions cost requests of the free plan. They ask the
 app's service, escape every value, and keep a page at the edge for 2 minutes.
+
+The home page is type, the app's slanted week and its screens drawn in HTML and CSS (`app/ui`), with no
+pictures. Its movement is CSS only: without scroll-driven animations, or for someone who asks for less movement,
+it is a still page with everything on it. The one script, `public/link.js`, is on the invitation pages alone.
 
 ## Work on it
 
@@ -56,6 +61,8 @@ fixed pages.
 
 - The address, the download link and what the released app can do: `lib/site.ts`. Without `RELEASE_URL` the
   site says "Coming soon".
+- The ready plans on the home page are a copy of the app's titles: `lib/plans.ts`.
+- The screens in `app/ui/screens.tsx` show only what the released app does. After a release, look at them again.
 - Exercise names, logo and privacy notice come from the app: `node tool/sync-app.mjs <app checkout>`,
   then `npm run icons`.
 

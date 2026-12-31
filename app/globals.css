@@ -25,16 +25,21 @@ h3.t{font-size:min(clamp(2rem,4.5vw,3.25rem),12vw);line-height:1}
 .lead{font-size:clamp(1.1875rem,2vw,1.5rem);line-height:1.45;color:var(--dim);max-width:32rem}
 
 header.site .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;min-height:4.5rem}
-.brand{display:flex;align-items:center;gap:.625rem;min-height:3rem;font-size:1.5rem;text-decoration:none}
+.brand{display:flex;white-space:nowrap;align-items:center;gap:.625rem;min-height:3rem;font-size:1.5rem;text-decoration:none}
 .brand img{width:2.25rem;height:2.25rem;border-radius:.5rem}
 
 /* The one button, slanted. */
-.b{position:relative;z-index:0;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.5rem;padding:.75rem 2rem;font:750 1.0625rem/1.25 H,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:center;text-decoration:none;color:var(--bg);border:0;background:none}
+.b{position:relative;z-index:0;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.5rem;padding:.75rem min(2rem,7vw);font:750 1.0625rem/1.25 H,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:center;text-decoration:none;color:var(--bg);border:0;background:none}
 .b::before{content:"";position:absolute;inset:0;background:var(--ink);clip-path:polygon(.875rem 0,100% 0,calc(100% - .875rem) 100%,0 100%);z-index:-1}
 .b.off{color:var(--dim)}
 .b.off::before{background:var(--up2)}
+.b::before{transition:clip-path .18s}
+.b:hover::before,.b:focus-visible::before{clip-path:polygon(1.75rem 0,100% 0,calc(100% - 1.75rem) 100%,0 100%)}
+.b:active{translate:0 2px}
 /* The other action: a plain link with a red line under it. */
 .src{display:inline-flex;align-items:center;min-height:3rem;font-weight:750;text-decoration:underline;text-decoration-color:var(--hot);text-decoration-thickness:3px}
+.src:hover{text-decoration-thickness:6px}
+@media (prefers-reduced-motion:reduce){.b::before{transition:none}}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 2rem;margin-top:2rem}
 .note{margin-top:1.25rem;font-size:.9375rem;color:var(--dim);max-width:34rem}
 
@@ -59,25 +64,32 @@ header.site .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content
 .done-mark{position:absolute;top:1rem;left:calc(var(--lean) + .5rem);width:min(.7rem,2.4vw);height:min(1.35rem,4.6vw);border:solid currentColor;border-width:0 .25rem .25rem 0;transform:rotate(45deg)}
 .short{display:none}
 
-/* Home. */
-.hero{padding-top:clamp(1.5rem,6vh,4.5rem)}
-.hero h1.t{font-size:min(clamp(3.25rem,min(11.5vw,20vh),11rem),16vw);max-width:11em}
+/* Home. One idea carries it: the app's slanted week. */
+.hero{padding-top:clamp(1.25rem,4vh,3rem);display:grid;grid-template-columns:minmax(0,1fr)}
+.hero h1.t{font-size:min(clamp(3.5rem,14vw,11rem),15.5vw);letter-spacing:-.05em;line-height:.9}
 .hero strong{color:var(--ink)}
-.hero-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1.5rem 3rem;margin-top:clamp(1.25rem,3vh,2.5rem)}
-.hero-row .actions{margin-top:.25rem;gap:0 1.25rem}
+.hero-row{margin-top:1.5rem}
+.hero-row .actions{margin-top:1.25rem;gap:0 1.25rem}
 .hero-row .note{margin-top:.5rem}
+.hero-screen{display:none}
 .soon{color:var(--dim)}
 .quiet{display:inline-flex;align-items:center;min-height:3rem;color:var(--dim)}
-.hero .week{--h:clamp(136px,24vh,240px);--g:1;margin-top:clamp(2rem,6vh,4.5rem)}
+.hero .week{--h:clamp(136px,19vh,208px);--g:1;--rise:1.5rem;align-items:flex-end;margin-top:clamp(2rem,4vh,3rem);padding-bottom:clamp(2rem,6vw,4rem)}
 .hero .week .has{--g:2.4}
-.hero .week{--rise:1.5rem;align-items:flex-end}
 .hero .now .block{height:calc(var(--h) + var(--rise))}
+@media (min-width:64rem){
+  .hero{grid-template-columns:minmax(0,1fr) auto;column-gap:3rem;align-items:center}
+  .hero h1.t{font-size:min(8.6vw,15.5vh,10.5rem);align-self:end}
+  .hero-row{grid-column:1;display:flex;gap:1rem 3rem;align-items:flex-end;align-self:start}
+  .hero-row .lead{flex:1}
+  .hero-screen{display:block;grid-column:2;grid-row:1/span 2;width:min(21rem,26vw,(100vh - 22rem)*.529);min-width:15rem}
+  .hero .week{grid-column:1/-1;--h:clamp(128px,17vh,200px);margin-top:1.5rem}
+}
 /* On a narrow screen only today is wide enough for its name; the others are stripes. */
 @media (max-width:55.99rem){
   .home{--gap:4px}
-  .hero .week{--rise:.75rem}
-  .hero .week{--h:clamp(112px,14vh,176px);margin-top:1.25rem}
-  .hero-row{gap:1rem}
+  .hero .week{--rise:.75rem;--h:clamp(112px,14vh,176px);margin-top:1.25rem}
+  .hero-row{margin-top:1rem}
   .hero .week .has{--g:1}
   .hero .week .now{--g:6.5}
   .home li:not(.now) b,.home .long{display:none}
@@ -85,70 +97,110 @@ header.site .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content
   .home .done-mark{top:.75rem;left:calc(var(--lean) + .1rem);width:.45rem;height:.85rem;border-width:0 .17rem .17rem 0}
 }
 main>section{padding-block:clamp(4.5rem,10vw,8rem)}
-main>section+section{border-top:1px solid var(--line)}
 
-.moments{display:grid;gap:clamp(5rem,12vw,9rem);margin-top:clamp(3.5rem,8vw,7rem)}
-.moment{display:grid;gap:2rem;align-items:center}
-.moment .lead{margin-top:1rem}
-@media (min-width:56rem){.moment{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:3rem}}
+/* Grounds: a slanted top edge, as on the app's rest screen. */
+.slant{--slope:6vw;clip-path:polygon(0 var(--slope),100% 0,100% 100%,0 100%);margin-top:calc(var(--slope) * -1);padding-top:calc(clamp(4.5rem,10vw,8rem) + var(--slope))!important}
+.flip{--bg:#f5f5f3;--up:#fff;--up2:#e3e4e2;--ink:#0f1011;--dim:#55595c;--line:#c9cbc8;--hot:#e02a30;background:var(--bg);color:var(--ink)}
+@media (prefers-color-scheme:light){.flip{--bg:#0b0c0d;--up:#141618;--up2:#23272a;--ink:#fafafa;--dim:#9aa0a5;--line:#33383c;--hot:#f0383b}}
+.last{background:var(--hot);color:var(--on-hot);--ink:var(--on-hot);--dim:var(--on-hot);--bg:var(--hot)}
+.last h2.t{font-size:min(clamp(3.5rem,13vw,13rem),15vw);max-width:9em;line-height:.9}
+.last .b{min-height:4.5rem;font-size:1.25rem;padding-inline:min(3rem,8vw)}
+.last .src{text-decoration-color:currentColor}
 
-/* Pieces of the app's own screens, drawn in HTML. */
-.ui{background:var(--up);border-radius:1.25rem;--pad:clamp(20px,3vw,32px);padding:var(--pad) 0;width:100%;overflow:hidden;font-size:min(clamp(1.0625rem,1.6vw,1.375rem),4.6vw)}
-.ui>*{padding-inline:var(--pad)}
-.ui .big{font-size:min(5rem,11vw);line-height:1;margin-block:.5rem 1rem}
-.ui h3.t{font-size:min(3.25rem,9vw)}
-.ui .small{font-size:.9em;color:var(--dim)}
-.list{margin-bottom:.75rem}
-.list li{display:flex;justify-content:space-between;gap:1em;padding-block:.8em;border-bottom:1px solid var(--line);font-weight:750}
-.list .small{font-weight:500;white-space:nowrap}
-.ui .b{display:flex;margin-top:1.75rem;min-height:4rem;font-size:1.1em;margin-inline:var(--pad);padding-inline:0}
-.set{display:grid;grid-template-columns:1.4em minmax(0,1fr) 3.3em 2.8em 1.9em;gap:.5em;align-items:center;min-height:3.75rem;font-weight:700}
-.set.head{min-height:2rem;font-size:.8em;font-weight:500;color:var(--dim);margin-top:1rem}
-.set.head>span:first-child{white-space:nowrap}
-.set>span:nth-child(n+3){text-align:center}
-.set .last{color:var(--dim);font-weight:500}
-.set .field{background:var(--up2);border-radius:4px;padding-block:.5rem;font-size:1.1em}
-.set .tick{display:block;height:1.6rem;border:2px solid var(--dim);transform:skewX(-14deg);border-radius:2px}
-.set.on{background:color-mix(in srgb,var(--hot) 14%,transparent)}
-.set.on .field{background:transparent}
-.set.on .tick{background:var(--hot);border-color:var(--hot)}
-.ui.rest{padding-bottom:0}
-.rest .count{display:block;font-size:min(clamp(5.5rem,17vw,13rem),26vw);white-space:nowrap;line-height:1.05;margin-block:.5rem 1rem}
-.rest .count::after{counter-reset:s var(--s);content:"1:" counter(s,decimal-leading-zero)}
-.rest .keys{display:flex;justify-content:space-between;gap:1em;font-weight:750;padding-bottom:1.5rem}
-.rest .bar{display:block;height:.5rem;padding:0;background:var(--hot);transform-origin:left;transform:scaleX(.7)}
-@property --s{syntax:'<integer>';inherits:false;initial-value:30}
-.rest .count{--s:8}
+/* The app's screens, drawn. 1em is 16 px of a 360 px wide phone. */
+.story .screen{margin-bottom:0}
+@media (max-width:55.99rem){.story .screen{width:min(19rem,100%)}}
+.screen{container-type:inline-size;width:min(22.5rem,100%);aspect-ratio:36/68;justify-self:center;background:var(--bg);border:2px solid var(--up2);border-radius:1.75rem;overflow:clip}
+.app{position:relative;isolation:isolate;height:100%;display:flex;flex-direction:column;padding:1.25em;font-size:4.444cqi;line-height:1.4}
+.app .t{line-height:1}
+.app .small{font-size:.875em;color:var(--dim)}
+.app .top{display:flex;align-items:center;gap:1em;font-size:.875em;font-weight:750;margin-bottom:1.25em}
+.top span{margin-left:auto}
+.chevron{width:.6em;height:.6em;border:solid currentColor;border-width:0 .15em .15em 0;rotate:45deg;margin-bottom:.3em}
+.app .name{font-size:2em}
+.app .title{font-size:2.9em;margin:.5em 0 .35em}
+.bars{display:flex;align-items:center;gap:.3em;margin-block:.6em 1em}
+.bars i{width:2.2em;height:.45em;background:var(--pl);transform:skewX(-14deg)}
+.bars .now,.strip .now::before{background:var(--ink)}
+.bars .did,.strip .did::before{background:var(--hot)}
+.bars span{margin-left:.4em;font-size:.8em;color:var(--dim)}
+.app .how{font-size:.875em;margin-bottom:auto}
+.lift .foot{padding-top:1em}
+.app .amount{display:flex;align-items:center;gap:.4em}
+.amount>b.t{font-size:4.8em;min-width:0}
+.amount small{margin-right:auto;align-self:flex-end;margin-bottom:.9em;font-size:.875em;color:var(--dim)}
+.step{display:grid;place-items:center;width:3.25em;height:2.75em;background:var(--up2);clip-path:polygon(.5em 0,100% 0,calc(100% - .5em) 100%,0 100%);font-weight:750}
+.kg::after{counter-reset:n var(--n);content:counter(n) ".5"}
+.kg{--n:47}
+.reps::after{counter-reset:n var(--n);content:counter(n)}
+.reps{--n:10}
+.app .foot{margin-top:auto;display:flex;flex-direction:column;align-items:stretch;gap:.9em;text-align:center;font-size:.9375em}
+.links-row{display:flex;gap:1.75em;text-align:left}
+.key{display:grid;place-items:center;min-height:3.8em;background:var(--bg);clip-path:polygon(.875em 0,100% 0,calc(100% - .875em) 100%,0 100%);font-weight:750;font-size:1.1em}
+.key.main{background:var(--ink);color:var(--bg)}
+.pair{display:flex;gap:.25em}
+.pair .key{flex:1}
+.strip{display:flex;gap:.25em;font-size:.75em;font-weight:750;margin-bottom:1.5em}
+.strip i{flex:1;font-style:normal;color:var(--dim)}
+.strip i::before{content:"";display:block;height:1.4em;margin-bottom:.4em;background:var(--pl);transform:skewX(-14deg)}
+.strip .now{color:var(--ink)}
+.today .title{margin-top:0}
+.tabs{display:flex;justify-content:space-between;margin-top:1.25em;padding-top:.9em;border-top:1px solid var(--line);font-size:.75em;color:var(--dim)}
+.tabs b{color:var(--ink)}
+.ground{position:absolute;z-index:-1;inset:6.5em 0 0;background:var(--up2);clip-path:polygon(0 2em,100% 0,100% 100%,0 100%)}
+.app .clock{font-size:6.6em;margin-block:.05em .2em;letter-spacing:-.05em}
+.clock::after{counter-reset:s var(--s);content:"1:" counter(s,decimal-leading-zero)}
+.clock{--s:27}
+.app .next{font-size:1.6em;margin-top:.2em}
+.did-reps{display:flex;align-items:center;gap:.4em;text-align:left}
+.did-reps>span:first-child{display:grid;margin-right:auto}
+.rest .step{background:var(--bg)}
 
-/* Movement: the hero's finished day fills once; sets tick and the rest runs as you scroll. None of it moves
-   by itself, and none of it for someone who asks for less. */
-@media (prefers-reduced-motion:no-preference){
-  /* Once, when the page opens: Monday's tick is pressed into place and today rises above the other days.
-     The tick and today's name are there from the first frame. */
-  .hero .done-mark{animation:mark .35s .4s cubic-bezier(.2,.7,.2,1)}
-  .hero .now .block::before{animation:rise .6s .7s cubic-bezier(.2,.7,.2,1) backwards}
-  @supports (animation-timeline:view()){
-    .sets,.rest{view-timeline-name:--seen}
-    .set.on{animation:tick linear both;animation-timeline:--seen}
-    .set.on .tick{animation:box linear both;animation-timeline:--seen}
-    .set.on,.set.on .tick{animation-range:cover 28% cover 31%}
-    .set.on+.set.on,.set.on+.set.on .tick{animation-range:cover 37% cover 40%}
-    .set.on+.set.on+.set.on,.set.on+.set.on+.set.on .tick{animation-range:cover 46% cover 49%}
-    .rest .count{animation:count linear both;animation-timeline:--seen;animation-range:cover 15% cover 75%}
-    .rest .bar{animation:drain linear both;animation-timeline:--seen;animation-range:cover 15% cover 75%}
-  }
+.story{display:grid;grid-template-columns:minmax(0,1fr);gap:2.5rem;margin-top:clamp(3rem,7vw,5rem)}
+.story .words:not(:first-child){margin-top:clamp(3rem,8vw,6rem)}
+.words h3.t{font-size:min(clamp(3.5rem,9vw,8rem),17vw)}
+.words .lead{margin-top:1.25rem}
+@media (min-width:56rem){
+  .story{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:4rem;align-items:center}
+  .story .words:not(:first-child){margin-top:0}
 }
-@keyframes mark{50%{scale:1.7}}
-@keyframes tick{from{background:transparent}}
-@keyframes box{from{background:transparent;border-color:var(--dim)}}
-@keyframes count{from{--s:30}to{--s:8}}
-@keyframes drain{from{transform:scaleX(1)}to{transform:scaleX(.7)}}
-@keyframes rise{from{clip-path:polygon(var(--lean) var(--rise),100% var(--rise),calc(100% - var(--lean)) 100%,0 100%)}}
+/* The week that ends the story: days only. */
+.week.small{--h:5rem;margin-top:2.5rem;max-width:28rem}
+.small .block b,.small .short{display:none}
+.small .done-mark{top:.75rem;left:calc(var(--lean) + .25rem)}
 
-.matters li{display:grid;gap:1rem;padding-block:clamp(2.5rem,6vw,4.5rem);border-top:1px solid var(--line)}
+/* Plans: each kind a band, each plan a line with its days as a small week. */
+.flip .lead{margin-top:1rem}
+.kind{display:grid;gap:2rem;margin-top:clamp(3.5rem,8vw,7rem);padding-top:2rem;border-top:3px solid var(--ink)}
+.kind h3.t{font-size:min(clamp(2.75rem,6vw,5.5rem),12.5vw)}
+.plans-list li>span:first-child{flex:1 1 11rem;min-width:0}
+.kind+.note{margin-top:3rem;font-size:1.0625rem}
+.plans-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 1.5rem;min-height:3.5rem;padding-block:.75rem;border-bottom:1px solid var(--line);font-weight:750;font-size:1.1875rem}
+.pips{display:flex;gap:2px;padding-inline:4px}
+.pips i{width:.45rem;height:1.25rem;background:var(--up2);transform:skewX(-14deg)}
+.p1 i:nth-child(-n+1),.p2 i:nth-child(-n+2),.p3 i:nth-child(-n+3),.p4 i:nth-child(-n+4),.p5 i:nth-child(-n+5),.p6 i:nth-child(-n+6){background:var(--ink)}
+.plans-list li:hover .pips i{transform:skewX(-14deg) scaleY(1.3)}
+@media (min-width:56rem){
+  .kind{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:4rem}
+  .kind>div{position:sticky;top:2rem;align-self:start}
+}
+
+.matters li{display:grid;gap:1rem;padding-block:clamp(2rem,5vw,4rem);border-top:1px solid var(--line)}
 .matters li:first-child{padding-top:0;border-top:0}
 .matters li:last-child{padding-bottom:0}
-@media (min-width:56rem){.matters li{grid-template-columns:1fr 1fr;gap:5rem}}
+.matters h2.t{font-size:min(clamp(3.25rem,11vw,10rem),13.5vw)}
+.matters li:nth-child(2) h2{-webkit-text-fill-color:var(--hot)}
+@media (min-width:56rem){
+  .matters li{grid-template-columns:minmax(0,3fr) minmax(0,1.4fr);gap:3rem;align-items:end}
+  .matters h2.t{font-size:min(8.5vw,10rem)}
+}
+
+.install{background:var(--up)}
+.steps{display:grid;gap:3rem;margin-top:clamp(3rem,6vw,5rem)}
+.number{display:grid;place-items:center;width:6rem;height:7rem;background:var(--ink);color:var(--up);clip-path:polygon(1.75rem 0,100% 0,calc(100% - 1.75rem) 100%,0 100%);font-size:4rem}
+.steps h3.t{margin-top:1.5rem}
+.steps .lead{margin-top:.75rem}
+@media (min-width:56rem){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .open .lead{margin-top:1.5rem}
 .doors{margin-top:clamp(3rem,7vw,5rem)}
@@ -156,9 +208,67 @@ main>section+section{border-top:1px solid var(--line)}
 .doors li:last-child a{border-bottom:1px solid var(--line)}
 .small-links{display:flex;flex-wrap:wrap;gap:0 2rem;margin-top:1.5rem}
 .small-links a{display:inline-flex;align-items:center;min-height:3rem;color:var(--dim)}
-.doors strong{font:italic 850 clamp(1.75rem,4.5vw,3.25rem)/1.1 H,system-ui,sans-serif;letter-spacing:-.035em}
-.doors span{color:var(--dim)}
-.doors a:hover strong{text-decoration:underline;text-decoration-color:var(--hot);text-decoration-thickness:4px}
+.doors strong{font:italic 850 clamp(1.75rem,6vw,5rem)/1.1 H,system-ui,sans-serif;letter-spacing:-.04em}
+.doors a:hover strong,.doors a:focus-visible strong{text-decoration:underline;text-decoration-color:var(--hot);text-decoration-thickness:.12em}
+.open{padding-bottom:calc(clamp(4.5rem,10vw,8rem) + 6vw)!important}
+
+/* Movement, only for someone who has not asked for less. Once on opening: the week assembles, today rises,
+   the weight and reps count up. The rest follows the scroll. */
+@property --n{syntax:'<integer>';inherits:true;initial-value:0}
+@property --s{syntax:'<integer>';inherits:true;initial-value:30}
+@media (prefers-reduced-motion:no-preference){
+  .hero li:not(.now) .block::before{animation:assemble .5s cubic-bezier(.2,.7,.2,1) backwards}
+  .hero li:nth-child(2) .block::before{animation-delay:.05s}
+  .hero li:nth-child(3) .block::before{animation-delay:.1s}
+  .hero li:nth-child(4) .block::before{animation-delay:.15s}
+  .hero li:nth-child(5) .block::before{animation-delay:.2s}
+  .hero li:nth-child(6) .block::before{animation-delay:.25s}
+  .hero li:nth-child(7) .block::before{animation-delay:.3s}
+  .hero .done-mark{animation:mark .35s .45s cubic-bezier(.2,.7,.2,1)}
+  .hero .now .block::before{animation:rise .6s .6s cubic-bezier(.2,.7,.2,1) backwards}
+  .hero .kg{animation:kg .9s .5s cubic-bezier(.2,.7,.2,1) backwards}
+  .hero .reps{animation:reps .9s .5s cubic-bezier(.2,.7,.2,1) backwards}
+  @supports (animation-timeline:view()){
+    .story .screen{view-timeline-name:--seen;--t:--seen;--from:cover 20%;--to:cover 55%}
+    .story .kg{animation:kg linear both;animation-timeline:var(--t);animation-range:var(--from) var(--to)}
+    .story .reps{animation:reps linear both;animation-timeline:var(--t);animation-range:var(--from) var(--to)}
+    .story .clock{animation:clock linear both;animation-timeline:var(--t);animation-range:var(--from) cover 70%}
+    .story .ground{animation:drain linear both;animation-timeline:var(--t);animation-range:var(--from) cover 70%}
+    .week.small{view-timeline-name:--week}
+    .small li:nth-child(3) .block::before{animation:fill linear both;animation-timeline:--week;animation-range:cover 12% cover 28%}
+    .small li:nth-child(3) .done-mark{animation:appear linear both;animation-timeline:--week;animation-range:cover 26% cover 30%}
+  }
+}
+/* A wide screen keeps one screen in place, and a slanted block widens into the next one as its words arrive. */
+@media (min-width:56rem) and (min-height:40rem) and (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()) and (timeline-scope:--a){
+    .story{margin-top:0;--w:min(22.5rem,(100vh - 5rem)*.529);grid-template-rows:repeat(4,auto);timeline-scope:--m1,--m2,--m3,--m4;align-items:start;gap:0 4rem}
+    .story .words{grid-column:1;min-height:90vh;display:flex;flex-direction:column;justify-content:center}
+    .story .words:nth-child(1){grid-row:1;view-timeline-name:--m1}
+    .story .words:nth-child(3){grid-row:2;view-timeline-name:--m2}
+    .story .words:nth-child(5){grid-row:3;view-timeline-name:--m3}
+    .story .words:nth-child(7){grid-row:4;view-timeline-name:--m4}
+    .story .screen{grid-column:2;grid-row:1/-1;width:var(--w);position:sticky;top:calc(50vh - var(--w) * .944);view-timeline-name:none;--from:cover 40%;--to:cover 62%}
+    .story .screen:nth-child(2){--t:--m1}
+    .story .screen:nth-child(4){--t:--m2}
+    .story .screen:nth-child(6){--t:--m3}
+    .story .screen:nth-child(8){--t:--m4}
+    .story .screen:not(:nth-child(2)){animation:widen linear both;animation-timeline:var(--t);animation-range:cover 30% cover 44%}
+    .story .screen:not(:nth-child(2)) .app{animation:arrive linear both;animation-timeline:var(--t);animation-range:cover 30% cover 44%}
+  }
+}
+@keyframes assemble{from{transform:scaleY(0);transform-origin:bottom}to{transform-origin:bottom}}
+@keyframes mark{50%{scale:1.7}}
+@keyframes rise{from{clip-path:polygon(var(--lean) var(--rise),100% var(--rise),calc(100% - var(--lean)) 100%,0 100%)}}
+@keyframes kg{from{--n:40}to{--n:47}}
+@keyframes reps{from{--n:1}to{--n:10}}
+@keyframes clock{from{--s:30}to{--s:2}}
+@keyframes drain{from{clip-path:polygon(0 2em,100% 0,100% 100%,0 100%)}to{clip-path:polygon(0 14em,100% 12em,100% 100%,0 100%)}}
+@keyframes fill{from{background:var(--pl)}to{background:var(--hot)}}
+@keyframes appear{from{opacity:0}}
+/* A planned day's block widens over the old screen, then is the new one. */
+@keyframes widen{0%{clip-path:polygon(58% 0%,58% 0%,42% 100%,42% 100%);background:var(--up2)}55%{background:var(--up2)}55%,100%{clip-path:polygon(0% 0%,130% 0%,100% 100%,-30% 100%)}}
+@keyframes arrive{0%,55%{opacity:0}}
 
 /* Shared plans and profiles. */
 .page{padding-block:clamp(2.5rem,7vw,6rem) clamp(4rem,9vw,8rem)}
@@ -199,6 +309,7 @@ main>section+section{border-top:1px solid var(--line)}
 .plans strong{display:block;font:italic 850 clamp(1.75rem,4vw,2.75rem)/1.1 H,system-ui,sans-serif;letter-spacing:-.035em}
 .plans span{color:var(--dim)}
 .code{font-size:clamp(2.75rem,13vw,10rem);letter-spacing:.02em;margin-block:1.5rem}
+.threes span{display:inline-block;margin-right:.3em}
 
 /* Text pages. */
 .narrow>*{max-width:44rem}

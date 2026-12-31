@@ -3,9 +3,9 @@ export type Day = { state?: 'has' | 'has done' | 'has now'; name?: string };
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-export function Week({ days }: { days: Day[] }) {
+export function Week({ days, kind = 'home' }: { days: Day[]; kind?: 'home' | 'small' }) {
   return (
-    <ol className="week home">
+    <ol className={`week ${kind}`}>
       {DAYS.map((day, i) => {
         const { state, name } = days[i] ?? {};
         return (

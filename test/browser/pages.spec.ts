@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { HOSTILE_ID, PLAN_ID } from '../fixtures';
 
 const missing = ['/u/nobody', '/p/x', '/nothing-here'];
-const pages = ['/', '/privacy', '/delete-account', '/licences', '/u/meera_p', '/u/nobody', `/p/${PLAN_ID}`, `/p/${HOSTILE_ID}`, '/p/x', '/t/ABCD2345', '/t/nope', '/open', '/nothing-here'];
+const pages = ['/', '/privacy', '/delete-account', '/licences', '/u/meera_p', '/u/nobody', `/p/${PLAN_ID}`, `/p/${HOSTILE_ID}`, '/p/x', '/t/ABCD2345', '/t/nope', '/w/ABC234XYZ', '/w/nope', '/open', '/nothing-here'];
 
 /** Errors and requests to anywhere else, collected while a page is used. */
 function watch(page: Page, origin: string) {
@@ -62,7 +62,7 @@ test('a team link that is cut off or odd offers no way into the app', async ({ p
 test('the first screen of a phone says what it is, offers the app and the code, and shows the week', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/');
-  for (const part of [page.getByRole('heading', { level: 1 }), page.getByRole('link', { name: 'Download for Android' }), page.getByText('For Android 12 or newer'), page.getByRole('link', { name: 'See the source code' }).first(), page.locator('.hero .now b'), page.locator('.hero .day-name').first()]) {
+  for (const part of [page.getByRole('heading', { level: 1 }), page.getByRole('link', { name: 'Download for Android' }).first(), page.getByText('For Android 12 or newer').first(), page.getByRole('link', { name: 'See the source code' }).first(), page.locator('.hero .now b'), page.locator('.hero .day-name').first()]) {
     await expect(part).toBeInViewport();
   }
 });
@@ -97,13 +97,73 @@ test('nothing moves for someone who asks for less movement', async ({ page }) =>
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 });
 
-test('the sets tick as they are scrolled into view', async ({ page }) => {
+test('a workout link shows its code in threes and opens the app', async ({ page }) => {
+  await page.goto('/w/ABC234XYZ');
+  await expect(page.locator('[data-code] span')).toHaveText(['ABC', '234', 'XYZ']);
+  await expect(page.getByRole('link', { name: 'Open in Brawno' })).toHaveAttribute('href', 'brawno://w/ABC234XYZ');
+});
+
+test('a workout link that is cut off or odd offers no way into the app', async ({ page }) => {
+  for (const path of ['/w/ABC234XY', '/w/abc234xyz', '/w/ABC234XYZW', '/w/ABC234XYO', '/w/%3Cscript%3E']) {
+    await page.goto(path);
+    await expect(page.getByText('This link is not complete')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Open in Brawno' })).toBeHidden();
+  }
+});
+
+/** How much of each screen of the story can be seen: true when nothing cuts it away. */
+const whole = (page: Page) => page.locator('.story .screen').evaluateAll((all) => all.map((e) => getComputedStyle(e).clipPath === 'none'));
+
+test('without movement the story is four whole screens, each beside its words', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    expect(await whole(page)).toEqual([true, true, true, true]);
+    const tops = await page.locator('.story .screen').evaluateAll((all) => all.map((e) => e.getBoundingClientRect().top));
+    expect([...tops].sort((a, b) => a - b)).toEqual(tops);
+    expect(new Set(tops).size).toBe(4);
+  }
+});
+
+test('on a wide screen the stage stays and the screen changes as the words pass', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  const box = page.locator('.set.on .tick').last();
-  const colour = () => box.evaluate((e) => getComputedStyle(e).backgroundColor);
-  expect(await colour()).toBe('rgba(0, 0, 0, 0)');
-  await page.locator('.sets').evaluate((e) => e.scrollIntoView({ block: 'start' }));
-  await expect.poll(colour).toMatch(/^rgb\(2[24]/);
+  const second = page.locator('.story .screen').nth(1);
+  const clip = () => second.evaluate((e) => getComputedStyle(e).clipPath);
+  await page.locator('.story .words').first().evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  expect(await clip()).toContain('58% 0%');
+  await page.locator('.story .words').nth(1).evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await expect.poll(clip).toContain('0% 0%');
+  // Pinned: the screen is where it was while the next words passed.
+  const at = (await second.boundingBox())!.y;
+  await page.mouse.wheel(0, 200);
+  await page.waitForTimeout(200);
+  expect((await second.boundingBox())!.y).toBeCloseTo(at, 0);
+});
+
+test('the day of the story fills red and gets its tick at the end', async ({ page }) => {
+  await page.goto('/');
+  const block = page.locator('.story .week li:nth-child(3) .block');
+  await block.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => block.evaluate((e) => getComputedStyle(e, '::before').backgroundColor)).toMatch(/^rgb\(2[24]\d, /);
+  await expect(page.locator('.story .week li:nth-child(3) .done-mark')).toBeVisible();
+});
+
+test('every ready plan is named, and there is no picture but the logo', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.plans-list li')).toHaveCount(24);
+  await expect(page.getByText('Gentle start, 3 days')).toBeVisible();
+  expect(await page.locator('img').evaluateAll((all) => all.map((i) => i.getAttribute('src')))).toEqual(['/img/icon.svg']);
+});
+
+test('the home page of a first visit on a phone is under 200 KB', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const sizes: Promise<number>[] = [];
+  page.on('response', (r) => sizes.push(r.body().then((b) => b.length)));
+  await page.goto('/', { waitUntil: 'networkidle' });
+  expect((await Promise.all(sizes)).reduce((a, b) => a + b, 0)).toBeLessThan(200_000);
 });
 
 test('the delete page has no button until deleting on the web works', async ({ page }) => {
