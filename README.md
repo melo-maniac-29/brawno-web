@@ -54,7 +54,7 @@ fixed pages.
 
 ## Change things
 
-- The address, the download link and what the released app can do: `lib/site.ts`. Until `RELEASE_URL` is set, the
+- The address, the download link and what the released app can do: `lib/site.ts`. Without `RELEASE_URL` the
   site says "Coming soon".
 - Exercise names, logo and privacy notice come from the app: `node tool/sync-app.mjs <app checkout>`,
   then `npm run icons`.

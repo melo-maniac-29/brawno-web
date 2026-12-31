@@ -62,7 +62,7 @@ test('a team link that is cut off or odd offers no way into the app', async ({ p
 test('the first screen of a phone says what it is, offers the app and the code, and shows the week', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/');
-  for (const part of [page.getByRole('heading', { level: 1 }), page.getByText('Coming soon'), page.getByRole('link', { name: 'See the source code' }).first(), page.locator('.hero .now b'), page.locator('.hero .day-name').first()]) {
+  for (const part of [page.getByRole('heading', { level: 1 }), page.getByRole('link', { name: 'Download for Android' }), page.getByText('For Android 12 or newer'), page.getByRole('link', { name: 'See the source code' }).first(), page.locator('.hero .now b'), page.locator('.hero .day-name').first()]) {
     await expect(part).toBeInViewport();
   }
 });

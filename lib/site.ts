@@ -6,10 +6,9 @@ export const CODE_URL = 'https://github.com/melo-maniac-29/brawno';
 export const ISSUES_URL = `${CODE_URL}/issues`;
 
 /**
- * The download. `null` until the first release is published: the site then says "Coming soon" and
- * links nowhere. To publish: `${CODE_URL}/releases/latest`.
+ * The download: the newest release. With `null` the site says "Coming soon" and links nowhere.
  */
-export const RELEASE_URL: string | null = null;
+export const RELEASE_URL: string | null = `${CODE_URL}/releases/latest`;
 
 /** Whether the released app opens shared plan and team links. The first release has no online part. */
 export const RELEASE_OPENS_LINKS = false as boolean;

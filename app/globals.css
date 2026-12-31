@@ -65,6 +65,7 @@ header.site .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content
 .hero strong{color:var(--ink)}
 .hero-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1.5rem 3rem;margin-top:clamp(1.25rem,3vh,2.5rem)}
 .hero-row .actions{margin-top:.25rem;gap:0 1.25rem}
+.hero-row .note{margin-top:.5rem}
 .soon{color:var(--dim)}
 .quiet{display:inline-flex;align-items:center;min-height:3rem;color:var(--dim)}
 .hero .week{--h:clamp(136px,24vh,240px);--g:1;margin-top:clamp(2rem,6vh,4.5rem)}
@@ -75,7 +76,8 @@ header.site .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content
 @media (max-width:55.99rem){
   .home{--gap:4px}
   .hero .week{--rise:.75rem}
-  .hero .week{--h:clamp(112px,14vh,176px)}
+  .hero .week{--h:clamp(112px,14vh,176px);margin-top:1.25rem}
+  .hero-row{gap:1rem}
   .hero .week .has{--g:1}
   .hero .week .now{--g:6.5}
   .home li:not(.now) b,.home .long{display:none}

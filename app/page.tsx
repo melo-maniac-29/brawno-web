@@ -47,10 +47,18 @@ export default function Home() {
             <strong>Free, no account.</strong>
           </p>
           {RELEASE_URL ? (
-            <div className="actions">
-              <a className="b" href={RELEASE_URL}>
-                Download for Android
-              </a>
+            <div>
+              <p className="actions">
+                <a className="b" href={RELEASE_URL}>
+                  Download for Android
+                </a>
+                <a className="src" href={CODE_URL}>
+                  See the source code
+                </a>
+              </p>
+              <p className="note">
+                For Android 12 or newer. <a href={`${CODE_URL}#get-it`}>How to install it</a>
+              </p>
             </div>
           ) : (
             <div>
