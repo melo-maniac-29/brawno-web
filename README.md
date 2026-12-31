@@ -25,9 +25,13 @@ Next.js writes the fixed pages as files. Its scripts are then taken out (`script
 as `<a>` and do not use client components. Only the two Functions cost requests of the free plan. They ask the
 app's service, escape every value, and keep a page at the edge for 2 minutes.
 
-The home page is type, the app's slanted week and its screens drawn in HTML and CSS (`app/ui`), with no
-pictures. Its movement is CSS only: without scroll-driven animations, or for someone who asks for less movement,
-it is a still page with everything on it. The one script, `public/link.js`, is on the invitation pages alone.
+The home page is one day under one sun, from dawn to night, drawn in HTML, CSS and inline SVG (`app/ui`), with
+no pictures. Its movement is CSS only: without scroll-driven animations, or for someone who asks for less
+movement, each time of day is its own still scene with everything on it. The one script, `public/link.js`, is on
+the invitation pages alone.
+
+Light and dark are two drawings of the same day and follow the device. There is no switch: without a script a
+choice would be forgotten on the next page.
 
 ## Work on it
 
@@ -61,14 +65,16 @@ fixed pages.
 
 - The address, the download link and what the released app can do: `lib/site.ts`. Without `RELEASE_URL` the
   site says "Coming soon".
-- The home page says which ready plans there are (`lib/plans.ts`), copied by hand from the app's
-  `assets/plans`: no test can compare them here, so look again whenever the app's plans change.
+- The ready plans on the home page, with their days, names and lengths, are `data/plans.json`, made from the app:
+  `node tool/sync-app.mjs <app checkout>`. Run it whenever the app's plans change. The lengths are worked out as
+  the app does it, so look at the script if the app's way changes.
 - Colours are the custom properties at the top of `app/globals.css`, named by role. `tool/og.mjs` and the
   browser's bar read them from there: after a change, `npm run icons` draws the share pictures again.
-- The screens in `app/ui/screens.tsx` show only what the released app does. After a release, look at them again.
-- Exercise names and privacy notice come from the app: `node tool/sync-app.mjs <app checkout>`.
+- The screens in `app/ui/phone.tsx` show the app's new look. **The released 1.0.0 looks different, so this home
+  page goes live only together with the app's update.** After a release, look at the screens and words again.
+- Exercise names, ready plans and privacy notice come from the app: `node tool/sync-app.mjs <app checkout>`.
 - The logo is `docs/logo.svg` (the tile, also `public/img/icon.svg`) and `docs/logo-word.svg` (the word; the
-  header draws it from `lib/word.ts`). After a change, `npm run icons` draws the touch icon and share pictures.
+  header draws it in `app/ui/logo.tsx` from `lib/word.ts`). After a change, `npm run icons` draws the touch icon and share pictures.
 
 ## Licence
 
