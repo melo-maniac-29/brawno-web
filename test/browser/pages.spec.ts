@@ -182,7 +182,7 @@ test('every choice of days and place shows the ready plans for it, and every pla
       expect(titles.length > 0).toBe(none === 0);
       expect(none).toBeLessThanOrEqual(1);
       for (const title of titles) seen.add(title);
-      for (const card of await page.locator('article.choice:visible').all()) await expect(card.locator(':scope > ul > li')).toHaveCount(days);
+      for (const card of await page.locator('article.choice:visible').all()) await expect(card.locator('.days > li.on')).toHaveCount(days);
     }
   }
   expect([...seen].sort()).toEqual(plans.map((p) => p.title).sort());
@@ -399,4 +399,45 @@ test('"See how it works" goes to the first step of the day', async ({ page }) =>
   await page.getByRole('link', { name: 'See how it works' }).click();
   await expect(page.getByRole('heading', { name: 'Your day is waiting.' })).toBeInViewport();
   await expect.poll(() => page.evaluate(() => document.querySelector('.scene.morning')!.contains(document.elementFromPoint(100, 450)))).toBe(true);
+});
+
+for (const [width, height] of [[1024, 768], [1280, 720], [1366, 768], [1440, 780], [1920, 1080]] as const) {
+  test(`the headline is three lines below the logo at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const [gap, lines] = await page.evaluate(() => {
+      const h1 = document.querySelector('h1')!;
+      const range = document.createRange();
+      range.selectNodeContents(h1);
+      return [
+        h1.getBoundingClientRect().top - document.querySelector('header .logo')!.getBoundingClientRect().bottom,
+        new Set([...range.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.top))).size,
+      ];
+    });
+    expect(lines).toBe(3);
+    // No words of the first screen lie under the phone.
+    const phone = (await page.locator('.dawn .phone').boundingBox())!.x;
+    const right = await page.locator('.dawn .words').evaluate((e) => Math.max(...[...e.querySelectorAll('h1, p, li')].flatMap((n) => {
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      return [...range.getClientRects()].map((r) => r.right);
+    })));
+    expect(right).toBeLessThan(phone);
+    expect(gap).toBeGreaterThanOrEqual(32);
+  });
+}
+
+test('the week shows the chosen days, and a day shows its exercises', async ({ page }) => {
+  await page.goto('/');
+  const card = page.locator('.choice:visible').first();
+  await expect(card.locator('.days > li')).toHaveCount(7);
+  await expect(card.locator('.days > li.on')).toHaveCount(3);
+  const second = card.locator('.days > li.on').nth(1);
+  await second.locator('label').click();
+  const list = card.locator('.lists > div:visible');
+  await expect(list).toHaveCount(1);
+  await expect(list.locator('li').first()).toBeVisible();
+  await expect(card.getByText('Machine horizontal leg press')).toHaveCount(0);
+  await page.locator('label[for=d2]').click();
+  await expect(page.locator('.choice:visible').first().locator('.days > li.on')).toHaveCount(2);
 });

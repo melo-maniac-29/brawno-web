@@ -63,7 +63,7 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .story h1,.story h2,.part h2,.end h2{font-weight:500;letter-spacing:-.045em;line-height:.98;text-wrap:balance}
 .story h1{font-size:min(14vw,4.5rem);overflow-wrap:break-word}
 .story h2{font-size:min(11vw,3.25rem)}
-@media (min-width:56rem){.story h1{font-size:min(8.3vw,13.4vh)}.story h2{font-size:min(8.6vw,14.5vh)}.words>p,.part p,.side{font-size:1.25rem}.words .when{font-size:1.125rem}}
+@media (min-width:56rem){body{font-size:1.125rem}.story h1{font-size:min(7vw,12.5vh,8rem);white-space:nowrap}.story h2{font-size:min(8.6vw,14.5vh)}.words>p,.part p,.side{font-size:1.25rem}.words .when{font-size:1.125rem}}
 .scene{--edge:max(var(--gutter),calc((100% - 90rem) / 2 + var(--gutter)));position:relative;overflow:clip;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:2rem;justify-items:center;padding:6.5rem var(--edge) 3rem;background:var(--sky);color:var(--on);--x:84%;--y:62%;--d:34vw}
 .words{position:relative;z-index:2;justify-self:start;max-width:42rem}
 .words h1,.words h2{margin-bottom:1.25rem}
@@ -72,6 +72,8 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .story .go,.end .go,.mine .go{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.75rem;margin-top:1.75rem}
 .words .small,.end .small{font-size:1rem;margin-top:.5rem}
 .facts{display:none;gap:3rem;margin-top:3rem}
+.facts{flex-wrap:wrap;row-gap:1rem}
+.facts li{white-space:nowrap}
 .facts b{display:block;font-weight:480;font-size:2.75rem;letter-spacing:-.05em;line-height:1}
 .scene .b,.end .b{color:var(--night)}
 .scene .b::before,.end .b::before{background:var(--paper)}
@@ -120,9 +122,10 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 /* One sun at a time: where the phone shows one, the sky's sun is low, half behind the hills. */
 .scene.dawn,.scene.morning,.scene.dusk,.scene.done{--y:84%;--b3:transparent}
 /* On a narrow screen the sun sits beside the phone, under the words. */
-@media (max-width:55.98rem){.scene.night{--ox:86%;--oy:70%}.scene:not(.night){--x:86%;--d:32vw;--ox:86%;--oy:70%}.scene:not(.night,.noon){--y:78%}.scene.noon{--y:68%}}
+@media (prefers-color-scheme:dark){.scene.morning,.scene.done{--y:64%}}
+@media (max-width:55.98rem){.scene.night{--ox:86%;--oy:70%}.scene:not(.night){--x:86%;--d:32vw;--ox:86%;--oy:70%}.scene:not(.night,.noon){--y:78%}@media (prefers-color-scheme:dark){.scene.morning,.scene.done{--y:66%}}.scene.noon{--y:68%}}
 .night{align-content:start;min-height:100svh;padding-top:7rem;text-align:center}
-.night .words{justify-self:center}
+.night .words{justify-self:center;padding:1rem 1.5rem;border-radius:4rem;background:var(--night);box-shadow:0 0 3rem 3rem var(--night)}
 .night .sun{--x:var(--ox);--y:var(--oy);--d:1rem;--sun:var(--amber);box-shadow:none}
 .night .words>p{margin-inline:auto}
 .stars{position:absolute;z-index:-2;inset:36% 0 auto;width:100%;height:46%}
@@ -211,7 +214,7 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .bests{--n:2}
 
 /* After the day: the plans, one exercise, the graph, what stays yours, the install. */
-.part{padding-block:clamp(5rem,12vw,11rem);background:var(--bg)}
+.part{padding-block:clamp(2.5rem,9svh,6rem);background:var(--bg)}
 .part h2,.end h2{font-size:min(clamp(2.75rem,7vw,7rem),12vw);overflow-wrap:break-word}
 .part h3{font-size:clamp(1.5rem,2.2vw,2rem);font-weight:500;letter-spacing:-.035em;line-height:1.05}
 .part p{max-width:34em}
@@ -240,13 +243,46 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .kinds-pick input:checked+label{background:var(--ink);color:var(--bg)}
 .found{margin-top:3rem}
 .choice+.choice{margin-top:3rem}
-.choice ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17rem,100%),1fr));gap:1rem;margin-top:1.25rem}
-.choice>ul>li{position:relative;isolation:isolate;overflow:clip;display:flex;flex-direction:column;gap:.35rem;padding:1.5rem;border-radius:2rem;background:var(--raised);line-height:1.4}
-.choice b{font-weight:600;font-size:1rem}
-.choice strong{font-weight:500;font-size:1.75rem;letter-spacing:-.035em;line-height:1.05;margin-top:1.5rem}
-.choice ol{margin-top:.75rem;font-size:1.0625rem}
-.choice ol li{all:unset;display:block;padding-block:.2rem}
-.choice em{font-style:normal;font-weight:600;margin-top:auto;padding-top:.5rem}
+.choice h3{font-size:clamp(1.5rem,3vw,2.5rem)}
+.week{position:relative}
+.week input{position:absolute;opacity:0;width:1px;height:1px}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:.75rem 2px;margin-top:2rem;text-align:center;line-height:1.25}
+.days li,.days label{display:flex;flex-direction:column;align-items:center;min-width:0}
+.days label{width:100%;min-height:48px;cursor:pointer}
+.days i{display:block;width:100%;max-width:11rem;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--control) 0 9%,transparent 10%)}
+.days .on i{background:radial-gradient(circle,var(--amber) 0 46%,var(--amber-2) 47% 58%,var(--amber-3) 59% 70%,transparent 71%)}
+.days b{font-weight:600;margin-top:.5rem}
+.days strong{font-weight:500;font-size:clamp(1.125rem,1.6vw,1.5rem);letter-spacing:-.03em;margin-top:.25rem;text-wrap:balance}
+.days em{font-style:normal;font-size:1rem}
+@media (max-width:55.98rem){.days strong,.days em{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+.days label:hover i{scale:1.06}
+.days label:active i{scale:.96}
+.lists>div{display:none;margin-top:3rem}
+.lists h4{font-size:1.25rem;font-weight:600}
+.lists ol{margin-top:1rem}
+@media (min-width:56rem){.lists ol{columns:2;column-gap:4vw}}
+.lists li{font-size:clamp(1.75rem,4.6vw,4.25rem);font-weight:500;letter-spacing:-.045em;line-height:1.18}
+.r0:checked~.lists>.l0{display:block}
+.r0:checked~.days>.n0 b{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.3em}
+.r0:focus-visible~.days>.n0 label{outline:3px solid var(--ink);outline-offset:4px}
+.r1:checked~.lists>.l1{display:block}
+.r1:checked~.days>.n1 b{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.3em}
+.r1:focus-visible~.days>.n1 label{outline:3px solid var(--ink);outline-offset:4px}
+.r2:checked~.lists>.l2{display:block}
+.r2:checked~.days>.n2 b{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.3em}
+.r2:focus-visible~.days>.n2 label{outline:3px solid var(--ink);outline-offset:4px}
+.r3:checked~.lists>.l3{display:block}
+.r3:checked~.days>.n3 b{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.3em}
+.r3:focus-visible~.days>.n3 label{outline:3px solid var(--ink);outline-offset:4px}
+.r4:checked~.lists>.l4{display:block}
+.r4:checked~.days>.n4 b{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.3em}
+.r4:focus-visible~.days>.n4 label{outline:3px solid var(--ink);outline-offset:4px}
+.r5:checked~.lists>.l5{display:block}
+.r5:checked~.days>.n5 b{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.3em}
+.r5:focus-visible~.days>.n5 label{outline:3px solid var(--ink);outline-offset:4px}
+.r6:checked~.lists>.l6{display:block}
+.r6:checked~.days>.n6 b{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.3em}
+.r6:focus-visible~.days>.n6 label{outline:3px solid var(--ink);outline-offset:4px}
 .none-ready{font-size:1.25rem}
 .about{font-size:1.25rem;margin-top:2rem}
 .after{margin-top:3rem;font-weight:600}
@@ -273,33 +309,43 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .months span,.months small{display:block;font-size:1rem}
 .months b{font-weight:600;white-space:nowrap}
 
-/* Three large lines, a sentence each. */
-.tale{display:grid;gap:1rem 6vw;align-items:baseline}
-.tale+.tale{margin-top:clamp(3.5rem,8vw,7rem)}
-.tale h3{font-size:clamp(2.25rem,6vw,5.5rem);letter-spacing:-.045em;text-wrap:balance}
-@media (min-width:56rem){.tale{grid-template-columns:1.6fr 1fr}}
+/* Three large lines, each across the page, its sentence below. */
+.tale+.tale{margin-top:clamp(3rem,9svh,5.5rem)}
+.tale h3{font-size:min(clamp(3rem,9.6vw,9rem),13vw);letter-spacing:-.05em;line-height:.95;text-wrap:balance}
+.tale p{margin-top:1.25rem;font-size:clamp(1.125rem,2vw,1.75rem)}
 
 .open h2+p,.see h2+p{margin-top:2rem}
-.help{margin-top:3rem;font-size:clamp(1.5rem,2.6vw,2.25rem);font-weight:500;letter-spacing:-.035em;line-height:1.2}
-.help li+li{margin-top:1.25rem}
-.help a{display:inline-flex;align-items:center;min-height:3rem;font-size:1.0625rem;font-weight:600;letter-spacing:0;margin-left:.75rem}
+.open .wrap{display:grid;gap:3rem 5vw;align-items:start}
+.help li{border-top:2px solid var(--ink)}
+.help li:last-child{border-bottom:2px solid var(--ink)}
+.help a{display:flex;justify-content:space-between;align-items:center;gap:1.5rem;min-height:3rem;padding-block:clamp(1.25rem,4svh,2.5rem);text-decoration:none;font-size:clamp(1.75rem,3.4vw,3.25rem);font-weight:500;letter-spacing:-.04em;line-height:1.1}
+.help a span:last-child{color:var(--done-dot);flex:none}
+.help a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.15em}
+.help a:active{opacity:.7}
+@media (min-width:56rem){.open .wrap{grid-template-columns:5fr 7fr}}
 .open .go{margin-top:2.5rem}
 .open .b{gap:.75rem;color:var(--on-done)}
 .open .b::before{background:var(--done)}
 .mark{width:1.5rem;height:1.5rem;fill:currentColor;flex:none}
 
-/* Three numbered lines. */
-.steps ol{margin-top:3.5rem;counter-reset:step}
-.steps li{display:grid;grid-template-columns:4rem minmax(0,1fr);gap:0 1.5rem;counter-increment:step}
-.steps li+li{margin-top:3rem}
-.steps li::before{content:counter(step);grid-row:span 2;color:var(--done-dot);font-weight:480;font-size:4rem;letter-spacing:-.07em;line-height:.9}
-.steps p{margin-top:.5rem}
+/* Three steps across the page, their numbers as large as the names. */
+.steps ol{display:grid;gap:3rem 4vw;margin-top:3rem;counter-reset:step}
+@media (min-width:56rem){.steps ol{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.steps li{counter-increment:step}
+.steps li::before{content:counter(step);display:block;color:var(--done-dot);font-weight:480;font-size:clamp(6rem,15vw,15rem);letter-spacing:-.07em;line-height:.8;margin-bottom:1.5rem}
+.steps h3{font-size:clamp(2rem,3.2vw,3rem)}
+.steps p{margin-top:.75rem;font-size:clamp(1.125rem,1.6vw,1.5rem)}
 
-/* The exercises: all in ink, one orange as it passes the middle. */
-.see h3{margin-top:3.5rem}
-.see h3~p{margin-top:1rem}
-.names li{font-size:clamp(2.25rem,5.5vw,5.5rem);font-weight:500;letter-spacing:-.05em;line-height:1.2}
-.names li:nth-child(3){color:var(--done-dot)}
+/* The exercises at display size. Each one's how is held beside them while its name passes. */
+.names{margin-top:3rem}
+.names li{display:grid;gap:1rem 4vw;padding-block:1.5rem}
+.names h3{font-size:min(clamp(2.75rem,8vw,7.5rem),13vw);letter-spacing:-.05em;line-height:1}
+.names b{font-weight:700}
+.names p+p{margin-top:.75rem}
+@media (min-width:56rem){
+  .names li{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start;min-height:34svh}
+  .names div{position:sticky;top:38svh;align-self:start}
+}
 
 /* The last call: one screen of sunset, the footer the night after it. */
 .end{view-timeline:--end;--ground:var(--flame);--ridge:var(--orange);--h1:var(--blue-2);--h2:var(--blue);--h3:var(--hill-2);isolation:isolate;clip-path:inset(-10rem 0 0);display:flex;flex-direction:column;align-items:center;gap:1rem;min-height:100svh;padding:clamp(5rem,13vh,9rem) var(--gutter) 30svh;color:var(--night);text-align:center}
@@ -320,7 +366,7 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 @property --n{syntax:'<integer>';inherits:true;initial-value:0}
 @media (prefers-reduced-motion:no-preference){
   .pick label{transition:background-color .25s,color .25s,translate .25s}
-  .choice{transition:translate .5s cubic-bezier(.2,.7,.2,1);@starting-style{translate:0 1.5rem}}
+  .days .on i{transition:scale .2s,translate .6s cubic-bezier(.2,.7,.2,1);@starting-style{translate:0 2rem}}
   .dawn .sun{animation:rise 1.1s cubic-bezier(.2,.7,.2,1) backwards}
   /* The o of the logo is the hero's sun in small: they rise together. */
   body:has(.story) header.site .o-sun,.loading .loader .o-sun{animation:o-rise .9s cubic-bezier(.2,.7,.2,1) backwards}
@@ -380,7 +426,7 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 }
 @media (prefers-reduced-motion:no-preference){
   @supports (animation-timeline:view()){
-    .names li,.names li:nth-child(3){color:var(--ink);animation:middle linear;animation-timeline:view()}
+    .names h3{animation:middle linear;animation-timeline:view()}
     .end .sun{animation:up linear both;animation-timeline:--end;animation-range:entry 30% entry 95%}
     .edge path{animation:settle linear both;animation-timeline:view();animation-range:entry 0% cover 60%}
     .part h2,.end h2{animation:unmask linear both;animation-timeline:view();animation-range:entry 0% cover 18%}
@@ -467,14 +513,17 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 /* Light or dark: sun and moon, the present one on a disc. */
 .switch{display:inline-flex;align-items:center;justify-content:center;gap:.75rem;min-width:3rem;min-height:3rem;padding:min(.25rem,1vw);border:0;border-radius:999px;background:none;color:inherit;font:600 1rem H,system-ui,sans-serif;cursor:pointer}
 .switch[hidden]{display:none}
-.switch>span{display:flex;gap:min(.125rem,.5vw);padding:min(.25rem,1vw);border-radius:999px;background:var(--control);color:var(--ink)}
+.switch>.knob{display:flex;gap:min(.125rem,.5vw);padding:min(.25rem,1vw);border-radius:999px;background:var(--control);color:var(--ink)}
 .switch svg{box-sizing:border-box;width:min(2.25rem,11vw);height:min(2.25rem,11vw);padding:min(.5rem,2.5vw);border-radius:50%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .switch svg:first-child,.switch[aria-pressed=true] svg:last-child{background:var(--amber);color:var(--night)}
 .switch[aria-pressed=true] svg:first-child{background:none;color:inherit}
+.switch .now span{font-weight:500}
+.switch[aria-pressed=false] .light,.switch[aria-pressed=true] .dark{font-weight:800;text-decoration:underline;text-underline-offset:.3em}
+.switch[aria-pressed=false] .when-dark,.switch[aria-pressed=true] .when-light{display:none}
 .switch:hover{translate:0 -2px}
 .switch:active{translate:0 1px}
 header.site .wrap{gap:min(1rem,3vw)}
-body:has(.story) header.site .switch>span{background:var(--night);color:var(--paper)}
+body:has(.story) header.site .switch>.knob{background:var(--night);color:var(--paper)}
 
 /* The loader: only public/theme.js shows it, and it leaves by itself even if the script stops. */
 .loader{display:none}
@@ -507,3 +556,7 @@ footer.site .o-sun{translate:0 20px}
 .bye{text-align:center;margin-top:1.5rem;font-size:1.25rem}
 /* On the night of the footer and the hero the ring is light. */
 footer.site :focus-visible,.scene.dawn .go :focus-visible{outline-color:var(--paper)}
+/* The headline starts well below the logo, short windows too. */
+@media (min-width:56rem){.scene.dawn{padding-top:5.5rem}.dawn>.words{align-self:safe center}}
+@media (min-width:56rem) and (max-height:50rem){.story .dawn h1{font-size:min(7vw,11.5vh)}.dawn .words h1{margin-bottom:.75rem}.dawn .go{margin-top:1.25rem}.facts{margin-top:1.25rem}.facts b{font-size:2rem}}
+@media (min-width:56rem) and (max-width:71.98rem){.scene:not(.night){grid-template-columns:minmax(0,1fr) auto minmax(0,.1fr);gap:2rem}.facts{gap:1rem 1.75rem}}

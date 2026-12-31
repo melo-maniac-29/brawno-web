@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { colours } from '../lib/colours';
 import exercises from '../data/exercises.json';
+import see from '../data/see.json';
 import { CODE_URL, ISSUES_URL, RELEASE_URL, RELEASES_URL, SITE_CODE_URL, SITE_URL } from '../lib/site';
 import { Edge, GitHubMark } from './ui/drawings';
 import { Logo } from './ui/logo';
@@ -78,7 +79,6 @@ const ridge = (drop: number) =>
 // The weights written large on the graph: the first, one in the middle and the last.
 const written = [0, 7, 11];
 
-const names = ['Goblet squat', 'Bench press', 'Lat pulldown', 'Push-up', 'Hip thrust', 'Front plank', 'Dumbbell curl', 'Bird dog'];
 
 /** The one button of the page, and beside it where to go instead. */
 function Get({ second }: { second?: boolean }) {
@@ -181,17 +181,21 @@ export default function Home() {
       </section>
 
       <section className="part see" aria-labelledby="see">
-        <div className="wrap two">
-          <div>
-            <h2 id="see">First time? Nobody has to know.</h2>
-            <p>See the exercise before you try it, which muscles it works, and what people often get wrong.</p>
-            <h3>Lat pulldown</h3>
-            <p>Take the bar, hands wide, then sit with your thighs under the pads. Pull it to your upper chest, then return slowly.</p>
-            <p>Watch for: leaning far back, stopping the bar too high, shoulders creeping up to the ears.</p>
-          </div>
-          <ul className="names" aria-hidden="true">
-            {names.map((n) => (
-              <li key={n}>{n}</li>
+        <div className="wrap">
+          <h2 id="see">First time? Nobody has to know.</h2>
+          <p>See the exercise before you try it, which muscles it works, and what people often get wrong.</p>
+          {/* Each exercise's how is held beside the names while its own name passes. */}
+          <ul className="names">
+            {see.map((e) => (
+              <li key={e.name}>
+                <h3>{e.name}</h3>
+                <div>
+                  <p>{e.how}</p>
+                  <p>
+                    <b>Watch for</b> {e.watch.join(', ').toLowerCase()}.
+                  </p>
+                </div>
+              </li>
             ))}
           </ul>
         </div>
@@ -246,27 +250,36 @@ export default function Home() {
 
       <section className="part open" aria-labelledby="open">
         <div className="wrap">
-          <h2 id="open">Made in the open.</h2>
-          <p>One person makes Brawno in their spare time, and every line of it is public. Read it, copy it, or make it better.</p>
+          <div>
+            <h2 id="open">Made in the open.</h2>
+            <p>One person makes Brawno in their spare time, and every line of it is public. Read it, copy it, or make it better.</p>
+            <p className="go">
+              <a className="b" href={CODE_URL}>
+                <GitHubMark />
+                Read the code
+              </a>
+            </p>
+            <p className="small">
+              The app and <a href={SITE_CODE_URL}>this website</a> are under the MIT licence. Issues are public, so put no
+              personal data in them.
+            </p>
+          </div>
           <ul className="help">
-            <li>
-              Found a mistake? Tell us. <a href={`${ISSUES_URL}/new`}>Report a problem</a>
-            </li>
-            <li>
-              An exercise explained badly? Say it better. <a href={`${CODE_URL}/blob/main/CONTRIBUTING.md`}>How to help</a>
-            </li>
-            <li>You write code? Pick something.</li>
+            {[
+              ['Found a mistake?', 'Tell us.', `${ISSUES_URL}/new`],
+              ['An exercise explained badly?', 'Say it better.', `${CODE_URL}/blob/main/CONTRIBUTING.md`],
+              ['You write code?', 'Pick something.', ISSUES_URL],
+            ].map(([ask, answer, href]) => (
+              <li key={ask}>
+                <a href={href}>
+                  <span>
+                    {ask} {answer}
+                  </span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+              </li>
+            ))}
           </ul>
-          <p className="go">
-            <a className="b" href={CODE_URL}>
-              <GitHubMark />
-              Read the code
-            </a>
-          </p>
-          <p className="small">
-            The app and <a href={SITE_CODE_URL}>this website</a> are under the MIT licence. Issues are public, so put no
-            personal data in them.
-          </p>
         </div>
       </section>
 

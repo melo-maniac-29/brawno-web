@@ -47,20 +47,47 @@ export function Choose() {
         {plans.map((p) => (
           <article className={`choice d${p.days} ${kindOf(p)}`} key={p.id}>
             <h3>{p.title}</h3>
-            <ul>
-              {p.week.map((w) => (
-                <li key={w.day}>
-                  <b>{DAY[w.day]}</b>
-                  <strong>{w.name}</strong>
-                  <ol>
-                    {w.exercises.map((name, i) => (
-                      <li key={i}>{name}</li>
-                    ))}
-                  </ol>
-                  <em>About {w.minutes} min</em>
-                </li>
+            {/* The radios come first, so that CSS alone can open the chosen day's list. */}
+            <div className="week">
+              {p.week.map((w, i) => (
+                <input type="radio" className={`r${w.day}`} name={p.id} id={`${p.id}-${w.day}`} defaultChecked={i === 0} key={w.day} />
               ))}
-            </ul>
+              <ul className="days">
+                {DAY.map((day, d) => {
+                  const w = p.week.find((x) => x.day === d);
+                  return w ? (
+                    <li className={`on n${d}`} key={day}>
+                      <label htmlFor={`${p.id}-${d}`}>
+                        <i />
+                        <b>{day.slice(0, 3)}</b>
+                        <strong>{w.name}</strong>
+                        <em>{w.minutes} min</em>
+                      </label>
+                    </li>
+                  ) : (
+                    <li key={day}>
+                      <i />
+                      <b>{day.slice(0, 3)}</b>
+                      <span className="sr">: rest</span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="lists">
+                {p.week.map((w) => (
+                  <div className={`l${w.day}`} key={w.day}>
+                    <h4>
+                      {DAY[w.day]}: {w.name}, about {w.minutes} min
+                    </h4>
+                    <ol>
+                      {w.exercises.map((name, i) => (
+                        <li key={i}>{name}</li>
+                      ))}
+                    </ol>
+                  </div>
+                ))}
+              </div>
+            </div>
           </article>
         ))}
         {KINDS.flatMap(([kind]) => {

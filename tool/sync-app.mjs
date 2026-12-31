@@ -40,6 +40,13 @@ function minutes(routine) {
   }
   return Math.min(Math.max(Math.round(total / 300), 1), 1000) * 5;
 }
+// The app's short names for lists (lib/library/how.dart): the full one where two of a list would be called the same.
+const how = JSON.parse(await readFile(from('assets/how.json'), 'utf8'));
+const listName = (id) => how[id]?.short ?? names[id];
+const nameAmong = (id, all) => (all.some((o) => o !== id && listName(o) === listName(id)) ? names[id] : listName(id));
+// The exercises the home page shows one by one, with how to do them and what to watch for.
+const shown = ['dumbbell-goblet-squat', 'barbell-bench-press', 'lat-pulldown', 'push-up', 'barbell-hip-thrust', 'front-plank-on-elbows', 'dumbbell-curl', 'bird-dog'];
+await writeFile('data/see.json', JSON.stringify(shown.map((id) => ({ name: listName(id), how: how[id].how, watch: byId.get(id).mistakes.map((m) => m.label) }))) + '\n');
 // Where the days fall when a plan does not say (docs/plan-format.md).
 const spread = [[0], [0, 3], [0, 2, 4], [0, 1, 3, 4], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5, 6]];
 const plans = [];
@@ -59,7 +66,7 @@ for (const file of (await readdir(from('assets/plans'))).sort()) {
       const routine = plan.routines[r];
       const main = routine.exercises.filter((e) => !e.part);
       const work = main.length ? main : routine.exercises;
-      return [{ day, name: routine.name, exercises: work.map((e) => names[e.id]), minutes: minutes(routine) }];
+      return [{ day, name: routine.name, exercises: work.map((e) => nameAmong(e.id, work.map((o) => o.id))), minutes: minutes(routine) }];
     }),
   });
 }
