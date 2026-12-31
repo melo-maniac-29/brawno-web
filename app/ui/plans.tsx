@@ -30,7 +30,7 @@ export function Choose() {
             <input type="radio" name="days" id={`d${n}`} defaultChecked={n === 3} />
             <label htmlFor={`d${n}`}>
               {n}
-              <small>{n === 1 ? ' day' : ' days'}</small>
+              <span className="sr">{n === 1 ? ' day' : ' days'}</span>
             </label>
           </span>
         ))}

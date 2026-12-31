@@ -213,7 +213,7 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .install::before{border-radius:28% 72% 0 0/100% 100% 0 0}
 .choosing,.install{background:var(--bg)}
 .pick{display:flex;flex-wrap:wrap;gap:.5rem;border:0;min-width:0}
-.pick span{display:flex}
+.pick>span{display:flex}
 .pick input{position:absolute;opacity:0;width:1px;height:1px}
 .pick label{display:flex;flex:1;align-items:center;justify-content:center;min-height:3.25rem;padding:.5rem 1.25rem;border-radius:999px;background:var(--raised);font-weight:600;cursor:pointer;text-align:center}
 .pick label:hover{background:var(--control)}
@@ -222,7 +222,6 @@ body:has(.story) header.site{position:absolute;inset:0 0 auto;z-index:10;--ink:v
 .days-pick{margin-top:3rem;display:grid;grid-template-columns:repeat(3,1fr)}
 @media (min-width:30rem){.days-pick{grid-template-columns:repeat(6,1fr)}}
 .days-pick label{min-height:clamp(3.5rem,7vw,6.5rem);padding-inline:.25rem;font-size:clamp(1.5rem,3.5vw,3rem);font-weight:500;letter-spacing:-.04em}
-.days-pick small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .days-pick input:checked+label{background:var(--done);color:var(--on-done)}
 .kinds-pick{margin-top:1rem}
 .kinds-pick input:checked+label{background:var(--ink);color:var(--bg)}

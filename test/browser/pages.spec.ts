@@ -181,6 +181,66 @@ test('every choice of days and place shows the ready plans for it, and every pla
   expect([...seen].sort()).toEqual(plans.map((p) => p.title).sort());
 });
 
+/** The words inside [places] that are too faint on what is really behind them, as the screen is now. */
+async function faint(page: Page, places: string, where: string) {
+  // The picture without any words is what is behind them.
+  const behind = await page.screenshot({ style: `:is(${places}), :is(${places}) * { color: transparent !important; text-decoration-color: transparent !important; fill: transparent !important } .words .b::before { visibility: visible }` });
+  return page.evaluate(
+    async ([png, places, where]) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${png}`;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
+      const context = canvas.getContext('2d', { willReadFrequently: true })!;
+      context.drawImage(image, 0, 0, innerWidth, innerHeight);
+      const light = (r: number, g: number, b: number) => {
+        const [x, y, z] = [r, g, b].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * x! + 0.7152 * y! + 0.0722 * z!;
+      };
+      const low: string[] = [];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const element = node.parentElement!;
+        if (!element.closest(places) || !node.textContent!.trim() || element.closest('.sr, svg')) continue;
+        const style = getComputedStyle(element);
+        const [r, g, b] = style.color.match(/[\d.]+/g)!.map(Number);
+        const text = light(r!, g!, b!);
+        const size = parseFloat(style.fontSize);
+        const need = size >= 24 || (size >= 18.66 && +style.fontWeight >= 700) ? 3 : 4.5;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const rect of range.getClientRects()) {
+          let bad = 0;
+          let all = 0;
+          let least = 21;
+          for (let x = rect.left + 2; x < Math.min(rect.right, innerWidth); x += 7) {
+            for (let y = rect.top + rect.height * 0.3; y < Math.min(rect.bottom - rect.height * 0.2, innerHeight); y += 5) {
+              // Words something else has covered are not read. Nor is the very edge of the circle that covers them.
+              const seen = [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]].every(([dx, dy]) => {
+                const top = y < 4 ? null : document.elementFromPoint(x + dx!, y + dy!);
+                return top && (element.contains(top) || (top.contains(element) && top.closest('.scene') === element.closest('.scene')));
+              });
+              if (!seen) continue;
+              const [pr, pg, pb] = context.getImageData(x, y, 1, 1).data;
+              const back = light(pr!, pg!, pb!);
+              const ratio = (Math.max(text, back) + 0.05) / (Math.min(text, back) + 0.05);
+              all++;
+              least = Math.min(least, ratio);
+              if (ratio < need) bad++;
+            }
+          }
+          // A speck, such as one star behind a letter, is not the ground of a word.
+          if (bad > all * 0.03) low.push(`${where} ${least.toFixed(2)} "${node.textContent!.trim().slice(0, 30)}"`);
+        }
+      }
+      return low;
+    },
+    [behind.toString('base64'), places, where] as const,
+  );
+}
+
 test.describe('contrast', () => {
   test.use({ bypassCSP: true });
   for (const scheme of ['light', 'dark'] as const) {
@@ -194,64 +254,22 @@ test.describe('contrast', () => {
         const worst: string[] = [];
         for (let percent = 0; percent <= 100; percent += 4) {
           await at(page, percent);
-          // The picture without any words is what is behind them.
-          const behind = await page.screenshot({ style: '.words *, .side, .side *, header.site * { color: transparent !important; text-decoration-color: transparent !important; fill: transparent !important } .words .b::before { visibility: visible }' });
-          worst.push(
-            ...(await page.evaluate(
-              async ([png, percent]) => {
-                const image = new Image();
-                image.src = `data:image/png;base64,${png}`;
-                await image.decode();
-                const canvas = document.createElement('canvas');
-                canvas.width = innerWidth;
-                canvas.height = innerHeight;
-                const context = canvas.getContext('2d', { willReadFrequently: true })!;
-                context.drawImage(image, 0, 0, innerWidth, innerHeight);
-                const light = (r: number, g: number, b: number) => {
-                  const [x, y, z] = [r, g, b].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
-                  return 0.2126 * x! + 0.7152 * y! + 0.0722 * z!;
-                };
-                const low: string[] = [];
-                const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-                for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-                  const element = node.parentElement!;
-                  if (!element.closest('.words, .side, header.site') || !node.textContent!.trim() || element.closest('.sr, svg')) continue;
-                  const style = getComputedStyle(element);
-                  const [r, g, b] = style.color.match(/[\d.]+/g)!.map(Number);
-                  const text = light(r!, g!, b!);
-                  const size = parseFloat(style.fontSize);
-                  const need = size >= 24 || (size >= 18.66 && +style.fontWeight >= 700) ? 3 : 4.5;
-                  const range = document.createRange();
-                  range.selectNodeContents(node);
-                  for (const rect of range.getClientRects()) {
-                    let bad = 0;
-                    let all = 0;
-                    let least = 21;
-                    for (let x = rect.left + 2; x < Math.min(rect.right, innerWidth); x += 7) {
-                      for (let y = rect.top + rect.height * 0.3; y < Math.min(rect.bottom - rect.height * 0.2, innerHeight); y += 5) {
-                        // Words another scene has covered are not read. Nor is the very edge of the circle that covers them.
-                        const seen = [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]].every(([dx, dy]) => {
-                          const top = y < 4 ? null : document.elementFromPoint(x + dx!, y + dy!);
-                          return top && (element.contains(top) || (top.contains(element) && top.closest('.scene') === element.closest('.scene')));
-                        });
-                        if (!seen) continue;
-                        const [pr, pg, pb] = context.getImageData(x, y, 1, 1).data;
-                        const back = light(pr!, pg!, pb!);
-                        const ratio = (Math.max(text, back) + 0.05) / (Math.min(text, back) + 0.05);
-                        all++;
-                        least = Math.min(least, ratio);
-                        if (ratio < need) bad++;
-                      }
-                    }
-                    // A speck, such as one star behind a letter, is not the ground of a word.
-                    if (bad > all * 0.03) low.push(`${percent}% ${least.toFixed(2)} "${node.textContent!.trim().slice(0, 30)}"`);
-                  }
-                }
-                return low;
-              },
-              [behind.toString('base64'), percent] as const,
-            )),
-          );
+          worst.push(...(await faint(page, '.words, .side, header.site', `${percent}%`)));
+        }
+        expect(worst).toEqual([]);
+      });
+
+      test(`all words after the day can be read, ${scheme} ${width}`, async ({ page }) => {
+        test.setTimeout(120_000);
+        await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+        await page.setViewportSize({ width, height });
+        await page.goto('/');
+        const worst: string[] = [];
+        const [from, to] = await page.evaluate(() => [document.querySelector('.choosing')!.getBoundingClientRect().top + scrollY, document.body.scrollHeight - innerHeight]);
+        for (let y = from!; ; y += height * 0.8) {
+          await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), Math.min(y, to!));
+          worst.push(...(await faint(page, '.part, .end', `at ${Math.round(y)}`)));
+          if (y >= to!) break;
         }
         expect(worst).toEqual([]);
       });
