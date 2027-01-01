@@ -15,6 +15,10 @@ await writeFile('data/exercises.json', JSON.stringify(names, null, 1) + '\n');
 
 await copyFile(from('PRIVACY.md'), 'data/privacy.md');
 
+// What the app reads to say that a newer version is ready. Deploy it only after that version is published.
+const version = (await readFile(from('pubspec.yaml'), 'utf8')).match(/^version: (\d+\.\d+\.\d+)\+/m)[1];
+await writeFile('public/app.json', JSON.stringify({ version }) + '\n');
+
 // The ready plans, for the home page: their days, names and lengths.
 // A session's length is worked out as the app does it (lib/library/wording.dart); look there if these drift.
 const wording = await readFile(from('lib/library/wording.dart'), 'utf8');

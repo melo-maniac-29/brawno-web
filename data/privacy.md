@@ -19,7 +19,8 @@ region. It does not send it anywhere and needs no permission for it.
 
 ## What the app gets from the internet
 
-The files that draw the 3D figure, and what is under [Online features](#online-features). Nothing else. It downloads the files from our own copy
+The files that draw the 3D figure, [whether there is a newer version](#newer-versions), and what is under
+[Online features](#online-features). Nothing else. It downloads the files from our own copy
 of the project [talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises), kept at Cloudflare
 (`brawno-moves.pages.dev`):
 
@@ -34,6 +35,12 @@ which tells it which exercise it is, and the time. Cloudflare's
 [privacy policy](https://www.cloudflare.com/privacypolicy/) applies.
 
 Without internet, everything else works, and you see a picture instead, a moving one for the exercises of the ready plans.
+
+### Newer versions
+
+When the app starts, it reads one small file of our website (`brawno.pages.dev`, at Cloudflare) that says which version is
+the newest. It sends nothing about you or your version with that. Cloudflare receives your IP address and the time, as
+above. The app never installs anything by itself.
 
 ## What Android may copy
 
