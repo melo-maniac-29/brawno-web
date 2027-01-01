@@ -5,7 +5,7 @@
 <h1 align="center">Brawno website</h1>
 
 <p align="center">
-  The web pages of <a href="https://github.com/melo-maniac-29/brawno">Brawno</a>: walk in knowing what to do.<br>
+  The web pages of <a href="https://github.com/melo-maniac-29/brawno">Brawno</a>: go today, go again.<br>
   Free. Anyone can read the code, and help.<br>
   <a href="https://brawno.pages.dev">brawno.pages.dev</a>
 </p>
@@ -25,10 +25,7 @@ Next.js writes the fixed pages as files. Its scripts are then taken out (`script
 as `<a>` and do not use client components. Only the two Functions cost requests of the free plan. They ask the
 app's service, escape every value, and keep a page at the edge for 2 minutes.
 
-The home page is one day under one sun, from dawn to night, drawn in HTML, CSS and inline SVG (`app/ui`), with
-no pictures. Its movement is CSS only: without scroll-driven animations, or for someone who asks for less
-movement, each time of day is its own still scene with everything on it. The parts after the day are plain, with
-one coloured thing each.
+The home page is eleven sections, one thought each, on a plain ground: no scenery, and the sun in the logo alone.
 
 Two small scripts of our own, nothing from elsewhere. `public/link.js` is on the invitation pages alone.
 `public/theme.js` is on every page: the Light and Dark switch, which first follows the device and then keeps the
@@ -72,13 +69,17 @@ fixed pages.
   the app does it, so look at the script if the app's way changes.
 - Colours are the custom properties at the top of `app/globals.css`, named by role. `tool/og.mjs` and the
   browser's bar read them from there: after a change, `npm run icons` draws the share pictures again.
-- The screens in `app/ui/phone.tsx` show the app's new look. **The released 1.0.0 looks different, so this home
-  page goes live only together with the app's update.** After a release, look at the screens and words again.
+- The phones show pictures of the app's screens, `public/app/<screen>-light.webp` and `-dark.webp`, made by
+  `node tool/shots.mjs <folder with the PNGs>`. The ones there now are stand-ins. **The released 1.0.0 looks
+  different and asks for no sign-in, so this home page goes live only together with the app's next release.** Then
+  read every sentence against the app again.
+- Headings are Bricolage Grotesque, one weight, cut to plain characters: `python3 tool/font.py <its variable .ttf>`.
+- `public/img/qr.svg` is the code for `/#install`. Make it again if the address changes.
 - Exercise names, ready plans and privacy notice come from the app: `node tool/sync-app.mjs <app checkout>`.
 - The logo is `docs/logo.svg` (the tile, also `public/img/icon.svg`) and `docs/logo-word.svg` (the word; the
   header draws it in `app/ui/logo.tsx`). After a change, `npm run icons` draws the touch icon and share pictures.
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). The font and the exercise names have their own: see the
+MIT, see [LICENSE](LICENSE). The fonts and the exercise names have their own: see the
 [licences page](https://brawno.pages.dev/licences).

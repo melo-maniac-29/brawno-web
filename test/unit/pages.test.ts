@@ -49,8 +49,10 @@ describe('a profile', () => {
     expect(response.headers.get('X-Robots-Tag')).toBe('noindex');
   });
 
-  it('has no button for a link the app does not open', async () => {
-    expect((await profile('meera_p')).text).not.toContain('brawno://');
+  it('opens in the app', async () => {
+    const { text } = await profile('meera_p');
+    expect(text).toContain('href="brawno://u/meera_p"');
+    expect(text).not.toContain('cannot open');
   });
 
   it('is sent with the same security headers as the other pages', async () => {
@@ -127,6 +129,7 @@ describe('a shared plan', () => {
     expect(response.status).toBe(200);
     for (const part of ['Barbell bench press', 'Towel hang', 'Monday: Chest, shoulders and triceps', 'Tuesday: rest', '3 sets of 6 to 10 times, rest 2 min 30 s']) expect(text).toContain(part);
     expect(text).toContain(`href="brawno://plan/${PLAN_ID}"`);
+    expect(text).not.toContain('cannot open');
     expect(meta(text, 'og:title')).toBe('Build muscle, 3 days, a training plan');
     expect(meta(text, 'og:description')).toBe('3 days a week at the gym, by Meera Pillai: Chest, shoulders and triceps, Back and biceps, Legs and glutes.');
     expect(meta(text, 'og:image')).toBe('https://brawno.pages.dev/og/plan.jpg');

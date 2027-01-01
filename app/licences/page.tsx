@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Licences', alternates: { canonical: 
 export default function Licences() {
   return (
     <div className="wrap narrow page prose">
-      <h1 className="t">Licences</h1>
+      <h1 className="display">Licences</h1>
       {licences.map((l) => (
         <section key={l.name}>
           <h2>{l.name}</h2>

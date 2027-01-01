@@ -8,7 +8,7 @@
     for (const [m, was] of rules) m.mediaText = t ? (was.match(q)[1] == t ? 'all' : 'not all') : was;
     h.style.colorScheme = t || '';
     for (const b of d.querySelectorAll('[data-switch]')) b.setAttribute('aria-pressed', dark());
-    if (t) for (const m of d.querySelectorAll('meta[name=theme-color]')) m.content = getComputedStyle(h).getPropertyValue('--top');
+    if (t) for (const m of d.querySelectorAll('meta[name=theme-color]')) m.content = getComputedStyle(h).getPropertyValue('--bg');
   };
   paint();
   addEventListener('DOMContentLoaded', () => {
@@ -29,13 +29,7 @@
   if (still || location.pathname != '/' || sessionStorage.seen) return;
   sessionStorage.seen = 1;
   h.classList.add('loading');
-  const end = (now) => {
-    if (!h.classList.contains('loading')) return;
-    const go = () => h.classList.remove('loading');
-    if (now === true || !d.startViewTransition) return go();
-    h.classList.add('arriving');
-    d.startViewTransition(go).finished.finally(() => h.classList.remove('arriving'));
-  };
+  const end = () => h.classList.remove('loading');
   setTimeout(end, 950);
-  for (const e of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(e, () => end(true), { passive: true });
+  for (const e of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(e, end, { passive: true });
 })(document, document.documentElement);

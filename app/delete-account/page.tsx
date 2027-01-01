@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function DeleteAccount() {
   return (
     <div className="wrap narrow page prose">
-      <h1 className="t">Delete your Brawno account</h1>
+      <h1 className="display">Delete your Brawno account</h1>
       <p>
         Removed at once: your profile, the plans you published, whom you follow and block, and your part in team
         workouts.

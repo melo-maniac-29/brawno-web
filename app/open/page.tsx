@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'This cannot be shown right now', rob
 export default function Open() {
   return (
     <div className="wrap page">
-      <h1 className="t">This cannot be shown right now</h1>
+      <h1 className="display">This cannot be shown right now</h1>
       <p className="lead">Try again tomorrow.</p>
       <div data-link="p" hidden>
         <p className="note">If you have Brawno with online features, it can open the plan.</p>

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function Workout() {
   return (
     <div className="wrap page">
-      <h1 className="t">{title}</h1>
+      <h1 className="display">{title}</h1>
       <div data-link="w" hidden>
         <p className="lead">Your code for this workout together:</p>
         <p className="t code threes" data-code />

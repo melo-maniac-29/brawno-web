@@ -36,7 +36,7 @@ for (const path of pages) {
     });
   }
 
-  for (const [width, text] of [[320, 100], [320, 200], [1280, 100]] as const) {
+  for (const [width, text] of [[320, 100], [320, 200], [768, 100], [1280, 100], [2560, 100]] as const) {
     test(`${path} fits ${width} px with ${text}% text`, async ({ page }) => {
       await page.setViewportSize({ width, height: 700 });
       await page.goto(path);
@@ -44,7 +44,7 @@ for (const path of pages) {
       await page.evaluate((size) => (document.documentElement.style.fontSize = `${size}%`), text);
       const spill = await page.evaluate(() =>
         [...document.querySelectorAll('body *')]
-          .filter((e) => !e.closest('.sr, .skip, .sun, [aria-hidden]') && e.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
+          .filter((e) => !e.closest('.sr, .skip, [aria-hidden]') && e.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
           .map((e) => `${e.tagName} ${e.className}`),
       );
       expect(spill).toEqual([]);
@@ -81,94 +81,70 @@ test('a workout link that is cut off or odd offers no way into the app', async (
   }
 });
 
-/** Scrolls so that the stage of the day is this far through, 0 to 100. */
-const at = (page: Page, percent: number) =>
-  page.evaluate((percent) => {
-    const story = document.querySelector<HTMLElement>('.story')!;
-    const stage = document.querySelector<HTMLElement>('.stage')!;
-    scrollTo({ top: ((story.offsetHeight - stage.offsetHeight) * percent) / 100, behavior: 'instant' });
-  }, percent);
-const SCENES = ['dawn', 'morning', 'noon', 'dusk', 'done', 'night'];
+const HEADINGS = [
+  'Go today. Go again.',
+  'Walk in. Know what to do.', 'Just this one set.', 'Rest until the sun is down.', 'Done. Go home proud.',
+  'Missed Monday? Do it Tuesday.',
+  'Every star is a workout.',
+  'These hills are your bench press.',
+  'How many days have you got?',
+  'First time? See it first.',
+  'Saturday, 18:30, with Anu.',
+  'Your training stays on your phone.',
+  'On your phone in four steps.',
+  'Go today. Go again.',
+];
 
-test('the first screen of a phone says what it is, offers the app and shows the sun and the phone', async ({ page }) => {
+test('the home page is eleven sections, each with its one thought', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('main > section')).toHaveCount(11);
+  const headings = await page.locator('main :is(h1, h2.display)').allInnerTexts();
+  expect(headings.map((h) => h.replace(/\s+/g, ' ').trim())).toEqual(HEADINGS);
+});
+
+test('the first screen of a phone says what it is and offers the app', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  for (const part of [page.getByRole('heading', { level: 1 }), page.getByRole('link', { name: 'Get Brawno' }).first(), page.getByText('For Android phones').first()]) {
+  for (const part of [page.getByRole('heading', { level: 1 }), page.locator('main').getByRole('link', { name: 'Get Brawno' }).first(), page.getByText('For Android.')]) {
     await expect(part).toBeInViewport();
   }
-  await expect(page.locator('.dawn .phone')).toBeInViewport({ ratio: 0.3 });
-  await page.waitForTimeout(1200);
-  const sun = (await page.locator('.dawn > .sun').boundingBox())!;
-  const phone = (await page.locator('.dawn .phone').boundingBox())!;
-  expect(sun.x + sun.width).toBeGreaterThan(phone.x + phone.width + 20);
 });
 
-test('without movement each time of day is its own whole scene, one under the other', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const [width, height] of [[390, 844], [1440, 900]] as const) {
-    await page.setViewportSize({ width, height });
-    await page.goto('/');
-    // The root's colour changes with the scroll; nothing moves.
-    expect(await page.evaluate(() => document.getAnimations().filter((a) => (a as CSSAnimation).animationName !== 'canvas').length)).toBe(0);
-    const scenes = await page.locator('.scene').evaluateAll((all) =>
-      all.map((e) => ({ name: e.classList[1], position: getComputedStyle(e).position, top: e.getBoundingClientRect().top, bottom: e.getBoundingClientRect().bottom, spill: e.scrollHeight - e.clientHeight })),
-    );
-    expect(scenes.map((s) => s.name)).toEqual(SCENES);
-    scenes.forEach((scene, i) => {
-      expect(scene.position).toBe('relative');
-      if (i) expect(scene.top).toBeCloseTo(scenes[i - 1]!.bottom, 0);
-    });
-    await expect(page.locator('.p-set .one .is')).toHaveCSS('opacity', '1');
-    await expect(page.locator('.p-set .one .was')).toHaveCSS('opacity', '0');
-  }
-});
+const into = (page: Page, selector: string) => page.locator(selector).evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY, behavior: 'instant' }));
 
-test('with movement one stage holds still and the day goes by on it, ending in the night', async ({ page }) => {
-  for (const [width, height] of [[1440, 900], [390, 844]] as const) {
-    await page.setViewportSize({ width, height });
-    await page.goto('/');
-    for (const [i, percent] of [0, 21, 40, 59, 77, 95].entries()) {
-      await at(page, percent);
-      await expect
-        .poll(() =>
-          page.evaluate(() => {
-            const heading = [...document.querySelectorAll('.scene h1, .scene h2')].filter((h) => {
-              const r = h.getBoundingClientRect();
-              return h.closest('.scene')!.contains(document.elementFromPoint(r.left + 4, r.top + r.height / 2));
-            });
-            return heading.map((h) => h.closest('.scene')!.classList[1]).join();
-          }),
-        )
-        .toBe(SCENES[i]);
-    }
-  }
-});
-
-test('the weight goes up, the set gets its tick, the clock runs out and the day is counted', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+// The look is clean: no scenery behind the words, and the sun is in the logo alone.
+test('the home page has no picture but the app in its phones and the code for one', async ({ page }) => {
   await page.goto('/');
-  const content = (selector: string) => page.locator(selector).evaluate((e) => getComputedStyle(e, '::after').content);
-  await at(page, 33);
-  await expect(page.locator('.p-set .one .was')).toHaveCSS('opacity', '1');
-  await at(page, 45);
-  await expect(page.locator('.p-set .one .was')).toHaveCSS('opacity', '0');
-  await expect(page.locator('.p-set .roll > span')).toHaveCSS('translate', /-/);
-  await at(page, 52);
-  await expect.poll(() => content('.p-rest .clock')).toContain('counter(m) ":"');
-  const clock = () => page.locator('.p-rest .clock').evaluate((e) => getComputedStyle(e).getPropertyValue('--m') + ':' + getComputedStyle(e).getPropertyValue('--s'));
-  expect(await clock()).toBe('1:30');
-  await at(page, 66);
-  await expect.poll(clock).toBe('0:0');
-  await at(page, 79);
-  await expect.poll(() => page.locator('.count').evaluateAll((all) => all.map((e) => getComputedStyle(e).getPropertyValue('--n')))).toEqual(['47', '17']);
+  expect(await page.locator('img').evaluateAll((all) => all.filter((i) => !i.closest('.shot, .code-to-phone')).length)).toBe(0);
+  expect(await page.locator('body *').evaluateAll((all) => all.filter((e) => /gradient|url\(/.test(getComputedStyle(e).backgroundImage) && !e.closest('.row7, .pick, .days')).length)).toBe(0);
 });
 
-test('there is one star for each workout of a year, and all are lit at the end', async ({ page }) => {
+test('Get Brawno stays at the top while one reads', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/');
-  await expect(page.locator('.stars circle')).toHaveCount(156);
-  await expect(page.getByText('a year has 156 of them')).toBeAttached();
-  await at(page, 100);
-  await expect.poll(() => page.locator('.stars g').evaluateAll((all) => all.filter((g) => getComputedStyle(g).opacity !== '1').length)).toBe(0);
+  await into(page, '#yours');
+  await expect(page.locator('header.site').getByRole('link', { name: 'Get Brawno' })).toBeInViewport();
+});
+
+test('the phones show the app in the chosen light or dark, and only that picture', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('.shot')).toHaveCount(4);
+  const shown = () => page.locator('.shot img:visible').evaluateAll((all) => all.map((i) => i.getAttribute('src')));
+  expect(await shown()).toEqual(['today', 'set', 'rest', 'done'].map((s) => `/app/${s}-light.webp`));
+  await page.locator('header.site [data-switch]').click();
+  await expect.poll(shown).toEqual(['today', 'set', 'rest', 'done'].map((s) => `/app/${s}-dark.webp`));
+});
+
+test('one exercise at a time says how, also from the keyboard', async ({ page }) => {
+  await page.goto('/');
+  const how = page.locator('#first details');
+  await expect(how).toHaveCount(3);
+  await expect(how.first()).toHaveAttribute('open', '');
+  await how.nth(1).locator('summary').press('Enter');
+  await expect(how.nth(1)).toHaveAttribute('open', '');
+  await expect(how.first()).not.toHaveAttribute('open', '');
+  await expect(how.nth(1).getByText('Watch for')).toBeVisible();
 });
 
 test('every choice of days and place shows the ready plans for it, and every plan can be found', async ({ page }) => {
@@ -189,109 +165,12 @@ test('every choice of days and place shows the ready plans for it, and every pla
   expect([...seen].sort()).toEqual(plans.map((p) => p.title).sort());
 });
 
-/** The words inside [places] that are too faint on what is really behind them, as the screen is now. */
-async function faint(page: Page, places: string, where: string) {
-  // The picture without any words is what is behind them.
-  const behind = await page.screenshot({ style: `:is(${places}), :is(${places}) * { color: transparent !important; text-decoration-color: transparent !important; fill: transparent !important } .words .b::before { visibility: visible }` });
-  return page.evaluate(
-    async ([png, places, where]) => {
-      const image = new Image();
-      image.src = `data:image/png;base64,${png}`;
-      await image.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = innerWidth;
-      canvas.height = innerHeight;
-      const context = canvas.getContext('2d', { willReadFrequently: true })!;
-      context.drawImage(image, 0, 0, innerWidth, innerHeight);
-      const light = (r: number, g: number, b: number) => {
-        const [x, y, z] = [r, g, b].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
-        return 0.2126 * x! + 0.7152 * y! + 0.0722 * z!;
-      };
-      const low: string[] = [];
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        const element = node.parentElement!;
-        if (!element.closest(places) || !node.textContent!.trim() || element.closest('.sr, svg')) continue;
-        const style = getComputedStyle(element);
-        const [r, g, b] = style.color.match(/[\d.]+/g)!.map(Number);
-        const text = light(r!, g!, b!);
-        const size = parseFloat(style.fontSize);
-        const need = size >= 24 || (size >= 18.66 && +style.fontWeight >= 700) ? 3 : 4.5;
-        const range = document.createRange();
-        range.selectNodeContents(node);
-        for (const rect of range.getClientRects()) {
-          let bad = 0;
-          let all = 0;
-          let least = 21;
-          for (let x = rect.left + 2; x < Math.min(rect.right, innerWidth); x += 7) {
-            for (let y = rect.top + rect.height * 0.3; y < Math.min(rect.bottom - rect.height * 0.2, innerHeight); y += 5) {
-              // Words something else has covered are not read. Nor is the very edge of the circle that covers them.
-              const seen = [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]].every(([dx, dy]) => {
-                const top = y < 4 ? null : document.elementFromPoint(x + dx!, y + dy!);
-                return top && (element.contains(top) || (top.contains(element) && top.closest('.scene') === element.closest('.scene')));
-              });
-              if (!seen) continue;
-              const [pr, pg, pb] = context.getImageData(x, y, 1, 1).data;
-              const back = light(pr!, pg!, pb!);
-              const ratio = (Math.max(text, back) + 0.05) / (Math.min(text, back) + 0.05);
-              all++;
-              least = Math.min(least, ratio);
-              if (ratio < need) bad++;
-            }
-          }
-          // A speck, such as one star behind a letter, is not the ground of a word.
-          if (bad > all * 0.03) low.push(`${where} ${least.toFixed(2)} "${node.textContent!.trim().slice(0, 30)}"`);
-        }
-      }
-      return low;
-    },
-    [behind.toString('base64'), places, where] as const,
-  );
-}
-
-test.describe('contrast', () => {
-  test.use({ bypassCSP: true });
-  for (const scheme of ['light', 'dark'] as const) {
-    for (const [width, height] of [[1440, 900], [390, 844]] as const) {
-      test(`all words of the day can be read at every point, ${scheme} ${width}`, async ({ page }) => {
-        test.setTimeout(120_000);
-        await page.emulateMedia({ colorScheme: scheme });
-        await page.setViewportSize({ width, height });
-        await page.goto('/');
-        await page.waitForTimeout(1200);
-        const worst: string[] = [];
-        for (let percent = 0; percent <= 100; percent += 4) {
-          await at(page, percent);
-          worst.push(...(await faint(page, '.words, .side, header.site', `${percent}%`)));
-        }
-        expect(worst).toEqual([]);
-      });
-
-      test(`all words after the day can be read, ${scheme} ${width}`, async ({ page }) => {
-        test.setTimeout(120_000);
-        await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
-        await page.setViewportSize({ width, height });
-        await page.goto('/');
-        const worst: string[] = [];
-        const [from, to] = await page.evaluate(() => [document.querySelector('.choosing')!.getBoundingClientRect().top + scrollY, document.body.scrollHeight - innerHeight]);
-        for (let y = from!; ; y += height * 0.8) {
-          await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), Math.min(y, to!));
-          worst.push(...(await faint(page, '.part, .end', `at ${Math.round(y)}`)));
-          if (y >= to!) break;
-        }
-        expect(worst).toEqual([]);
-      });
-    }
-  }
-});
-
-test('the home page of a first visit on a phone is under 300 KB and has no picture but the logo', async ({ page }) => {
+test('a first visit on a phone is under 300 KB before it scrolls far', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const sizes: Promise<number>[] = [];
   page.on('response', (r) => sizes.push(r.body().then((b) => b.length)));
   await page.goto('/', { waitUntil: 'networkidle' });
   expect((await Promise.all(sizes)).reduce((a, b) => a + b, 0)).toBeLessThan(300_000);
-  await expect(page.locator('img')).toHaveCount(0);
 });
 
 test('the delete page has no button until deleting on the web works', async ({ page }) => {
@@ -324,7 +203,7 @@ test('the headers are the ones we mean', async ({ request }) => {
 test('light or dark follows the device until chosen, and the choice stays on the next page', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await page.goto('/');
-  const ground = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const ground = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
   const light = await ground();
   const button = page.locator('header.site [data-switch]');
   await expect(button).toHaveAttribute('aria-pressed', 'false');
@@ -375,58 +254,18 @@ test('the footer of every page leads to the app, the project and the small print
   }
 });
 
-test('the weights of the hills only ever go where the numbers go', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('.chart text')).toHaveText(['30 kg', '45 kg', '50 kg']);
-});
-
 test('past either end of a page is the colour that is at that end, in light and dark', async ({ page }) => {
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-    for (const [path, first] of [['/', '.scene.dawn'], ['/privacy', 'body'], ['/u/meera_p', 'body']] as const) {
+    for (const path of ['/', '/privacy', '/u/meera_p']) {
       await page.goto(path);
       const colour = (selector: string) => page.locator(selector).evaluate((e) => getComputedStyle(e).backgroundColor);
-      expect(await colour('html')).toBe(await colour(first));
-      await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
-      await expect.poll(() => colour('html')).toBe(await colour('footer.site'));
+      expect(await colour('html')).toBe(await colour('header.site'));
+      expect(await colour('html')).toBe(await colour('footer.site'));
       await expect(page.locator('html')).toHaveCSS('overscroll-behavior-y', 'none');
     }
   }
 });
-
-test('"See how it works" goes to the first step of the day', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
-  await page.getByRole('link', { name: 'See how it works' }).click();
-  await expect(page.getByRole('heading', { name: 'Your day is waiting.' })).toBeInViewport();
-  await expect.poll(() => page.evaluate(() => document.querySelector('.scene.morning')!.contains(document.elementFromPoint(100, 450)))).toBe(true);
-});
-
-for (const [width, height] of [[1024, 768], [1280, 720], [1366, 768], [1440, 780], [1920, 1080]] as const) {
-  test(`the headline is three lines below the logo at ${width}x${height}`, async ({ page }) => {
-    await page.setViewportSize({ width, height });
-    await page.goto('/');
-    const [gap, lines] = await page.evaluate(() => {
-      const h1 = document.querySelector('h1')!;
-      const range = document.createRange();
-      range.selectNodeContents(h1);
-      return [
-        h1.getBoundingClientRect().top - document.querySelector('header .logo')!.getBoundingClientRect().bottom,
-        new Set([...range.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.top))).size,
-      ];
-    });
-    expect(lines).toBe(3);
-    // No words of the first screen lie under the phone.
-    const phone = (await page.locator('.dawn .phone').boundingBox())!.x;
-    const right = await page.locator('.dawn .words').evaluate((e) => Math.max(...[...e.querySelectorAll('h1, p, li')].flatMap((n) => {
-      const range = document.createRange();
-      range.selectNodeContents(n);
-      return [...range.getClientRects()].map((r) => r.right);
-    })));
-    expect(right).toBeLessThan(phone);
-    expect(gap).toBeGreaterThanOrEqual(32);
-  });
-}
 
 test('the week shows the chosen days, and a day shows its exercises', async ({ page }) => {
   await page.goto('/');
@@ -443,39 +282,76 @@ test('the week shows the chosen days, and a day shows its exercises', async ({ p
   await expect(page.locator('.choice:visible').first().locator('.days > li.on')).toHaveCount(2);
 });
 
-// The owner's rule: no blue anywhere, also not between two colours while one scene becomes the next.
-for (const colorScheme of ['light', 'dark'] as const) {
-  test(`no pixel of the home page is blue, ${colorScheme}`, async ({ page }) => {
-    test.setTimeout(120_000);
-    await page.emulateMedia({ colorScheme });
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
-    await page.waitForTimeout(1200);
-    const found: string[] = [];
-    for (let i = 0; i < 24; i++) {
-      await at(page, (i * 100) / 23);
-      const data = await sharp(await page.screenshot()).removeAlpha().raw().toBuffer();
-      let blue = 0;
-      for (let p = 0; p < data.length; p += 3) if (data[p + 2]! > data[p]! + 12) blue++;
-      if (blue) found.push(`position ${i}: ${blue} pixels`);
-    }
-    expect(found).toEqual([]);
-  });
-}
-
-for (const [width, height] of [[1440, 900], [1920, 1080], [2560, 1440]] as const) {
-  test(`the iPhone line stays clear of the last hill at ${width}`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.setViewportSize({ width, height });
-    await page.goto('/');
-    const line = (await page.getByText('On an iPhone?').boundingBox())!;
-    const hill = (await page.locator('.end .edge').boundingBox())!;
-    expect(hill.y - (line.y + line.height)).toBeGreaterThanOrEqual(32);
-  });
-}
+// The owner's rule: no blue anywhere.
+test.describe('colour', () => {
+  // For the one style that hides the app's pictures.
+  test.use({ bypassCSP: true });
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`no pixel of the home page is blue, ${colorScheme}`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto('/');
+      await page.waitForTimeout(1200);
+      const to = await page.evaluate(() => document.body.scrollHeight - innerHeight);
+      const found: string[] = [];
+      for (let i = 0; i < 24; i++) {
+        await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), (to * i) / 23);
+        // The app's pictures show its 3D figures, which are not ours to colour.
+        const data = await sharp(await page.screenshot({ style: '.shot img { visibility: hidden }' })).removeAlpha().raw().toBuffer();
+        let blue = 0;
+        for (let p = 0; p < data.length; p += 3) if (data[p + 2]! > data[p]! + 12) blue++;
+        if (blue) found.push(`position ${i}: ${blue} pixels`);
+      }
+      expect(found).toEqual([]);
+    });
+  }
+});
 
 test('the rules are in the footer, and nothing links to the draft terms', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('footer').getByRole('link', { name: 'Rules' })).toHaveAttribute('href', '/rules');
   await expect(page.locator('a[href="/terms"]')).toHaveCount(0);
 });
+
+test('on a computer the choices and the week are side by side, each day with its minutes', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const picks = (await page.locator('.days-pick').boundingBox())!;
+  const week = (await page.locator('.choice:visible').first().boundingBox())!;
+  expect(week.x).toBeGreaterThan(picks.x + picks.width);
+  await expect(page.locator('.choice:visible .days em').first()).toHaveText(/^\d+ min$/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const tops = await page.locator('.days-pick label').evaluateAll((all) => new Set(all.map((e) => Math.round(e.getBoundingClientRect().top))).size);
+  expect(tops).toBe(2);
+  for (const box of await page.locator('.days-pick label').all()) expect((await box.boundingBox())!.height).toBeGreaterThanOrEqual(64);
+});
+
+for (const width of [320, 390, 768, 1024, 1440, 1920]) {
+  test(`no heading of the home page breaks inside a written line or leaves a word alone at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const wrong = await page.locator('main h2.display').evaluateAll((all) =>
+      all.flatMap((h) => {
+        // The words on each line as the browser has set them.
+        const lines = new Map<number, string[]>();
+        for (const line of h.querySelectorAll('.l')) {
+          const text = line.firstChild as Text;
+          for (const word of text.data.matchAll(/\S+/g)) {
+            const range = document.createRange();
+            range.setStart(text, word.index);
+            range.setEnd(text, word.index + word[0].length);
+            const top = Math.round(range.getBoundingClientRect().top);
+            lines.set(top, [...(lines.get(top) ?? []), word[0]]);
+          }
+        }
+        const written = h.querySelectorAll('.l').length;
+        const wide = !h.classList.contains('flow') && innerWidth >= 390;
+        const alone = [...lines.values()].some((words) => words.length === 1);
+        return (wide && lines.size > written) || (h.classList.contains('flow') && alone) ? [`${h.textContent}: ${[...lines.values()].map((w) => w.join(' ')).join(' / ')}`] : [];
+      }),
+    );
+    expect(wrong).toEqual([]);
+  });
+}

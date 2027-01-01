@@ -70,3 +70,21 @@ it('tells Android that this site belongs to the app', () => {
   expect(statement.target.package_name).toBe('app.brawno');
   expect(statement.target.sha256_cert_fingerprints[0]).toMatch(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/);
 });
+
+it('has a heading font of 35 KB at most, with its licence on the licences page', () => {
+  expect(statSync('out/fonts/bricolage.woff2').size).toBeLessThanOrEqual(35 * 1024);
+  expect(read('licences.html')).toContain('Bricolage Grotesque');
+});
+
+// tool/font.py cuts the font to these; anything else in a heading would show in another face.
+it.each(pages)('%s sets no heading in a character the heading font lacks', (file) => {
+  for (const [, , heading = ''] of read(file).matchAll(/<(h1|h2)[^>]*class="[^"]*\bdisplay\b[^"]*"[^>]*>([\s\S]*?)<\/\1>/g)) {
+    const words = heading.replace(/<[^>]+>/g, '').replace(/&#x27;|&quot;|&amp;/g, "'");
+    expect(words).toMatch(/^[ -~\u2018\u2019\u201c\u201d\u2026]*$/);
+  }
+});
+
+it.each(['privacy.html', 'licences.html', 'rules.html', 'delete-account.html', 't.html', 'w.html', 'open.html', '404.html'])(
+  '%s has its title in the heading font',
+  (file) => expect(read(file)).toMatch(/<h1 class="[^"]*\bdisplay\b/),
+);

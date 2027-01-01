@@ -2,15 +2,14 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { colours } from '../lib/colours';
 import { CODE_URL, ISSUES_URL, RELEASE_URL, RELEASES_URL, SITE_URL } from '../lib/site';
-import { Edge, FooterStars } from './ui/drawings';
 import { Logo } from './ui/logo';
 import { Switch } from './ui/switch';
 import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'Brawno: know what to do at the gym', template: '%s · Brawno' },
-  description: 'No plan in your head? No problem. Brawno tells you the exercise, the weight and when to go again. At the gym or at home.',
+  title: { default: 'Brawno: go today, go again', template: '%s · Brawno' },
+  description: 'A plan for each day, your weights remembered, and help to keep going. For Android.',
   icons: { icon: '/img/icon.svg', apple: '/img/touch.png' },
 };
 
@@ -55,6 +54,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <link rel="preload" href="/fonts/hanken.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>
         <a className="skip" href="#main">
@@ -65,13 +65,21 @@ export default function Layout({ children }: { children: ReactNode }) {
             <a className="brand" href="/">
               <Logo id="o-head" />
             </a>
+            <nav aria-label="On the first page">
+              <a href="/#day">A day with it</a>
+              <a href="/#plans">Plans</a>
+              <a href="/#yours">Yours</a>
+            </nav>
             <Switch />
+            {RELEASE_URL && (
+              <a className="b" href={RELEASE_URL}>
+                Get Brawno
+              </a>
+            )}
           </div>
         </header>
         <main id="main">{children}</main>
         <footer className="site">
-          <Edge />
-          <FooterStars />
           <div className="wrap">
             <div className="cols">
               {columns.map(([title, links]) => (

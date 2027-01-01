@@ -24,7 +24,7 @@ function notice() {
 export default function Privacy() {
   return (
     <div className="wrap narrow page prose">
-      <h1 className="t">Privacy</h1>
+      <h1 className="display">Privacy</h1>
       <div>
         <h2 id="this-website">This website</h2>
         <p>

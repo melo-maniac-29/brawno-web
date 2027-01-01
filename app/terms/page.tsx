@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Terms (draft)', robots: { index: fal
 export default function Terms() {
   return (
     <div className="wrap narrow page prose">
-      <h1 className="t">Terms</h1>
+      <h1 className="display">Terms</h1>
       <p className="lead">This is a draft. It is not in force yet.</p>
 
       <h2>What Brawno is</h2>
@@ -31,7 +31,7 @@ export default function Terms() {
 
       <h2>The online part</h2>
       <p>
-        The version you can download now has none. In a version that has it, there is no account under 13, and profiles,
+        In a version that has it, there is no account under 16, and profiles,
         following, publishing, team workouts and trainers are for people of 18 and over. The <a href="/rules">rules</a> say
         what may be seen by others, and <a href="/privacy">privacy</a> says what is kept.
       </p>

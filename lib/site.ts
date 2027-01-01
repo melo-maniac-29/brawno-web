@@ -12,11 +12,11 @@ export const SITE_CODE_URL = 'https://github.com/melo-maniac-29/brawno-web';
  */
 export const RELEASE_URL: string | null = `${CODE_URL}/releases/latest`;
 
-/** Whether the released app opens shared plan and team links. The first release has no online part. */
-export const RELEASE_OPENS_LINKS = false as boolean;
+/** Whether the released app opens shared plan, team and workout links. */
+export const RELEASE_OPENS_LINKS = true as boolean;
 
-/** Whether the app opens `brawno://u/{handle}`. It does not yet, so profiles show no such button. */
-export const APP_OPENS_PROFILES = false as boolean;
+/** Whether the released app opens `brawno://u/{handle}`. */
+export const APP_OPENS_PROFILES = true as boolean;
 
 /** Sent with every page: nothing is loaded from anywhere else, and nothing inline runs. */
 export const SECURITY_HEADERS: Record<string, string> = {

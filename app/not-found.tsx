@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: 'Nothing here but sky', robots: { ind
 export default function NotFound() {
   return (
     <div className="wrap page">
-      <h1 className="t">Nothing here but sky.</h1>
+      <h1 className="display">Nothing here but sky.</h1>
       <p className="lead">The page is gone or the link is wrong.</p>
       <div className="actions">
         <a className="src" href="/">

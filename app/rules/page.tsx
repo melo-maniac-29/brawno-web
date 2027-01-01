@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function Rules() {
   return (
     <div className="wrap narrow page prose">
-      <h1 className="t">Rules</h1>
+      <h1 className="display">Rules</h1>
       <p>
         They are for what other people can see: your profile, the names of your workouts and the plans you publish. What
         stays on your phone is yours alone.

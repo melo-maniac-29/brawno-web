@@ -12,7 +12,7 @@ export const Logo = ({ id }: { id: string }) => (
     <g clipPath={`url(#${id})`}>
       <g transform="translate(600 110)">
         <rect x="-60" y="-60" width="120" height="120" fill="#ff7a45" />
-        <g className="o-sun">
+        <g>
           <circle cx="6" cy="2" r="46" fill="#ff8a2b" />
           <circle cx="6" cy="2" r="34" fill="#ffb45c" />
           <circle cx="6" cy="2" r="22" fill="#fff0d9" />

@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export default function Team() {
   return (
     <div className="wrap page">
-      <h1 className="t">Train together</h1>
+      <h1 className="display">Train together</h1>
       <div data-link="t" hidden>
         <p className="lead">Your code to train together:</p>
         <p className="t code" data-code />
