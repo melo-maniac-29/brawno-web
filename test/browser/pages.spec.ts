@@ -111,7 +111,13 @@ test('the first screen of a phone says what it is, offers the app and has the se
 });
 
 /** The ground of the first screen and of the bar above it. */
-const grounds = (page: Page) => page.evaluate(() => ['.hero', 'header.site'].map((s) => getComputedStyle(document.querySelector(s)!).backgroundColor));
+const grounds = (page: Page) =>
+  page.evaluate(() => {
+    const hero = document.querySelector<HTMLElement>('.hero')!, room = hero.dataset.room;
+    // A room is a colour risen over the first screen; without one the page shows through.
+    const risen = getComputedStyle(hero, room === 'orange' ? '::after' : '::before');
+    return [room && risen.transform === 'none' ? risen.backgroundColor : getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector('header.site')!).backgroundColor];
+  });
 const BLACK = { light: 'rgb(14, 14, 14)', dark: 'rgb(0, 0, 0)' }, ORANGE = { light: 'rgb(240, 83, 31)', dark: 'rgb(255, 122, 69)' };
 
 for (const colorScheme of ['light', 'dark'] as const) {

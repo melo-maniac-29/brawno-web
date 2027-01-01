@@ -139,7 +139,8 @@
       cheer.textContent = b.textContent;
       $('.who li').append(cheer);
       $('#sent').textContent = `“${b.textContent}” sent. Anu sees it between sets.`;
-      setTimeout(() => cheer.parentNode.removeChild(cheer), 1400);
+      b.classList.add('sent');
+      setTimeout(() => (cheer.parentNode.removeChild(cheer), b.classList.remove('sent')), 1400);
     };
   }
 
