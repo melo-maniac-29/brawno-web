@@ -203,6 +203,8 @@ export default function Home() {
               </label>
             ))}
           </div>
+          {/* All six lie in one place, so the tallest holds the room for the others. */}
+          <div className="allnotes">
           {SHOWN.map((e) => (
             <ol className="notes" key={e.name}>
               {e.steps.map((step, i) => (
@@ -217,6 +219,7 @@ export default function Home() {
               </li>
             </ol>
           ))}
+          </div>
         </fieldset>
       </section>
 

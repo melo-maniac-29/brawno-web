@@ -5,9 +5,9 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 import { colours } from '../lib/colours.ts';
 
-const { dark: c } = colours();
+const { light: c } = colours();
 const font = async (name) => `data:font/woff2;base64,${(await readFile(`public/fonts/${name}.woff2`)).toString('base64')}`;
-const word = (await readFile('docs/logo-word.svg', 'utf8')).replace('<svg ', '<svg height="56" ');
+const word = (await readFile('docs/logo-word.svg', 'utf8')).replace('<svg ', '<svg height="56" ').replace('stroke="#fdf6ef"', `stroke="${c.ink}"`);
 // Words alone: what is pictured on the site will change, and a chat's small picture is read, not looked at.
 const pictures = {
   home: ['For people who keep meaning to go to the gym.', ''],

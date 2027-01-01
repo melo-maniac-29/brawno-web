@@ -148,9 +148,11 @@ const moment = (page: Page, i: number) => page.locator(`#m${i + 1}`).evaluate((e
 const now = (page: Page) =>
   page.evaluate(() => {
     const there = (e: Element) => +getComputedStyle(e).opacity > 0.99;
+    // A phone screen is there once it has slid all the way up over the one before.
+    const up = (e: Element) => parseFloat(getComputedStyle(e.querySelector('img.light')!).translate.split(' ')[1] ?? '0') === 0;
     return {
       text: [...document.querySelectorAll('.moment .text')].flatMap((e, i) => (there(e) ? [i] : [])),
-      phone: [...document.querySelectorAll('.moment .shot')].flatMap((e, i) => (there(e) ? [i] : [])).pop(),
+      phone: [...document.querySelectorAll('.moment .shot')].flatMap((e, i) => (up(e) ? [i] : [])).pop(),
       count: [...document.querySelectorAll('.count > span')].flatMap((e, i) => (there(e) ? [i] : [])).pop(),
     };
   });
@@ -236,6 +238,16 @@ test('the missed workout can be put on another free day', async ({ page }) => {
   await expect.poll(place).toBeGreaterThan(before + 40);
 });
 
+test('the year grows as it is read to, and the number counts what is shown', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect(page.locator('[data-count]')).toHaveText('0');
+  await expect(page.locator('.bars rect.wait')).toHaveCount(52);
+  await into(page, '#year');
+  await expect(page.locator('.bars rect.wait')).toHaveCount(0);
+  await expect(page.locator('[data-count]')).toHaveText('128');
+});
+
 test('a cheer rises beside the friend and leaves', async ({ page }) => {
   await page.goto('/');
   await page.locator('[data-cheer]').first().click();
@@ -262,6 +274,18 @@ test('the phones show the app in the chosen light or dark, and only that picture
   expect(await shown()).toEqual(['today', 'today', 'set', 'rest', 'done'].map((s) => `/app/${s}-light.webp`));
   await page.locator('footer.site [data-switch]').click();
   await expect.poll(shown).toEqual(['today', 'today', 'set', 'rest', 'done'].map((s) => `/app/${s}-dark.webp`));
+});
+
+test('choosing another exercise moves nothing below it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const names = page.locator('#first input');
+  const heights = new Set<number>();
+  for (let i = 0; i < 6; i++) {
+    await names.nth(i).evaluate((e) => (e as HTMLInputElement).click());
+    heights.add(await page.locator('#first').evaluate((e) => (e as HTMLElement).offsetHeight));
+  }
+  expect(heights.size).toBe(1);
 });
 
 test('one exercise at a time says how, also from the keyboard', async ({ page }) => {

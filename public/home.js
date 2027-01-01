@@ -12,16 +12,25 @@
     h.classList.add('moving');
     seen('[data-in]', 0.15, (e) => e.classList.add('in'));
     seen('[data-seen]', 0.6, (e) => e.classList.add('seen'));
-    // The number counts up as the year's bars grow.
-    seen('[data-count]', 0.6, (e) => {
-      const end = +e.textContent, from = performance.now();
-      const step = (now) => {
-        const t = Math.min(1, (now - from) / 900);
-        e.textContent = Math.round(end * t);
-        if (t < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    });
+    // The year is read into: its bars grow from January over most of a screen, and the number counts those shown.
+    const bars = [...d.querySelectorAll('.bars rect')], count = d.querySelector('[data-count]'), chart = d.querySelector('.bars');
+    let shownBars = -1;
+    const grow = () => {
+      const top = chart.getBoundingClientRect().top;
+      // A page opened part way down shows the year whole: bars that are there do not sink again.
+      const p = shownBars < 0 && top < innerHeight ? 1 : (innerHeight - top) / (innerHeight * 0.35);
+      const n = Math.max(shownBars, Math.round(Math.min(1, Math.max(0, p)) * bars.length));
+      if (n === shownBars) return;
+      // Bars that arrive together still come one after the other.
+      bars.forEach((bar, i) => {
+        bar.style.transitionDelay = `${Math.max(0, i - Math.max(0, shownBars)) * 12}ms`;
+        bar.classList.toggle('wait', i >= n);
+      });
+      shownBars = n;
+      count.textContent = bars.slice(0, n).reduce((sum, bar) => sum + +bar.dataset.n, 0);
+    };
+    grow();
+    addEventListener('scroll', grow, { passive: true });
 
     // The top bar leaves on the way down and returns on the way up; the pinned day keeps it.
     const bar = d.querySelector('header.site'), day = d.getElementById('day'), year = d.getElementById('year');
@@ -41,9 +50,18 @@
     const names = d.querySelectorAll('.names input'), see = d.getElementById('first');
     let chosen;
     addEventListener('scroll', () => {
-      const r = see.getBoundingClientRect(), t = (innerHeight * 0.75 - r.top) / r.height;
-      const i = Math.max(1, Math.min(names.length - 1, 1 + Math.floor(t * (names.length - 1))));
-      if (t > 0 && t < 1 && i !== chosen && !see.contains(d.activeElement)) names[(chosen = i)].checked = true;
+      const r = see.getBoundingClientRect(), past = (innerHeight - r.height) / 2 - r.top;
+      // The second name while the section is in the middle, then one more for each third of a screen.
+      const i = Math.max(0, Math.min(names.length - 1, 1 + Math.round(past / (innerHeight / 3))));
+      if (r.bottom > 0 && r.top < innerHeight && i !== chosen && !see.contains(d.activeElement)) names[(chosen = i)].checked = true;
+    }, { passive: true });
+
+    // A finger can pull the names along.
+    let from;
+    see.addEventListener('pointerdown', (e) => (from = e.clientX), { passive: true });
+    see.addEventListener('pointerup', (e) => {
+      const at = [...names].findIndex((n) => n.checked), by = Math.abs(e.clientX - from) > 40 ? -Math.sign(e.clientX - from) : 0;
+      if (by && names[at + by]) names[(chosen = at + by)].checked = true;
     }, { passive: true });
 
     // The example workout goes on, one round, while it is in view.
