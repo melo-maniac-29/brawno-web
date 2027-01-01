@@ -23,10 +23,11 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 for (const [name, [title, line]] of Object.entries(pictures)) {
   await page.setContent(`<!doctype html><style>
 @font-face{font-family:H;src:url(${await font('geist')});font-weight:100 900}
+@font-face{font-family:B;src:url(${await font('bricolage')});font-weight:800}
 *{margin:0;box-sizing:border-box}body{width:1200px;height:630px;background:${c.bg};color:${c.ink};font-family:H;padding:64px 72px;overflow:hidden;position:relative}
 svg{display:block}
-h1{font:500 112px/.95 H;letter-spacing:-.055em;margin-top:64px;max-width:1060px;text-wrap:balance}
-p{font-size:32px;color:${c.ink2};margin-top:32px}
+h1{font:800 132px/.92 B;letter-spacing:.02em;margin-top:56px;max-width:1060px;text-wrap:balance}
+p{position:absolute;left:72px;bottom:56px;font-size:32px;color:${c.ink2}}
 </style><body>${word}<h1>${title}</h1><p>${line}</p>`);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: `public/og/${name}.jpg`, quality: 90 });
