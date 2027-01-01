@@ -14,11 +14,14 @@
 
 | Address | What it is | Made |
 |---|---|---|
-| `/`, `/privacy`, `/delete-account`, `/licences` | About the app | at build time |
+| `/` | The home page | at build time |
+| `/privacy`, `/rules`, `/delete-account`, `/licences` | The small print. The app opens `/rules` | at build time |
+| `/terms` | A draft. Nothing links to it | at build time |
 | `/t/{code}` | Invitation to train together | at build time, one file for every code |
 | `/w/{code}` | Invitation to a workout together | at build time, one file for every code |
 | `/u/{handle}` | A public profile | by a Pages Function |
 | `/p/{id}` | A shared plan | by a Pages Function |
+| `/open` | Stands in for the two above when the day's free requests are used up | at build time |
 | `/.well-known/assetlinks.json` | Lets Android open links in the app | at build time |
 
 Next.js writes the fixed pages as files. Its scripts are then taken out (`tool/postbuild.ts`), so write links
@@ -27,10 +30,26 @@ app's service, escape every value, and keep a page at the edge for 2 minutes.
 
 The home page is eleven sections on a plain ground: white and orange, thin lines, no scenery, the sun in the logo alone.
 
-Two small scripts of our own, nothing from elsewhere. `public/link.js` is on the invitation pages alone.
-`public/theme.js` is on every page: the top bar and its menu, the light and dark switch, which first follows the device and then keeps the
-choice on it (`localStorage`), and the home page's opening, once a visit (`sessionStorage`), never for someone who
-asks for less movement. The home page's own movement is in `public/home.js`. Without scripts the pages are complete.
+Three small scripts of our own, nothing from elsewhere. Without them the pages are complete.
+
+- `public/theme.js`, on every page: the top bar and its menu, and the light and dark switch, which first follows
+  the device and then keeps the choice on it (`localStorage`). On the home page also the loader, only when the
+  letters are slow, once a visit (`sessionStorage`), never for someone who asks for less movement.
+- `public/home.js`: the home page's own movement.
+- `public/link.js`, on the invitation pages and `/open`: makes the link that opens the app.
+
+## Where things are
+
+| Path | What it is |
+|---|---|
+| `app/` | The pages, one folder for each address. `app/ui` holds the parts of the home page, `app/globals.css` every style |
+| `public/` | Files served as they are: the three scripts, the font, pictures |
+| `server/`, `functions/` | The two Pages Functions. `functions/` only names them; the code is in `server/` |
+| `lib/` | `site.ts`: addresses, the download link and the headers. `colours.ts` reads the colours out of the style sheet |
+| `data/` | What the pages read: exercise names, plans and the privacy notice, copied from the app, and the licences |
+| `tool/` | `postbuild.ts` is part of the build. The others are run by hand and their results committed |
+| `test/` | `unit` for the Functions and the built files, `browser` for the pages in Chrome, `fake-service` in place of the app's service |
+| `docs/` | The logo |
 
 ## Work on it
 
@@ -41,6 +60,9 @@ npm ci
 npm run check      # build, types, tests, browser tests (needs Chrome)
 npm run preview    # http://localhost:8788, after a build
 ```
+
+`npm test` and `npm run test:browser` read the built site, so build first. GitHub runs `npm run check` on every pull
+request.
 
 Profiles and plans come from the service. Run it beside the site (`npx wrangler dev` in the app's `service/`),
 or copy `.dev.vars.example` to `.dev.vars` and give an address. No Cloudflare account is needed.
@@ -64,9 +86,9 @@ fixed pages.
 
 - The address, the download link and what the released app can do: `lib/site.ts`. Without `RELEASE_URL` the
   site says "Coming soon".
-- The ready plans on the home page, with their days, names and lengths, are `data/plans.json`, made from the app:
-  `node tool/sync-app.mjs <app checkout>`. Run it whenever the app's plans change. The lengths are worked out as
-  the app does it, so look at the script if the app's way changes.
+- Exercise names, the ready plans of the home page and the privacy notice come from the app:
+  `node tool/sync-app.mjs <app checkout>` writes them into `data/`. Run it whenever they change in the app. The
+  lengths of the workouts are worked out as the app does it, so look at the script if the app's way changes.
 - Colours are the custom properties at the top of `app/globals.css`, named by role. `tool/og.mjs` and the
   browser's bar read them from there: after a change, `npm run icons` draws the share pictures again.
 - The phones show pictures of the app's screens, `public/app/<screen>-light.webp` and `-dark.webp`, made by
@@ -75,7 +97,6 @@ fixed pages.
   read every sentence against the app again.
 - The letters are Geist, cut to Latin (`public/fonts/geist.woff2`).
 - `public/img/qr.svg` is the code for `/#install`. Make it again if the address changes.
-- Exercise names, ready plans and privacy notice come from the app: `node tool/sync-app.mjs <app checkout>`.
 - The logo is `docs/logo.svg` (the tile, also `public/img/icon.svg`) and `docs/logo-word.svg` (the word; the
   header draws it in `app/ui/logo.tsx`). After a change, `npm run icons` draws the touch icon and share pictures.
 

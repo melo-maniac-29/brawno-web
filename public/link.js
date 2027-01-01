@@ -1,4 +1,4 @@
-// The only script of the site: builds the app's link from the address of /t/{code}, /w/{code} and /p/{id}.
+// On the invitation pages and /open alone: builds the app's link from the address of /t/{code}, /w/{code} and /p/{id}.
 'use strict';
 (() => {
   const match = location.pathname.match(/^\/(?:(t)\/([23456789A-HJKMNP-Z]{8})|(w)\/([23456789A-HJKMNP-Z]{9})|(p)\/([0-9a-f]{32}))\/?$/);

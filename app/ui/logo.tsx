@@ -1,5 +1,5 @@
 // The logo, in one place so that it can be swapped: this, public/img/icon.svg and docs/logo*.svg.
-// The name in one round line; its o is a window on the same sunset the pages draw. The letters take the text's colour.
+// The name in one round line; its o is a window on a sunset, the only one on the site. The letters take the text's colour.
 
 const NAME = 'M15 8V110M56 69A41 41 0 1 1 56 151A41 41 0 1 1 56 69M135 69V151M135 108C135 82 147 69 165 69M228 69A41 41 0 1 1 228 151A41 41 0 1 1 228 69M269 69V151M307 69V120A29 31 0 0 0 365 120V69M365 120A29 31 0 0 0 423 120V69M461 69V151M461 101A30 32 0 0 1 521 101V151';
 
