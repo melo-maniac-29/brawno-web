@@ -12,7 +12,7 @@ export default function Terms() {
 
       <h2>What Brawno is</h2>
       <p>
-        An app to plan and write down your training. It is free and has no ads. Its code is public under the{' '}
+        An app to plan and write down your training. It costs nothing and has no ads. Its code is public under the{' '}
         <a href={`${CODE_URL}/blob/main/LICENSE`}>MIT licence</a>. Parts made by others have their own licences, listed on
         the <a href="/licences">licences page</a>.
       </p>
@@ -31,8 +31,8 @@ export default function Terms() {
 
       <h2>The online part</h2>
       <p>
-        In a version that has it, there is no account under 16, and profiles,
-        following, publishing, team workouts and trainers are for people of 18 and over. The <a href="/rules">rules</a> say
+        Brawno is for people of 16 and over. Profiles, friends, publishing, workouts together and trainers are for people of
+        18 and over. The <a href="/rules">rules</a> say
         what may be seen by others, and <a href="/privacy">privacy</a> says what is kept.
       </p>
 

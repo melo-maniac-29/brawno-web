@@ -22,10 +22,10 @@ export default function DeleteAccount() {
       <h2>In the app</h2>
       <ol>
         <li>
-          Open <b>You</b>, then <b>Profile and publishing</b>.
+          Open <b>You</b>, then <b>Settings</b>.
         </li>
         <li>
-          Tap <b>Sign out or delete account</b>.
+          Tap <b>Your account</b>.
         </li>
         <li>
           Tap <b>Delete account</b>.
@@ -33,7 +33,7 @@ export default function DeleteAccount() {
       </ol>
       <p>
         If you removed the app, install it again, sign in with the same Google account and follow the same steps. Removing
-        the app does not delete an account. A version of the app without online features has no accounts.
+        the app does not delete an account.
       </p>
     </div>
   );
