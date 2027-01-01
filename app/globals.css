@@ -241,6 +241,27 @@ html:not(.js) :is(.hero .do,.pm){display:none}
   .clock .fig{font-size:min(22vw,40svh,24rem)}
   .pm button{width:4rem;height:4rem;border-radius:.875rem}
   .nums{gap:1.25rem}
+  /* A low window: the first screen still holds the set, the rest and Done whole. */
+  @media (max-height:52rem){
+    .say,.inroom,.set{padding-block:1.25rem}
+    .hero h1,.inroom .name{font-size:min(7.4vw,11svh)}
+    .say p{margin-top:1rem}
+    .say .go{margin-top:1.25rem}
+    .log{margin-top:1rem}
+    .log li{padding-block:.5rem}
+    .then::before{margin-top:1rem}
+    .then li:nth-child(n+4){display:none}
+    .hero>.band{min-height:8rem;padding-block:1rem 1.25rem}
+    .hero>.band b{font-size:min(11vw,13svh)}
+    .hero>.band.long b{font-size:min(8vw,10svh)}
+    .fig{font-size:min(15.5vw,21svh)}
+    .clock .fig{font-size:min(22vw,32svh)}
+    .fin{padding-block:1rem 1.25rem}
+    .fin h2{font-size:min(27vw,40svh)}
+    .fin .did li{padding-block:.375rem}
+    .fin .did{margin-top:.75rem}
+    @media (max-width:74.98rem){.fin .did{display:none}}
+  }
 }
 
 /* The sections: a hairline, room above and below. Each has its own shape. */
@@ -276,12 +297,13 @@ html:not(.js) :is(.hero .do,.pm){display:none}
 @media (min-width:64rem){
   .today{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:4rem}
   .today::before,.today::after{grid-column:1/-1}
-  .today h2.display{font-size:min(var(--d2),6.6vw)}
+  /* Half the window each: the longest written line and the day's name fit their column at any width. */
+  .today h2.display{font-size:min(var(--d2),(100vw - 10rem) / 13.6)}
   .today .words{position:sticky;top:calc(var(--bar-c) + 3rem);align-self:start;margin-bottom:var(--pad-end)}
   .today::after{margin-top:calc(var(--pad-end) * -1)}
   .today .words p{max-width:30rem}
   .app{margin:0}
-  .sec .app .name{font-size:min(7.6vw,8rem)}
+  .sec .app .name{font-size:min((100vw - 10rem) / 11.8,8rem);white-space:nowrap}
   .rows5 li{padding:1rem 0;font-size:1.3125rem}
   .rows5 i{font-size:1.0625rem}
   .rows5 u{min-width:6rem}
@@ -354,7 +376,7 @@ html:not(.js) :is(.hero .do,.pm){display:none}
 .night h2.display{font-size:var(--d3)}
 .night h2+p{color:var(--ink2);max-width:30rem}
 .total{display:grid;gap:2.5rem}
-@media (min-width:64rem){.total{display:flex;align-items:flex-end;justify-content:space-between;gap:4rem}.total>div{width:35rem;flex:none}}
+@media (min-width:64rem){.total{display:flex;align-items:flex-end;justify-content:space-between;gap:4rem}.total>div{width:35rem;flex:none}.sec .sum{font-size:min((100vw - 45rem) / 1.2,30rem)}}
 .bars{display:block;width:100%;height:3.5rem;margin-top:3rem;overflow:visible;fill:var(--ink)}
 .bars rect[data-n="0"]{fill:var(--ink3)}
 .months{display:flex;justify-content:space-between;margin-top:.875rem;color:var(--ink2)}
@@ -462,8 +484,8 @@ p.choice{font-size:var(--text);line-height:1.43}
 #plans:has(#d6:checked) .dn.n6{display:inline}
 
 /* The catch: the answer first, as large as it is short, then what people ask next. */
-.none{margin:1rem 0 0 -.03em}
-.sec .none{font:800 min(37vw,24rem)/.8 B,H,system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap}
+.nought{margin:1rem 0 0 -.03em}
+.sec .nought{font:800 min(37vw,24rem)/.8 B,H,system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap}
 .sec .under{margin-top:1.5rem;max-width:34rem}
 .rows{margin-top:2.5rem;border-bottom:1px solid var(--line)}
 .rows>div{display:grid;gap:.5rem;border-top:1px solid var(--line);padding:1.25rem 0 1.5rem}
@@ -477,7 +499,7 @@ p.choice{font-size:var(--text);line-height:1.43}
   .catch>div:first-of-type{position:sticky;top:calc(var(--bar-c) + 3rem);align-self:start;margin-bottom:var(--pad-end)}
   .catch::after{margin-top:calc(var(--pad-end) * -1)}
   .catch h2.display{font-size:var(--d3)}
-  .sec .none{font-size:min(23vw,22rem)}
+  .sec .nought{font-size:min((100vw - 45rem) / 2,22rem)}
   .rows{margin:0}
   .rows>div{padding:1.5rem 0 2rem}
 }
@@ -625,6 +647,8 @@ footer.site .logo{display:block;width:100%;height:auto;margin-top:2.5rem}
 /* A plain page: the name of each part left, its words right, a rule between. */
 @media (min-width:64rem){
   .prose>div,.prose>div>div{max-width:none}
+  /* A part keeps the margin of its first text, so that text starts where its heading does. */
+  .prose :is(div,section){display:flow-root}
   .prose h1.display{margin-bottom:0}
   .prose h2{float:left;clear:both;width:42%;margin:2.5rem 0 0;padding:2rem 2rem 0 0}
   .prose :is(h2~*,div>div>*):is(p,ul,ol,h3,pre){margin-left:42%;max-width:41.25rem}

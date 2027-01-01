@@ -110,6 +110,53 @@ test('the first screen of a phone says what it is, offers the app and has the se
   }
 });
 
+for (const { width, height } of [{ width: 1024, height: 768 }, { width: 1280, height: 720 }, { width: 1366, height: 768 }]) {
+  test(`the set, the rest and Done each fit a low window of ${width} by ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const band = page.locator('.hero > .band:visible');
+    const fits = async (...parts: string[]) => {
+      for (const part of [band, ...parts.map((s) => page.locator(s))]) await expect(part).toBeInViewport({ ratio: 1 });
+      // Nothing of the room lies under the bar.
+      expect(await page.evaluate(() => scrollY)).toBe(0);
+    };
+    await fits('.hero h1', '.say .go', '#kg', '#reps');
+    await band.click();
+    await fits('.inroom .name', '.then', '#clock', '.clock p:last-child');
+    for (let i = 0; i < 4; i++) await band.click();
+    await fits('.fin h2', '.fin .sum', '.figs', '.again');
+  });
+}
+
+for (const width of [768, 1024, 1280]) {
+  test(`no words of the home page lie on other words or run out of the window at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const found = await page.evaluate(() => {
+      const range = document.createRange(), words: { e: Element; t: string; r: DOMRect }[] = [];
+      const walk = document.createTreeWalker(document.querySelector('main')!, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        const e = n.parentElement!;
+        if (!n.textContent!.trim() || e.closest('.sr, .days li:not(.on)') || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+        range.selectNodeContents(n);
+        for (const r of range.getClientRects()) {
+          // The heavy letters stand in lines closer than their own box: count the middle of each line.
+          const cut = r.height * 0.24;
+          if (r.width > 1) words.push({ e, t: n.textContent!.trim().slice(0, 24), r: new DOMRect(r.x, r.y + cut, r.width, r.height - 2 * cut) });
+        }
+      }
+      const on: string[] = [];
+      for (const [i, a] of words.entries())
+        for (const b of words.slice(i + 1))
+          if (a.e !== b.e && Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 2 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 2) on.push(`${a.t} / ${b.t}`);
+      return { on: [...new Set(on)].slice(0, 30), wide: document.documentElement.scrollWidth - innerWidth };
+    });
+    expect(found).toEqual({ on: [], wide: 0 });
+  });
+}
+
 /** The ground of the first screen and of the bar above it. */
 const grounds = (page: Page) =>
   page.evaluate(() => {

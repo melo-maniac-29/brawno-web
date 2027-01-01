@@ -371,7 +371,7 @@ export default function Home() {
           <h2 className="display" id="h-yours">
             What is the catch?
           </h2>
-          <p className="none">None.</p>
+          <p className="nought">None.</p>
           <p className="under">No ads, nothing to pay, and your training stays on your phone.</p>
         </div>
         <div className="rows">
