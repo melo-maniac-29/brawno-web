@@ -625,9 +625,11 @@ footer.site .logo{display:block;width:100%;height:auto;margin-top:2.5rem}
 /* A plain page: the name of each part left, its words right, a rule between. */
 @media (min-width:64rem){
   .prose>div,.prose>div>div{max-width:none}
-  .prose h2{float:left;clear:both;width:42%;margin:0;padding:2rem 2rem 2.5rem 0}
-  .prose h2~:is(p,ul,ol,h3,pre){margin-left:42%;max-width:41.25rem}
-  .prose h2+*{margin-top:0;border-top:1px solid var(--line);padding-top:2rem}
+  .prose h1.display{margin-bottom:0}
+  .prose h2{float:left;clear:both;width:42%;margin:2.5rem 0 0;padding:2rem 2rem 0 0}
+  .prose :is(h2~*,div>div>*):is(p,ul,ol,h3,pre){margin-left:42%;max-width:41.25rem}
+  /* A short part is still as tall as its heading, so the next heading meets its own text. */
+  .prose h2+*{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:2rem;min-height:5.5rem}
   .prose h2~ul,.prose h2~ol{padding-left:1.25rem}
 }
 @keyframes come{from{opacity:0}}
