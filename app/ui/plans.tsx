@@ -1,17 +1,18 @@
 // The ready plans, chosen by days a week and where one trains. Radio buttons and CSS :has(), no script.
 // data/plans.json is made from the app's plans by tool/sync-app.mjs.
 import plans from '../../data/plans.json';
+import { Lines } from './lines';
 
 export const PLAN_COUNT = plans.length;
 
 const DAY = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 export const KINDS = [
+  ['new', 'I am new to the gym'],
   ['lift', 'I already lift'],
-  ['new', 'New to the gym'],
-  ['db', 'Two dumbbells at home'],
-  ['none', 'No equipment'],
-  ['gentle', 'Gentle start'],
+  ['db', 'I have two dumbbells at home'],
+  ['none', 'I have no equipment'],
+  ['gentle', 'I want to start gently'],
 ] as const;
 
 const kindOf = (p: (typeof plans)[number]) =>
@@ -19,9 +20,25 @@ const kindOf = (p: (typeof plans)[number]) =>
 
 const DAYS = [1, 2, 3, 4, 5, 6];
 
-export function Choose() {
+export function Plans() {
   return (
-    <div className="choose">
+    <section className="sec" id="plans" aria-labelledby="h-plans">
+      <div className="head" data-in>
+        <h2 className="display flow" id="h-plans">
+          <span className="l">
+            I have{' '}
+            {DAYS.map((n) => (
+              <span className={`dn n${n}`} key={n}>
+                {n} {n === 1 ? 'day' : 'days'}
+              </span>
+            ))}{' '}
+          </span>
+          <Lines of={['a week.']} />
+        </h2>
+        <p>Even one is a start. Pick yours, and here is your week: what to do each day, and about how long it takes.</p>
+      </div>
+      <div className="choose">
+        <div>
       <fieldset className="pick days-pick">
         <legend className="sr">Days a week</legend>
         {DAYS.map((n) => (
@@ -43,6 +60,7 @@ export function Choose() {
           </span>
         ))}
       </fieldset>
+        </div>
       <div className="found">
         {plans.map((p) => (
           <article className={`choice d${p.days} ${kindOf(p)}`} key={p.id}>
@@ -61,7 +79,7 @@ export function Choose() {
                         <i />
                         <b>{day.slice(0, 3)}</b>
                         <strong>{w.name}</strong>
-                        <em>{w.minutes} min</em>
+                        <em>about {w.minutes} min</em>
                       </label>
                     </li>
                   ) : (
@@ -76,12 +94,12 @@ export function Choose() {
               <div className="lists">
                 {p.week.map((w) => (
                   <div className={`l${w.day}`} key={w.day}>
-                    <h4>
-                      {DAY[w.day]}: {w.name}, about {w.minutes} min
-                    </h4>
+                    <h4>On {DAY[w.day]}</h4>
                     <ol>
                       {w.exercises.map((name, i) => (
-                        <li key={i}>{name}</li>
+                        <li key={i}>
+                          <span>{name}</span> <span>{w.sets[i]}</span>
+                        </li>
                       ))}
                     </ol>
                   </div>
@@ -105,6 +123,11 @@ export function Choose() {
           For when you are unsure, or it has been a while. A chair, a wall and some floor are enough.
         </p>
       </div>
-    </div>
+      </div>
+      <div className="after">
+        <p>{plans.length} plans come with the app. Swap any exercise, move any day, or bring your own.</p>
+        <p className="small">No coach or doctor has checked these plans. If something hurts, stop.</p>
+      </div>
+    </section>
   );
 }

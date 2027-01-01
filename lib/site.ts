@@ -34,4 +34,4 @@ export const SECURITY_HEADERS: Record<string, string> = {
 export const RELEASES_URL = `${CODE_URL}/releases`;
 
 /** What a shared page offers someone without the app: no promise of a download that is not there. */
-export const APP_LINK_TEXT = RELEASE_URL ? 'Get Brawno' : 'What is Brawno?';
+export const APP_LINK_TEXT = RELEASE_URL ? 'Get it for Android' : 'What is Brawno?';

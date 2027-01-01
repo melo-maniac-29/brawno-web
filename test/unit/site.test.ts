@@ -11,7 +11,7 @@ describe.each(pages)('%s', (file) => {
   const text = read(file);
 
   it('runs and styles nothing inline', () => {
-    expect(text).not.toMatch(/<script(?![^>]*\ssrc="\/(?:link|theme)\.js")/);
+    expect(text).not.toMatch(/<script(?![^>]*\ssrc="\/(?:link|theme|home)\.js")/);
     expect(text).not.toMatch(/<style|\sstyle="|\son[a-z]+="/);
   });
 
@@ -37,7 +37,7 @@ it('shows "coming soon" and no download link while there is no release', () => {
   if (RELEASE_URL) expect(home).toContain(`href="${RELEASE_URL}"`);
   else {
     expect(home).toContain('Coming soon');
-    expect(home).not.toContain('Get Brawno');
+    expect(home).not.toContain('Get it for Android');
   }
 });
 
@@ -71,12 +71,13 @@ it('tells Android that this site belongs to the app', () => {
   expect(statement.target.sha256_cert_fingerprints[0]).toMatch(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/);
 });
 
-it('has a heading font of 35 KB at most, with its licence on the licences page', () => {
-  expect(statSync('out/fonts/bricolage.woff2').size).toBeLessThanOrEqual(35 * 1024);
-  expect(read('licences.html')).toContain('Bricolage Grotesque');
+it('has one font, Geist, of 35 KB at most, with its licence on the licences page', () => {
+  expect(readdirSync('out/fonts').sort()).toEqual(['OFL.txt', 'geist.woff2']);
+  expect(statSync('out/fonts/geist.woff2').size).toBeLessThanOrEqual(35 * 1024);
+  expect(read('licences.html')).toContain('Geist');
 });
 
-// tool/font.py cuts the font to these; anything else in a heading would show in another face.
+// The font is cut to Latin; anything else in a heading would show in another face.
 it.each(pages)('%s sets no heading in a character the heading font lacks', (file) => {
   for (const [, , heading = ''] of read(file).matchAll(/<(h1|h2)[^>]*class="[^"]*\bdisplay\b[^"]*"[^>]*>([\s\S]*?)<\/\1>/g)) {
     const words = heading.replace(/<[^>]+>/g, '').replace(/&#x27;|&quot;|&amp;/g, "'");

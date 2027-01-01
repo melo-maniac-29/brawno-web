@@ -36,7 +36,7 @@ export function profileBody(handle: string, profile: Profile, plans: Listed[]): 
 ${profile.line !== '' && html`<p class="lead"><bdi>${profile.line}</bdi></p>`}
 ${profile.town !== '' && html`<p class="note"><bdi>${profile.town}</bdi></p>`}
 ${links.length > 0 && html`<ul class="links">${links.map((l) => html`<li><a href="${l.href}" rel="nofollow ugc noopener noreferrer">${l.host}</a></li>`)}</ul>`}
-<div class="actions">${APP_OPENS_PROFILES && html`<a class="b" href="brawno://u/${handle}">Open in Brawno</a>`}<a class="${!APP_OPENS_PROFILES && RELEASE_URL ? 'b' : 'src'}" href="/">${APP_LINK_TEXT}</a></div>
+<div class="actions">${APP_OPENS_PROFILES && html`<a class="b main" href="brawno://u/${handle}">Open in Brawno</a>`}<a class="${!APP_OPENS_PROFILES && RELEASE_URL ? 'b' : 'src'}" href="/">${APP_LINK_TEXT}</a></div>
 ${!APP_OPENS_PROFILES && html`<p class="note">Brawno cannot open a profile from a link yet.</p>`}
 ${plans.length > 0 && html`<section class="day"><div><h2 class="t">Plans</h2></div><ul class="plans">${plans.map(
     (p) => html`<li><a href="/p/${p.id}"><strong><bdi>${p.title}</bdi></strong><span>${daysAWeek(p.days)}, ${PLACES[p.place] ?? ''}</span></a></li>`,

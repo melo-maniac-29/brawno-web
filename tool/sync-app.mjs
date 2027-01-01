@@ -49,6 +49,15 @@ const shown = ['dumbbell-goblet-squat', 'barbell-bench-press', 'lat-pulldown', '
 await writeFile('data/see.json', JSON.stringify(shown.map((id) => ({ name: listName(id), how: how[id].how, watch: byId.get(id).mistakes.map((m) => m.label) }))) + '\n');
 // Where the days fall when a plan does not say (docs/plan-format.md).
 const spread = [[0], [0, 3], [0, 2, 4], [0, 1, 3, 4], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5, 6]];
+// "3 sets of 10", "3 times, 20 seconds": what a person reads beside an exercise.
+const setsOf = (sets) => {
+  const n = sets.reduce((total, s) => total + (s.count ?? 1), 0);
+  const [s] = sets;
+  if (s.seconds) return `${n} ${n === 1 ? 'time' : 'times'}, ${s.seconds} seconds`;
+  if (s.metres) return `${n} ${n === 1 ? 'time' : 'times'}, ${s.metres} metres`;
+  const of = s.reps ? ` of ${s.reps[0] === s.reps[1] ? s.reps[0] : s.reps.join(' to ')}` : '';
+  return `${n} ${n === 1 ? 'set' : 'sets'}${of}`;
+};
 const plans = [];
 for (const file of (await readdir(from('assets/plans'))).sort()) {
   const plan = JSON.parse(await readFile(from('assets/plans', file), 'utf8'));
@@ -66,7 +75,7 @@ for (const file of (await readdir(from('assets/plans'))).sort()) {
       const routine = plan.routines[r];
       const main = routine.exercises.filter((e) => !e.part);
       const work = main.length ? main : routine.exercises;
-      return [{ day, name: routine.name, exercises: work.map((e) => nameAmong(e.id, work.map((o) => o.id))), minutes: minutes(routine) }];
+      return [{ day, name: routine.name, exercises: work.map((e) => nameAmong(e.id, work.map((o) => o.id))), sets: work.map((e) => setsOf(e.sets)), minutes: minutes(routine) }];
     }),
   });
 }

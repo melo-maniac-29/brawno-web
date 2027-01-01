@@ -25,7 +25,7 @@ export default function Team() {
         <p className="lead">Your code to train together:</p>
         <p className="t code" data-code />
         <div className="actions">
-          <a className="b" data-open="brawno://join/">
+          <a className="b main" data-open="brawno://join/">
             Open in Brawno
           </a>
           <a className="src" href="/">

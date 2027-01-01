@@ -12,7 +12,7 @@ export default function Open() {
       <div data-link="p" hidden>
         <p className="note">If you have Brawno with online features, it can open the plan.</p>
         <div className="actions">
-          <a className="b" data-open="brawno://plan/">
+          <a className="b main" data-open="brawno://plan/">
             Open in Brawno
           </a>
         </div>

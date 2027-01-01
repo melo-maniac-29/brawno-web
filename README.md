@@ -25,7 +25,7 @@ Next.js writes the fixed pages as files. Its scripts are then taken out (`script
 as `<a>` and do not use client components. Only the two Functions cost requests of the free plan. They ask the
 app's service, escape every value, and keep a page at the edge for 2 minutes.
 
-The home page is eleven sections, one thought each, on a plain ground: no scenery, and the sun in the logo alone.
+The home page is eleven sections on a plain ground: white and orange, thin lines, no scenery, the sun in the logo alone.
 
 Two small scripts of our own, nothing from elsewhere. `public/link.js` is on the invitation pages alone.
 `public/theme.js` is on every page: the Light and Dark switch, which first follows the device and then keeps the
@@ -73,7 +73,7 @@ fixed pages.
   `node tool/shots.mjs <folder with the PNGs>`. The ones there now are stand-ins. **The released 1.0.0 looks
   different and asks for no sign-in, so this home page goes live only together with the app's next release.** Then
   read every sentence against the app again.
-- Headings are Bricolage Grotesque, one weight, cut to plain characters: `python3 tool/font.py <its variable .ttf>`.
+- The letters are Geist, cut to Latin (`public/fonts/geist.woff2`).
 - `public/img/qr.svg` is the code for `/#install`. Make it again if the address changes.
 - Exercise names, ready plans and privacy notice come from the app: `node tool/sync-app.mjs <app checkout>`.
 - The logo is `docs/logo.svg` (the tile, also `public/img/icon.svg`) and `docs/logo-word.svg` (the word; the

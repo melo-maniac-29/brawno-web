@@ -8,8 +8,8 @@ import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'Brawno: go today, go again', template: '%s · Brawno' },
-  description: 'A plan for each day, your weights remembered, and help to keep going. For Android.',
+  title: { default: 'Brawno: for people who keep meaning to go to the gym', template: '%s · Brawno' },
+  description: 'What to do today, and what you lifted last time. For Android.',
   icons: { icon: '/img/icon.svg', apple: '/img/touch.png' },
 };
 
@@ -17,7 +17,7 @@ const columns: [string, [string, string][]][] = [
   [
     'The app',
     [
-      ...(RELEASE_URL ? ([['Get Brawno', RELEASE_URL]] as [string, string][]) : []),
+      ...(RELEASE_URL ? ([['Get it for Android', RELEASE_URL]] as [string, string][]) : []),
       ['How to install', '/#install'],
       ['Releases', RELEASES_URL],
     ],
@@ -41,6 +41,15 @@ const columns: [string, [string, string][]][] = [
   ],
 ];
 
+const MENU = [
+  ['A day with it', 'day'],
+  ['A missed day', 'missed'],
+  ['Plans', 'plans'],
+  ['With someone', 'together'],
+  ['What is the catch?', 'yours'],
+  ['How to get it', 'install'],
+] as const;
+
 const { dark, light } = colours();
 export const viewport: Viewport = {
   themeColor: [
@@ -53,8 +62,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
-        <link rel="preload" href="/fonts/hanken.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>
         <a className="skip" href="#main">
@@ -68,14 +76,36 @@ export default function Layout({ children }: { children: ReactNode }) {
             <nav aria-label="On the first page">
               <a href="/#day">A day with it</a>
               <a href="/#plans">Plans</a>
-              <a href="/#yours">Yours</a>
+              <a href="/#yours">What is the catch?</a>
             </nav>
-            <Switch />
             {RELEASE_URL && (
-              <a className="b" href={RELEASE_URL}>
-                Get Brawno
+              <a className="b k" href={RELEASE_URL}>
+                Get it for Android
               </a>
             )}
+            <button className="menu-open" type="button" popoverTarget="menu">
+              Menu
+            </button>
+            <div className="menu" id="menu" popover="auto">
+              <div className="top">
+                <Logo id="o-menu" />
+                <button type="button" popoverTarget="menu" popoverTargetAction="hide">
+                  Close
+                </button>
+              </div>
+              <nav aria-label="On the first page">
+                {MENU.map(([name, id]) => (
+                  <a href={`/#${id}`} key={id}>
+                    {name}
+                  </a>
+                ))}
+              </nav>
+              {RELEASE_URL && (
+                <a className="b main" href={RELEASE_URL}>
+                  Get it for Android
+                </a>
+              )}
+            </div>
           </div>
         </header>
         <main id="main">{children}</main>
@@ -94,10 +124,12 @@ export default function Layout({ children }: { children: ReactNode }) {
                   </ul>
                 </nav>
               ))}
-              <Switch words />
+              <div className="end">
+                <p>See you tomorrow.</p>
+                <Switch words />
+              </div>
             </div>
             <Logo id="o-foot" />
-            <p className="bye">See you tomorrow.</p>
           </div>
         </footer>
       </body>

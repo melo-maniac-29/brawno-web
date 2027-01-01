@@ -21,7 +21,7 @@ export default function Workout() {
         <p className="lead">Your code for this workout together:</p>
         <p className="t code threes" data-code />
         <div className="actions">
-          <a className="b" data-open="brawno://w/">
+          <a className="b main" data-open="brawno://w/">
             Open in Brawno
           </a>
           <a className="src" href="/">

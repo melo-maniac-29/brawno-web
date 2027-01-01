@@ -1,4 +1,4 @@
-// A phone with one of the app's real screens in it: a picture for light and one for dark, from public/app
+// A phone with one of the app's screens in it: a picture for light and one for dark, from public/app
 // (tool/shots.mjs makes them). The style sheet shows one of the two; the other is never fetched.
 export type Screen = 'today' | 'set' | 'rest' | 'done';
 

@@ -19,7 +19,7 @@ const once = (page: string) => {
 const strip = (page: string) =>
   once(page)
     // Our own scripts are the ones that stay.
-    .replace(/<script(?![^>]*src="\/(?:link|theme)\.js")[^>]*>[\s\S]*?<\/script>/g, '')
+    .replace(/<script(?![^>]*src="\/(?:link|theme|home)\.js")[^>]*>[\s\S]*?<\/script>/g, '')
     .replace(/<link[^>]*as="script"[^>]*>/g, '')
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<meta name="next-size-adjust"[^>]*>/g, '')
@@ -47,7 +47,7 @@ await writeFile(
 // Next's scripts, the data they would load, and the shell.
 for (const file of files) {
   const name = file.split('/').pop() ?? '';
-  if (/\.(js|map|txt)$/.test(name) && !['robots.txt', 'link.js', 'theme.js', 'fonts/OFL.txt'].includes(file) && name !== 'OFL.txt') {
+  if (/\.(js|map|txt)$/.test(name) && !['robots.txt', 'link.js', 'theme.js', 'home.js', 'fonts/OFL.txt'].includes(file) && name !== 'OFL.txt') {
     await rm(join(OUT, file), { force: true });
   }
 }

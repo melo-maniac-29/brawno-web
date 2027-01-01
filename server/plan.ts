@@ -95,7 +95,7 @@ export function planBody({ summary, plan }: PlanDetail): Html {
 <h1 class="t"><bdi>${plan.title}</bdi></h1>
 <p class="lead">${daysAWeek(plan.days)}, ${PLACES[plan.place] ?? ''}. A plan by ${author.handle ? html`<a href="/u/${author.handle}"><bdi>${author.name}</bdi></a>` : html`<bdi>${author.name}</bdi>`}.</p>
 ${clean(plan.about ?? '') !== '' && html`<p class="note"><bdi>${plan.about}</bdi></p>`}
-<div class="actions"><a class="b" href="brawno://plan/${summary.id}">Open in Brawno</a><a class="src" href="/">${APP_LINK_TEXT}</a></div>
+<div class="actions"><a class="b main" href="brawno://plan/${summary.id}">Open in Brawno</a><a class="src" href="/">${APP_LINK_TEXT}</a></div>
 ${!RELEASE_OPENS_LINKS && html`<p class="note">The first release of Brawno cannot open this link. A version with online features can.</p>`}
 <ol class="week plan">${DAYS.map((day, i) => {
     const at = week[i];

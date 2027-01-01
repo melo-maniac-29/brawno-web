@@ -26,10 +26,13 @@
       };
     }
   });
+  addEventListener('click', (e) => e.target.closest('.menu a') && e.target.closest('.menu').hidePopover());
+  // The loader, only when the first screen's letters take longer than this, and never again in the visit.
   if (still || location.pathname != '/' || sessionStorage.seen) return;
   sessionStorage.seen = 1;
-  h.classList.add('loading');
-  const end = () => h.classList.remove('loading');
-  setTimeout(end, 950);
+  let done;
+  const end = () => (done = 1, h.classList.remove('loading'));
+  setTimeout(() => done || h.classList.add('loading'), 300);
+  d.fonts.load('500 1em H').finally(end);
   for (const e of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(e, end, { passive: true });
 })(document, document.documentElement);
