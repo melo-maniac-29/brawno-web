@@ -94,9 +94,8 @@ fixed pages.
 - Colours are the custom properties at the top of `app/globals.css`, named by role. `tool/og.mjs` and the
   browser's bar read them from there: after a change, `npm run icons` draws the share pictures again.
 - The set on the first screen is `public/home.js`. Its weight steps and its "Next time" line follow the app's rules
-  (`rust/core/src/offer.rs`): change them together. **The released 1.0.0 looks different and asks for no sign-in,
-  so this home page goes live only together with the app's next release.** Then read every sentence against the
-  app again.
+  (`rust/core/src/offer.rs`): change them together. After a release of the app, read every sentence of
+  the home page against it again, run `tool/sync-app.mjs`, and deploy: `app.json` tells the apps of the new version.
 - The letters are Geist, cut to Latin (`public/fonts/geist.woff2`). Headings and figures are Bricolage Grotesque,
   narrow and heavy (`public/fonts/bricolage.woff2`, made by `tool/font.py`).
 - `public/img/qr.svg` is the code for `/#install`. Make it again if the address changes.
