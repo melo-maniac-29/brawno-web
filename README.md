@@ -28,7 +28,9 @@ Next.js writes the fixed pages as files. Its scripts are then taken out (`tool/p
 as `<a>` and do not use client components. Only the two Functions cost requests of the free plan. They ask the
 app's service, escape every value, and keep a page at the edge for 2 minutes.
 
-The home page is eleven sections on a plain ground: white and orange, thin lines, no scenery, the sun in the logo alone.
+The home page looks like the app. It is white; on the first screen one can do a set of lat pulldowns, which turns
+the screen black while one trains and orange when the third set is done. Seven sections follow, each in its own
+shape. No scenery, no pictures of phones, the sun in the logo alone.
 
 Three small scripts of our own, nothing from elsewhere. Without them the pages are complete.
 
@@ -43,7 +45,7 @@ Three small scripts of our own, nothing from elsewhere. Without them the pages a
 | Path | What it is |
 |---|---|
 | `app/` | The pages, one folder for each address. `app/ui` holds the parts of the home page, `app/globals.css` every style |
-| `public/` | Files served as they are: the three scripts, the font, pictures |
+| `public/` | Files served as they are: the three scripts, the two fonts, pictures |
 | `server/`, `functions/` | The two Pages Functions. `functions/` only names them; the code is in `server/` |
 | `lib/` | `site.ts`: addresses, the download link and the headers. `colours.ts` reads the colours out of the style sheet |
 | `data/` | What the pages read: exercise names, plans and the privacy notice, copied from the app, and the licences |
@@ -91,11 +93,12 @@ fixed pages.
   lengths of the workouts are worked out as the app does it, so look at the script if the app's way changes.
 - Colours are the custom properties at the top of `app/globals.css`, named by role. `tool/og.mjs` and the
   browser's bar read them from there: after a change, `npm run icons` draws the share pictures again.
-- The phones show pictures of the app's screens, `public/app/<screen>-light.webp` and `-dark.webp`, made by
-  `node tool/shots.mjs <folder with the PNGs>`. The ones there now are stand-ins. **The released 1.0.0 looks
-  different and asks for no sign-in, so this home page goes live only together with the app's next release.** Then
-  read every sentence against the app again.
-- The letters are Geist, cut to Latin (`public/fonts/geist.woff2`).
+- The set on the first screen is `public/home.js`. Its weight steps and its "Next time" line follow the app's rules
+  (`rust/core/src/offer.rs`): change them together. **The released 1.0.0 looks different and asks for no sign-in,
+  so this home page goes live only together with the app's next release.** Then read every sentence against the
+  app again.
+- The letters are Geist, cut to Latin (`public/fonts/geist.woff2`). Headings and figures are Bricolage Grotesque,
+  narrow and heavy (`public/fonts/bricolage.woff2`, made by `tool/font.py`).
 - `public/img/qr.svg` is the code for `/#install`. Make it again if the address changes.
 - The logo is `docs/logo.svg` (the tile, also `public/img/icon.svg`) and `docs/logo-word.svg` (the word; the
   header draws it in `app/ui/logo.tsx`). After a change, `npm run icons` draws the touch icon and share pictures.
