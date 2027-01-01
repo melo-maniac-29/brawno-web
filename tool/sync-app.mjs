@@ -13,7 +13,7 @@ const catalog = JSON.parse(await readFile(from('assets/catalog.json'), 'utf8'));
 const names = Object.fromEntries(catalog.map((e) => [e.id, e.name]).sort(([a], [b]) => (a < b ? -1 : 1)));
 await writeFile('data/exercises.json', JSON.stringify(names, null, 1) + '\n');
 
-await copyFile(from('PRIVACY.md'), 'content/privacy.md');
+await copyFile(from('PRIVACY.md'), 'data/privacy.md');
 
 // The ready plans, for the home page: their days, names and lengths.
 // A session's length is worked out as the app does it (lib/library/wording.dart); look there if these drift.

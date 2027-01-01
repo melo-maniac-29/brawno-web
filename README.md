@@ -21,7 +21,7 @@
 | `/p/{id}` | A shared plan | by a Pages Function |
 | `/.well-known/assetlinks.json` | Lets Android open links in the app | at build time |
 
-Next.js writes the fixed pages as files. Its scripts are then taken out (`scripts/postbuild.ts`), so write links
+Next.js writes the fixed pages as files. Its scripts are then taken out (`tool/postbuild.ts`), so write links
 as `<a>` and do not use client components. Only the two Functions cost requests of the free plan. They ask the
 app's service, escape every value, and keep a page at the edge for 2 minutes.
 

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import licences from '../../content/licences.json';
+import licences from '../../data/licences.json';
 
 export const metadata: Metadata = { title: 'Licences', alternates: { canonical: '/licences' } };
 

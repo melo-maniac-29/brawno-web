@@ -41,7 +41,7 @@ const parts = { head: links, before, after };
 const build = createHash('sha256').update(JSON.stringify(parts)).update(await readFile('data/exercises.json')).digest('hex').slice(0, 12);
 await writeFile(
   'server/shell.generated.ts',
-  `// Written by scripts/postbuild.ts.\nexport const SHELL = ${JSON.stringify(parts)};\nexport const BUILD = '${build}';\n`,
+  `// Written by tool/postbuild.ts.\nexport const SHELL = ${JSON.stringify(parts)};\nexport const BUILD = '${build}';\n`,
 );
 
 // Next's scripts, the data they would load, and the shell.

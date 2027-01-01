@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next';
 
-// Every page is written as a file at build time. scripts/postbuild.ts then takes Next's own scripts out.
+// Every page is written as a file at build time. tool/postbuild.ts then takes Next's own scripts out.
 const config: NextConfig = {
   output: 'export',
   poweredByHeader: false,

@@ -9,9 +9,9 @@ export const metadata: Metadata = {
   alternates: { canonical: '/privacy' },
 };
 
-/** content/privacy.md is the app's PRIVACY.md, copied as it is. Its own title is the page's. */
+/** data/privacy.md is the app's PRIVACY.md, copied as it is. Its own title is the page's. */
 function notice() {
-  const text = readFileSync('content/privacy.md', 'utf8')
+  const text = readFileSync('data/privacy.md', 'utf8')
     .replace(/^# Privacy\n/, '')
     .replaceAll('](../../issues)', `](${ISSUES_URL})`);
   // Our own file, read at build time: nothing a visitor sends reaches this.

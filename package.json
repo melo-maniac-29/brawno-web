@@ -5,7 +5,7 @@
   "license": "MIT",
   "engines": { "node": ">=24" },
   "scripts": {
-    "build": "next build && node scripts/postbuild.ts && tsc --noEmit",
+    "build": "next build && node tool/postbuild.ts && tsc --noEmit",
     "preview": "wrangler pages dev",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
