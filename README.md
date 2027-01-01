@@ -28,9 +28,9 @@ app's service, escape every value, and keep a page at the edge for 2 minutes.
 The home page is eleven sections on a plain ground: white and orange, thin lines, no scenery, the sun in the logo alone.
 
 Two small scripts of our own, nothing from elsewhere. `public/link.js` is on the invitation pages alone.
-`public/theme.js` is on every page: the Light and Dark switch, which first follows the device and then keeps the
+`public/theme.js` is on every page: the top bar and its menu, the light and dark switch, which first follows the device and then keeps the
 choice on it (`localStorage`), and the home page's opening, once a visit (`sessionStorage`), never for someone who
-asks for less movement. Without scripts both are simply not there and the pages are complete.
+asks for less movement. The home page's own movement is in `public/home.js`. Without scripts the pages are complete.
 
 ## Work on it
 
