@@ -44,7 +44,7 @@ for (const path of pages) {
       await page.evaluate((size) => (document.documentElement.style.fontSize = `${size}%`), text);
       const spill = await page.evaluate(() =>
         [...document.querySelectorAll('body *')]
-          .filter((e) => !e.closest('.sr, .skip, .strip, [aria-hidden]') && e.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
+          .filter((e) => !e.closest('.sr, .skip, [aria-hidden]') && e.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
           .map((e) => `${e.tagName} ${e.className}`),
       );
       expect(spill).toEqual([]);
@@ -83,48 +83,133 @@ test('a workout link that is cut off or odd offers no way into the app', async (
 
 const HEADINGS = [
   'For people who keep meaning to go to the gym.',
-  'I walk in and have no idea what to do.', 'What did I lift last time?', 'How long do I wait now?', 'Was that any good?',
+  'Done.',
+  'I walk in and have no idea what to do.',
   'I missed Monday, and then the whole week.',
+  'I go when someone is waiting.',
   'Does it add up to anything?',
   'Am I actually getting stronger?',
   'I have 3 days a week.',
-  'I don’t know what half of these machines are for.',
-  'I go when someone is waiting.',
   'What is the catch?',
   'How do I get it on my phone?',
-  'For people who keep meaning to go to the gym.',
 ];
 
-test('the home page is eleven sections, each with its one thought', async ({ page }) => {
+test('the home page is eight sections, each with its one thought', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('main > section')).toHaveCount(11);
-  const headings = await page.locator('main :is(h1, h2.display)').allInnerTexts();
+  await expect(page.locator('main > section')).toHaveCount(8);
+  const headings = await page.locator('main :is(h1, h2.display)').evaluateAll((all) => all.map((h) => (h as HTMLElement).innerText || h.textContent!));
   expect(headings.map((h) => h.replace(/\s+/g, ' ').trim())).toEqual(HEADINGS);
 });
 
-test('the first screen of a phone says what it is and offers the app', async ({ page }) => {
+test('the first screen of a phone says what it is, offers the app and has the set with its Done', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  for (const part of [page.getByRole('heading', { level: 1 }), page.locator('main').getByRole('link', { name: 'Get it for Android' }).first()]) {
-    await expect(part).toBeInViewport();
+  const main = page.locator('main');
+  for (const part of [page.getByRole('heading', { level: 1 }), main.getByRole('link', { name: 'Get it for Android' }).first(), page.locator('#kg'), main.getByRole('button', { name: /Done/ })]) {
+    await expect(part).toBeInViewport({ ratio: 1 });
   }
+});
+
+/** The ground of the first screen and of the bar above it. */
+const grounds = (page: Page) => page.evaluate(() => ['.hero', 'header.site'].map((s) => getComputedStyle(document.querySelector(s)!).backgroundColor));
+const BLACK = { light: 'rgb(14, 14, 14)', dark: 'rgb(0, 0, 0)' }, ORANGE = { light: 'rgb(240, 83, 31)', dark: 'rgb(255, 122, 69)' };
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`doing the set leads from the page into the black room and ends in orange, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const home = await grounds(page);
+    const done = page.locator('.hero').getByRole('button', { name: /Done/ });
+    await page.getByRole('button', { name: 'More weight' }).click();
+    await expect(page.locator('#kg')).toHaveText('47.5');
+    await done.click();
+    // Resting, in the room: the clock runs, and the band no longer says Done.
+    await expect.poll(() => grounds(page)).toEqual([BLACK[colorScheme], BLACK[colorScheme]]);
+    expect(home).not.toContain(BLACK[colorScheme]);
+    await expect(page.getByRole('timer')).toHaveText('2:00');
+    await expect(page.getByRole('timer')).toHaveText('1:59');
+    await expect(page.locator('.log li').first()).toHaveText('Set 1 47.5 kg, 10 times, done');
+    await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
+    const skip = page.getByRole('button', { name: /Skip rest/ });
+    await expect(skip).toBeInViewport({ ratio: 1 });
+    await skip.click();
+    await expect(page.locator('[data-no]')).toHaveText('Set 2 of 3');
+    await done.click();
+    await skip.click();
+    await done.click();
+    await expect.poll(() => grounds(page)).toEqual([ORANGE[colorScheme], ORANGE[colorScheme]]);
+    await expect(page.getByRole('heading', { name: 'Done.' })).toBeFocused();
+    await expect(page.locator('.fin')).toContainText('Next time: 50 kg. You did all 10, three times.');
+    await expect(page.locator('.figs')).toHaveText('3 sets30 times47.5 kg');
+    await expect(page.locator('.hero a.band')).toHaveAttribute('href', /releases/);
+    await expect(page.locator('.hero a.band')).toBeInViewport({ ratio: 1 });
+    // Further down, Today has what was lifted.
+    await expect(page.locator('.rows5 li').first()).toContainText('47.5 kg');
+    await page.getByRole('button', { name: 'Do it again' }).click();
+    await expect.poll(() => grounds(page)).toEqual(home);
+    await expect(done).toBeFocused();
+  });
+}
+
+test('the set is done from the keyboard, and is told to a screen reader', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'One time less' }).press('Enter');
+  const done = page.locator('.hero').getByRole('button', { name: /Done/ });
+  await done.press('Enter');
+  await expect(page.getByRole('status').first()).toHaveText('Set 1 saved: 45 kg, 9 times. Rest, 2 minutes.');
+  // The same button stays under the finger and the keyboard.
+  await expect(page.locator('.band.do')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.fin')).toContainText('Next time your numbers are already filled in.');
+  await expect(page.locator('.did li')).toHaveText(['Set 1 45 kg, 9 times', 'Set 2 45 kg, 9 times', 'Set 3 45 kg, 9 times']);
+});
+
+test('the weight steps as the app steps it, and stops at the ends', async ({ page }) => {
+  await page.goto('/');
+  const less = page.getByRole('button', { name: 'Less weight' });
+  for (let i = 0; i < 14; i++) await less.click();
+  await expect(page.locator('#kg')).toHaveText('10');
+  await less.click();
+  await expect(page.locator('#kg')).toHaveText('9');
+  for (let i = 0; i < 12; i++) await less.click();
+  await expect(page.locator('#kg')).toHaveText('1');
+  for (let i = 0; i < 12; i++) await page.getByRole('button', { name: 'One time less' }).click();
+  await expect(page.locator('.nums')).toContainText('1time');
+});
+
+test('a room at the top of the page is also what shows when the page is pulled down, and the bar leaves it with the room', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.locator('.band.do').click();
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(14, 14, 14)');
+  await expect(page.locator('meta[name=theme-color]').first()).toHaveAttribute('content', '#0e0e0e');
+  await into(page, '#missed');
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.locator('header.site')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await into(page, '#year');
+  await page.mouse.wheel(0, 40);
+  await expect(page.locator('header.site')).toHaveCSS('background-color', 'rgb(14, 14, 14)');
 });
 
 const into = (page: Page, selector: string) => page.locator(selector).evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY, behavior: 'instant' }));
 
-// The look is clean: the app in its phones and the code for one are the only pictures.
-test('the home page has no picture but the app in its phones and the code for one', async ({ page }) => {
+// The look is clean: three small faces and the code for a phone are the only pictures.
+test('the home page has no picture but three faces and the code for a phone', async ({ page }) => {
   await page.goto('/');
-  expect(await page.locator('img').evaluateAll((all) => all.filter((i) => !i.closest('.shot, .code-to-phone, .who')).length)).toBe(0);
+  expect(await page.locator('img').evaluateAll((all) => all.filter((i) => !i.closest('.code-to-phone, .who')).length)).toBe(0);
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {
-  test(`orange is for the main action alone, ${colorScheme}`, async ({ page }) => {
+  test(`orange is for the action alone until the set is done, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     await page.goto('/');
     const orange = await page.evaluate(() =>
       [...document.querySelectorAll('body *')].flatMap((e) =>
-        e.closest('.loader, .logo, .point, .moved i')
+        e.closest('.loader, .logo, .rest-line')
           ? []
           : ['', '::before', '::after'].flatMap((part) => {
               const s = getComputedStyle(e, part);
@@ -132,64 +217,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
               return [s.backgroundColor, part ? '' : s.color, s.borderTopWidth !== '0px' ? s.borderTopColor : ''].some((c) => {
                 const [r, g, b, a = 1] = (c.match(/[\d.]+/g) ?? []).map(Number);
                 return a > 0 && r! > 150 && r! - g! > 60 && g! >= b!;
-              }) && !e.matches('.b.main')
+              }) && !e.matches('.b.main, .band')
                 ? [`${e.tagName}.${e.className}${part}`]
                 : [];
             }),
       ),
     );
     expect(orange).toEqual([]);
-  });
-}
-
-/** Scrolls so that the reader is at this moment of the day, 0 to 3. */
-const moment = (page: Page, i: number) => page.locator(`#m${i + 1}`).evaluate((e) => e.scrollIntoView({ behavior: 'instant' }));
-/** What the pinned day shows: the moments whose words are there, the phone on top and the count. */
-const now = (page: Page) =>
-  page.evaluate(() => {
-    const there = (e: Element) => +getComputedStyle(e).opacity > 0.99;
-    // A phone screen is there once it has slid all the way up over the one before.
-    const up = (e: Element) => parseFloat(getComputedStyle(e.querySelector('img.light')!).translate.split(' ')[1] ?? '0') === 0;
-    return {
-      text: [...document.querySelectorAll('.moment .text')].flatMap((e, i) => (there(e) ? [i] : [])),
-      phone: [...document.querySelectorAll('.moment .shot')].flatMap((e, i) => (up(e) ? [i] : [])).pop(),
-      count: [...document.querySelectorAll('.count > span')].flatMap((e, i) => (there(e) ? [i] : [])).pop(),
-    };
-  });
-
-test('on a computer the day holds still, and the row one reads turns to ink, opens, and changes the phone', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
-  for (const i of [0, 1, 2, 3, 1]) {
-    await moment(page, i);
-    await expect.poll(() => now(page), { message: `${i}` }).toEqual({ text: [i], phone: i, count: i });
-    const text = (await page.locator('.moment .text').nth(i).boundingBox())!;
-    // The open words lie between their heading and the next.
-    expect(text.y).toBeGreaterThanOrEqual((await page.locator('.moment h2').nth(i).boundingBox())!.y + 50);
-    if (i < 3) expect(text.y + text.height).toBeLessThan((await page.locator('.moment h2').nth(i + 1).boundingBox())!.y);
-    else expect(text.y + text.height).toBeLessThan(900);
-    const phone = (await page.locator('.moment .shot').nth(i).boundingBox())!;
-    expect(phone.y).toBeGreaterThanOrEqual(80);
-    expect(phone.y + phone.height).toBeLessThanOrEqual(900);
-  }
-});
-
-test('the clock beside a moment is a link to it', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
-  await moment(page, 0);
-  await page.getByRole('link', { name: '18:08' }).click();
-  await expect.poll(async () => (await now(page)).count).toBe(2);
-});
-
-for (const [width, height, motion] of [[390, 844, 'no-preference'], [1440, 900, 'reduce'], [768, 1024, 'no-preference']] as const) {
-  test(`without a pinned day every moment is open with its phone, ${width} ${motion}`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: motion });
-    await page.setViewportSize({ width, height });
-    await page.goto('/');
-    for (const text of await page.locator('.moment .text').all()) await expect(text).toHaveCSS('opacity', '1');
-    const tops = await page.locator('.moment .shot').evaluateAll((all) => all.map((e) => e.getBoundingClientRect().top + scrollY));
-    expect(new Set(tops.map(Math.round)).size).toBe(4);
   });
 }
 
@@ -215,7 +249,7 @@ test('the button in the bar is quiet while another orange one is in view, and or
   await expect(get).not.toHaveClass(/main/);
   await into(page, '#missed');
   await expect(get).toHaveClass(/main/);
-  await into(page, '#end');
+  await page.locator('#install .band').scrollIntoViewIfNeeded();
   await expect(get).not.toHaveClass(/main/);
 });
 
@@ -241,7 +275,7 @@ test('a phone has a menu that opens, leads to a part and closes, also from the k
   const menu = page.locator('#menu');
   await open.press('Enter');
   await expect(menu).toBeVisible();
-  await expect(menu.getByRole('link')).toHaveText(['A day with it', 'A missed day', 'Plans', 'With someone', 'What is the catch?', 'How to get it', 'Get it for Android']);
+  await expect(menu.getByRole('link')).toHaveText(['Today', 'A missed day', 'With someone', 'Your year', 'Plans', 'What is the catch?', 'How to get it', 'Get it for Android']);
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
   await open.click();
@@ -285,20 +319,35 @@ test('the menu keeps the keyboard and the page still, gives both back, and Back 
   await expect(page).toHaveURL(/privacy/);
 });
 
-test('the missed workout can be put on another free day', async ({ page }) => {
+test('a workout one cannot go to moves to the next empty day, and the week can be started again', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await into(page, '#missed');
-  await expect(page.getByRole('radio', { name: 'Tuesday' })).toBeChecked();
-  const moved = page.locator('.moved');
-  const place = async () => {
-    const box = (await moved.boundingBox())!;
-    return box.x + box.y;
-  };
-  const before = await place();
-  await page.getByRole('radio', { name: 'Tuesday' }).press('ArrowRight');
-  await expect(page.getByRole('radio', { name: 'Thursday' })).toBeChecked();
-  await expect(page.locator('.says')).toContainText('on Thursday', { useInnerText: true });
-  await expect.poll(place).toBeGreaterThan(before + 40);
+  const day = (name: string) => page.locator(`.week7 li[data-day="${['Mon', 'Tue', 'Wed', 'Thu'].indexOf(name)}"]`);
+  await expect(day('Tue')).not.toContainText('Back and biceps');
+  await page.getByRole('button', { name: 'I can’t go on Monday' }).press('Enter');
+  await expect(day('Tue')).toContainText('Back and bicepsfrom Monday');
+  await expect(day('Mon')).toContainText('Back and biceps, not done');
+  await expect(page.locator('.says')).toContainText('Back and biceps is on Tuesday now. The app says: You can still do Monday’s workout.');
+  // The keyboard stays with the workout.
+  await expect(page.getByRole('button', { name: 'I can’t go on Tuesday' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(day('Thu')).toContainText('Back and bicepsfrom Monday');
+  // Only where an empty day follows.
+  for (let i = 0; i < 6; i++) await page.locator('.week7 button:visible').last().click();
+  await expect(page.locator('.week7 button:visible')).toHaveCount(0);
+  await expect(page.locator('.week7 .what')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Start the week again' }).click();
+  await expect(day('Mon')).toContainText('Back and biceps');
+  await expect(page.locator('.week7 .gone')).toHaveCount(0);
+  await expect(page.locator('.says')).toHaveText('An example week: three workouts, four empty days.');
+});
+
+test('the week is this week, and today is marked', async ({ page }) => {
+  await page.clock.install({ time: new Date('2027-03-04T10:00:00') });
+  await page.goto('/');
+  await expect(page.locator('.week7 li > b')).toHaveText(['1', '2', '3', '4', '5', '6', '7']);
+  await expect(page.locator('.week7 li.now')).toContainText('Thu');
+  await expect(page.locator('.days7 li.now')).toHaveText('T4');
 });
 
 test('the year grows as it is read to, and the number counts what is shown', async ({ page }) => {
@@ -313,56 +362,21 @@ test('the year grows as it is read to, and the number counts what is shown', asy
 
 test('a cheer rises beside the friend and leaves', async ({ page }) => {
   await page.goto('/');
-  await page.locator('[data-cheer]').first().click();
+  await page.getByRole('button', { name: 'Send “Go!” to Anu' }).click();
   await expect(page.locator('.cheer')).toHaveText('Go!');
+  await expect(page.locator('#sent')).toHaveText('“Go!” sent. Anu sees it between sets.');
   await expect(page.locator('.cheer')).toHaveCount(0);
 });
 
 test('the words arrive when reached, and nothing waits for who asks for less movement', async ({ page }) => {
   await page.goto('/');
-  const words = page.locator('#stronger .head');
+  const words = page.locator('#missed .head');
   await expect(words).toHaveCSS('opacity', '0');
-  await into(page, '#stronger');
+  await into(page, '#missed');
   await expect(words).toHaveCSS('opacity', '1');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   for (const part of await page.locator('[data-in]').all()) await expect(part).toHaveCSS('opacity', '1');
-});
-
-test('the phones show the app in the chosen light or dark, and only that picture', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
-  await page.goto('/');
-  await expect(page.locator('.shot')).toHaveCount(5);
-  const shown = () => page.locator('.shot img:visible').evaluateAll((all) => all.map((i) => i.getAttribute('src')));
-  expect(await shown()).toEqual(['today', 'today', 'set', 'rest', 'done'].map((s) => `/app/${s}-light.webp`));
-  await page.locator('header.site [data-switch]:visible').click();
-  await expect.poll(shown).toEqual(['today', 'today', 'set', 'rest', 'done'].map((s) => `/app/${s}-dark.webp`));
-});
-
-test('choosing another exercise moves nothing below it', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  const names = page.locator('#first input');
-  const heights = new Set<number>();
-  for (let i = 0; i < 6; i++) {
-    await names.nth(i).evaluate((e) => (e as HTMLInputElement).click());
-    heights.add(await page.locator('#first').evaluate((e) => (e as HTMLElement).offsetHeight));
-  }
-  expect(heights.size).toBe(1);
-});
-
-test('one exercise at a time says how, also from the keyboard', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  await into(page, '#first');
-  const names = page.locator('#first input');
-  await expect(names).toHaveCount(6);
-  await expect(page.locator('.notes:visible')).toHaveCount(1);
-  await names.nth(1).press('ArrowRight');
-  await expect(names.nth(2)).toBeChecked();
-  await expect(page.locator('.notes:visible')).toContainText('Watch for');
-  const name = (await page.locator('.strip label').nth(2).boundingBox())!;
-  expect(Math.abs(name.x + name.width / 2 - page.viewportSize()!.width / 2)).toBeLessThan(8);
 });
 
 test('every choice of days and place shows the ready plans for it, and every plan can be found', async ({ page }) => {
@@ -456,6 +470,11 @@ test.describe('without scripts', () => {
   test.use({ javaScriptEnabled: false });
   test('there is no switch and no loader, and the page is whole', async ({ page }) => {
     await page.goto('/');
+    // Nothing that would do nothing: the set and the week are examples, and the way to the app is there.
+    for (const dead of ['.band.do', '.pm', '.week7 button', '.hero .fin']) await expect(page.locator(dead).first()).toBeHidden();
+    await expect(page.locator('[data-cheer]').first()).toBeDisabled();
+    await expect(page.locator('.hero .fig').first()).toHaveText('45kg');
+    await expect(page.locator('.hero').getByRole('link', { name: 'Get it for Android' })).toBeVisible();
     await expect(page.locator('[data-switch]').first()).toBeHidden();
     await expect(page.locator('.loader')).toBeHidden();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -463,7 +482,7 @@ test.describe('without scripts', () => {
 });
 
 /** Holds the letters back, as a slow line would. */
-const slow = (page: Page) => page.route('**/fonts/geist.woff2', async (route) => (await new Promise((r) => setTimeout(r, 1500)), route.continue()));
+const slow = (page: Page) => page.route('**/fonts/bricolage.woff2', async (route) => (await new Promise((r) => setTimeout(r, 1500)), route.continue()));
 
 test('the loader shows only when the letters are slow, leaves with them, and not again in the visit', async ({ page }) => {
   await slow(page);
@@ -533,8 +552,6 @@ test('the week shows the chosen days, and a day shows its exercises', async ({ p
 
 // The owner's rule: no blue anywhere.
 test.describe('colour', () => {
-  // For the one style that hides the app's pictures.
-  test.use({ bypassCSP: true });
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`no pixel of the home page is blue, ${colorScheme}`, async ({ page }) => {
       test.setTimeout(120_000);
@@ -546,8 +563,7 @@ test.describe('colour', () => {
       const found: string[] = [];
       for (let i = 0; i < 24; i++) {
         await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), (to * i) / 23);
-        // The app's pictures show its 3D figures, which are not ours to colour.
-        const data = await sharp(await page.screenshot({ style: '.shot img { visibility: hidden }' })).removeAlpha().raw().toBuffer();
+        const data = await sharp(await page.screenshot()).removeAlpha().raw().toBuffer();
         let blue = 0;
         for (let p = 0; p < data.length; p += 3) if (data[p + 2]! > data[p]! + 12) blue++;
         if (blue) found.push(`position ${i}: ${blue} pixels`);

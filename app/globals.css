@@ -1,28 +1,34 @@
-/* Clean and plain: white, one ink, thin lines, and orange for the one action. The sun is in the logo alone. */
+/* Rooms: white at home, black while you train, and the whole screen orange only when it is done. Headings and
+   figures are Bricolage Grotesque, narrow and heavy; the action is a band as wide as the page. The sun is in the
+   logo alone. */
 @font-face{font-family:H;src:url(/fonts/geist.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:B;src:url(/fonts/bricolage.woff2) format('woff2');font-weight:800;font-display:swap}
 
-/* Every colour of the site ("White and orange"). Change them here and nowhere else (lib/colours.ts reads them).
-   ink3 is for marks, never for small words. */
+/* Every colour of the site. Change them here and nowhere else (lib/colours.ts reads them).
+   ink3 is for marks, never for small words. --room is the ground while one trains. */
 :root{color-scheme:dark light;
-  --bg:#0e0e0e;--bg2:#1d1d1d;--ink:#f2f2f0;--ink2:#a5a5a2;--ink3:#767674;--line:#2a2a2a;--act:#ff7a45;--on-act:#121212;--edge:#2a2a2a;
+  --bg:#0e0e0e;--bg2:#1d1d1d;--ink:#f2f2f0;--ink2:#a5a5a2;--ink3:#767674;--line:#2a2a2a;--act:#ff7a45;--on-act:#121212;--room:#000000;
   --gutter:1.5rem;--text:1.0625rem;--h3:1.1875rem;
-  --d2:clamp(2.25rem,11.3vw,2.75rem);--d3:clamp(1.5rem,7.7vw,1.875rem);--d4:1.5rem;--pad-top:4rem;--pad-end:4.5rem;
+  --d2:clamp(2.5rem,13vw,3.75rem);--d3:clamp(2rem,9.6vw,2.5rem);--d4:1.5rem;--pad-top:4.5rem;--pad-end:5rem;
   --out:cubic-bezier(.2,.7,.2,1);
   /* The top bar: its height at the top of a page, and once one reads. */
   --bar:4.5rem;--bar-c:3.5rem}
 @media (prefers-color-scheme:light){:root{
-  --bg:#ffffff;--bg2:#f2f2f1;--ink:#121212;--ink2:#5d5d5b;--ink3:#8a8a87;--line:#dcdcda;--act:#f0531f;--on-act:#121212;--edge:#0e0e0e}}
+  --bg:#ffffff;--bg2:#f2f2f1;--ink:#121212;--ink2:#5d5d5b;--ink3:#8a8a87;--line:#dcdcda;--act:#f0531f;--on-act:#121212;--room:#0e0e0e}}
 @media (min-width:48rem){:root{--gutter:3rem;--text:1.3125rem;--h3:1.1875rem;
-  --d2:clamp(2.75rem,6.67vw,7rem);--d3:clamp(1.875rem,3.89vw,4.25rem);--d4:clamp(1.5rem,2.22vw,2.25rem);--pad-top:7.5rem;--pad-end:8rem;--bar:6rem;--bar-c:4rem}}
+  --d2:clamp(3.75rem,7.6vw,8.5rem);--d3:clamp(2.5rem,4.6vw,5rem);--d4:clamp(1.5rem,2.22vw,2.25rem);--pad-top:8rem;--pad-end:8.5rem;--bar:6rem;--bar-c:4rem}}
 
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-/* Pulled past an end, a page shows its own colour, never black. */
+/* Pulled past an end, a page shows its own colour: at the top that of the room one is in. */
 html{background:var(--bg);overscroll-behavior-y:none;scroll-padding-top:calc(var(--bar-c) + 1rem);overflow-x:clip}
-body{overflow-wrap:anywhere;color:var(--ink);font:1.0625rem/1.47 H,system-ui,sans-serif;letter-spacing:-.006em;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+html.in-black{background:var(--room)}
+html.in-orange{background:var(--act)}
+body{overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:1.0625rem/1.47 H,system-ui,sans-serif;letter-spacing:-.006em;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%}
 ul,ol{list-style:none}
 a{color:inherit;text-underline-offset:.3em}
+button{font:inherit;letter-spacing:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip{position:absolute;left:-999rem;background:var(--ink);color:var(--bg);padding:.75rem 1rem}
@@ -30,19 +36,24 @@ a{color:inherit;text-underline-offset:.3em}
 .wrap{width:100%;max-width:90rem;margin-inline:auto;padding-inline:var(--gutter)}
 .dim{color:var(--ink2)}
 
-.display{font-weight:500;letter-spacing:-.045em;line-height:1;text-wrap:balance;overflow-wrap:break-word}
-h2.display{font-size:var(--d2);line-height:.96;letter-spacing:-.05em}
+/* The voice: narrow and heavy. */
+.display,.t,.fig{font-family:B,H,system-ui,sans-serif;font-weight:800;letter-spacing:.022em;line-height:.92;text-wrap:balance;overflow-wrap:break-word}
+h2.display{font-size:var(--d2)}
 br.w{display:none}
 @media (min-width:48rem){br.w{display:inline}br.n{display:none}}
 .l{display:block}
 h3{font-size:var(--h3);font-weight:600;letter-spacing:-.012em;line-height:1.25;text-wrap:balance}
-.t{font-weight:500;letter-spacing:-.045em;line-height:1;text-wrap:balance}
 h1.t{font-size:min(var(--d2),6rem);overflow-wrap:anywhere}
 p,li{text-wrap:pretty}
 .lead,.note{text-wrap:balance}
 .lead{color:var(--ink2);max-width:35rem}
 .note{margin-top:1.25rem;color:var(--ink2);max-width:35rem}
 .small{font-size:.9375rem;line-height:1.47;color:var(--ink2)}
+
+/* The rooms. What stands in one takes its colours; the top bar takes those of the room under it. */
+[data-room=black]{--bg:var(--room);--bg2:#1d1d1d;--ink:#f2f2f0;--ink2:#a5a5a2;--ink3:#767674;--line:#2a2a2a}
+[data-room=orange]{--bg:var(--act);--bg2:#121212;--ink:#121212;--ink2:#121212;--ink3:#121212;--line:#121212}
+[data-room=black],[data-room=orange]{background:var(--bg);color:var(--ink)}
 
 /* The header stays, so that the download is always at hand. It is one height in the page, and reading pushes its
    upper part out of sight; what is in it moves down into what stays. Nothing on the page shifts. */
@@ -55,6 +66,8 @@ header.site.stuck .brand{scale:.86}
 header.site .brand .logo,.menu .logo{height:1.5rem;width:auto}
 @media (min-width:48rem){header.site .brand .logo{height:1.875rem}}
 .logo{display:block}
+.logo .o,[data-room=orange] .logo .sun{display:none}
+[data-room=orange] .logo .o{display:inline}
 header.site nav{display:none;font-size:.9375rem;font-weight:500}
 header.site .wrap>nav{position:relative;margin-right:1rem;gap:.25rem}
 header.site nav a{display:inline-flex;align-items:center;min-height:3rem;text-decoration:none}
@@ -70,8 +83,8 @@ header.site .wrap>.k{display:none}
 html:has(.menu:popover-open){overflow:hidden}
 .menu:popover-open{display:flex;flex-direction:column}
 .menu .top{display:flex;flex:none;justify-content:space-between;align-items:center;min-height:var(--bar);border-bottom:1px solid var(--line)}
-header.site .menu nav{display:grid;gap:0;margin:1rem 0 2rem;font-size:min(9.7vw,2.25rem);letter-spacing:-.04em}
-header.site .menu nav a{border-bottom:1px solid var(--line);padding:.375rem 0;line-height:1.1;min-height:3.75rem}
+header.site .menu nav{display:grid;gap:0;margin:1rem 0 2rem;font:800 min(13vw,3.25rem)/1 B,H,system-ui,sans-serif}
+header.site .menu nav a{border-bottom:1px solid var(--line);padding:.5rem 0;min-height:4.25rem}
 .menu .foot{display:grid;flex:none;justify-items:center;gap:.5rem;margin-top:auto}
 .menu .foot .b{justify-self:stretch}
 @media (prefers-reduced-motion:no-preference){
@@ -87,6 +100,9 @@ header.site .menu nav a{border-bottom:1px solid var(--line);padding:.375rem 0;li
 }
 @keyframes arrive{from{opacity:0;translate:0 16px}}
 @media (max-height:30rem){.js header.site,header.site{position:static}}
+header.site[data-room] .wrap{border-color:transparent}
+[data-room=orange] .b:not(.main){color:#fff}
+@media (prefers-reduced-motion:no-preference){header.site,html{transition:translate .24s var(--out),background-color .35s var(--out),color .35s var(--out)}}
 
 /* Buttons: the action orange, any other on the quiet surface. */
 .b{position:relative;z-index:0;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.5rem;padding:.5rem 1.75rem;border:0;border-radius:.875rem;background:none;color:var(--ink);font:600 1.0625rem/1.25 H,system-ui,sans-serif;letter-spacing:-.006em;text-align:center;text-decoration:none}
@@ -101,202 +117,261 @@ header.site .menu nav a{border-bottom:1px solid var(--line);padding:.375rem 0;li
 .src:hover{text-decoration:underline}
 .src svg{width:1.125rem;height:1.125rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .go,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.75rem;margin-top:2rem}
+.b.ink{color:var(--bg)}
+.b.ink::before{background:var(--ink)}
 
-/* A phone drawn plainly: a dark edge and the screen inside, straight on. Its width is --pw. */
-.shot{--pw:min(21.375rem,100%);width:var(--pw);flex:none;padding:calc(var(--pw) * .02);border-radius:calc(var(--pw) * .125);background:var(--edge)}
-.shot img{width:100%;height:auto;background:var(--bg);border-radius:calc(var(--pw) * .105)}
-.shot .dark{display:none}
-@media (prefers-color-scheme:dark){.shot .dark{display:block}.shot .light{display:none}}
-
-/* The first screen: the words on the bottom edge, and the app cut by the fold. */
-.hero{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:2rem var(--gutter) 4rem}
-.hero h1{margin-left:-.04em;font-size:min(12.8vw,5.5rem);line-height:.96;letter-spacing:-.055em}
-.intro{margin-top:1.375rem;max-width:28.75rem}
-.intro p{font-size:var(--text);line-height:1.43;letter-spacing:-.012em}
-.intro .go{margin-top:1.5rem;font-size:1.0625rem}
-.hero .shot{align-self:center;margin-top:3.5rem}
-@media (max-width:47.98rem){.hero .go{flex-direction:column;align-items:stretch}.hero .src{display:none}.intro{max-width:none;align-self:stretch}}
+/* The action: a band as wide as the page, its word huge and low, where either thumb finds it. */
+.band{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;width:100%;min-height:max(8.5rem,17svh);border:0;border-radius:0;padding:1rem var(--gutter) 1.25rem;background:var(--act);color:var(--on-act);text-align:left;text-decoration:none;cursor:pointer}
+.band b{display:block;font:800 clamp(3.75rem,19vw,6rem)/.82 B,H,system-ui,sans-serif;letter-spacing:.022em}
+.band.long b{font-size:clamp(2.25rem,11vw,4rem);line-height:.9}
+.band small{display:block;margin-bottom:.625rem;font:600 .9375rem/1.3 H,system-ui,sans-serif;letter-spacing:0}
+.band svg{flex:none;width:clamp(2.5rem,12vw,4rem);height:auto;fill:none;stroke:currentColor;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+.band.quiet{background:var(--bg2);color:var(--ink)}
+.band.quiet svg{visibility:hidden}
+.band.dark{background:#121212;color:#fff}
+.band:focus-visible{outline-color:currentColor;outline-offset:-10px}
+.band:active>span{translate:0 3px}
 @media (min-width:64rem){
-  .hero{min-height:calc(100svh - var(--bar));overflow:clip;padding:3.5rem var(--gutter) 3.25rem}
-  .hero h1{order:1;margin-top:auto;padding-top:2.5rem;font-size:min(8.89vw,14.2svh,11rem);line-height:.92}
-  .intro{margin-top:0}
-  .intro .go{margin-top:2rem}
-  .hero .shot{--pw:min(25.3vw,40.4svh,30rem);position:absolute;right:var(--gutter);top:5.75rem;margin:0}
+  .band{min-height:max(11rem,23svh);padding:1.5rem var(--gutter) 1.75rem}
+  .band b{font-size:min(11vw,18svh,11rem)}
+  .band.long b{font-size:min(8vw,14svh,8rem)}
+  .band small{font-size:1.0625rem}
+  .band svg{width:min(6vw,5.5rem)}
 }
+
+/* The first screen: what Brawno is, and one set to do. White until the first Done, then the black room with the
+   figures and the band alone, and orange when the third set is done. Every state lies in the same places, so
+   nothing moves under the thumb. */
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;min-height:calc(100svh - var(--bar));background:var(--bg);color:var(--ink)}
+.say,.inroom{grid-area:1/1;padding:1rem var(--gutter) 0}
+.set{grid-area:2/1;align-self:end;padding:1.25rem var(--gutter) .75rem}
+.fin{grid-area:1/1/3/2;padding:1.5rem var(--gutter) 1.5rem}
+.hero>.band{grid-area:3/1}
+.hero h1{font-size:clamp(2.75rem,min(14.4vw,7.4svh),4.5rem)}
+.say p{margin-top:.875rem;max-width:30rem;font-size:var(--text);line-height:1.4;letter-spacing:-.012em}
+.say .go{margin-top:1rem}
+.inroom .name{font-size:clamp(2.75rem,14.4vw,4.5rem)}
+.log{margin-top:1.25rem;border-bottom:1px solid var(--line)}
+.log li{display:flex;justify-content:space-between;gap:1rem;border-top:1px solid var(--line);padding:.75rem 0;font-weight:600}
+.log li span{font-weight:400;color:var(--ink2)}
+.then{color:var(--ink2)}
+.then::before{content:"Then";display:block;margin-top:1.25rem;font-size:.9375rem}
+.then li{display:flex;justify-content:space-between;gap:1rem;padding:.25rem 0}
+.then li:nth-child(n+2){display:none}
+.where{display:flex;flex-wrap:wrap;align-items:baseline;gap:.125rem 1rem;font-size:.9375rem;color:var(--ink2)}
+.where b{font-size:1.1875rem;font-weight:600;color:var(--ink)}
+.where .last{margin-left:auto}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);align-items:end;margin-top:.75rem}
+.stage>*{grid-area:1/1}
+.nums{display:grid;gap:.5rem}
+.nums>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem .75rem}
+.fig{font-size:min(27vw,12.5svh,9.5rem);line-height:.8;letter-spacing:.02em;white-space:nowrap}
+.fig small{margin-left:.5rem;font:500 1.1875rem/1 H,system-ui,sans-serif;letter-spacing:0;color:var(--ink2)}
+.pm{display:flex;flex:none;gap:.5rem}
+.pm button{width:3.25rem;height:3.25rem;border:0;border-radius:.75rem;background:var(--bg2);font-size:1.625rem;line-height:1;cursor:pointer}
+.pm button:active{scale:.94}
+.clock .fig{font-size:min(41vw,17svh,15rem)}
+.clock p+p{margin-top:.75rem;max-width:26rem;color:var(--ink2)}
+.rest-line{height:3px;margin-top:.75rem;background:var(--line)}
+.rest-line i{display:block;height:100%;background:var(--act);transform-origin:left}
+.fin h2{font-size:min(43vw,26svh,22rem);line-height:.8;margin-left:-.03em;white-space:nowrap}
+.fin h2:focus{outline:0}
+.fin .sum{margin-top:1rem;max-width:34rem;font-size:1.375rem;font-weight:700;line-height:1.27;letter-spacing:-.015em}
+.fin .did+p{margin-top:1rem;border-top:2px solid var(--line);padding-top:.875rem;max-width:34rem;font-size:var(--text);font-weight:500;line-height:1.4}
+.again{min-height:3rem;margin-top:.75rem;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:.3em;cursor:pointer}
+.hero[data-room] .where b{display:none}
+.figs{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin-top:1rem;font-weight:600}
+.figs span{white-space:nowrap}
+.figs b{margin-right:.125em;font:800 min(13vw,7svh,5.5rem)/.9 B,H,system-ui,sans-serif;letter-spacing:.02em}
+.did{display:none;margin-top:1rem;font-weight:500}
+.did li{display:flex;gap:1rem;border-top:2px solid var(--line);padding:.5rem 0;max-width:34rem}
+.did li span{margin-left:auto}
+/* What is not of this state is there, unseen, and holds its room. */
+.hero[data-room] .say p,.hero:not([data-room=black]) .inroom,.hero[data-room=orange] .set,
+.hero:not([data-s=set]) .nums,.hero:not([data-s=rest]) .clock,.hero:not([data-room=orange]) :is(.fin,.get),.hero[data-room=orange] .do{opacity:0;visibility:hidden}
+/* The first heading stays for who cannot see the rooms. */
+.hero[data-room] h1{opacity:0}
+/* Without the script there is nothing to press: the set is an example, and whole. */
+html:not(.js) :is(.hero .do,.pm){display:none}
 @media (prefers-reduced-motion:no-preference){
-  .intro{animation:arrive .5s .25s var(--out) backwards}
-  .hero .shot{animation:up .7s .25s var(--out) backwards}
-  @supports (animation-timeline:view()){
-    @media (min-width:64rem){.hero .shot{animation:up .7s .25s var(--out) backwards,pull linear forwards;animation-timeline:auto,view();animation-range:normal,exit 0% exit 70%}}
-  }
+  .hero{transition:background-color .35s var(--out),color .35s var(--out)}
+  .hero :is(h1,.say p,.inroom,.set,.nums,.clock,.fin){transition:opacity .3s .08s var(--out),translate .3s .08s var(--out),visibility 0s}
+  .hero[data-room] .say p,.hero:not([data-room=black]) .inroom,.hero[data-room=orange] .set,
+  .hero:not([data-s=set]) .nums,.hero:not([data-s=rest]) .clock,.hero:not([data-room=orange]) .fin{translate:0 -14px;transition:opacity .14s cubic-bezier(.4,0,1,1),translate .14s cubic-bezier(.4,0,1,1),visibility 0s .14s}
+  .band{transition:background-color .3s var(--out),color .3s var(--out)}
+  .band>span{transition:translate .1s}
+  .rest-line i{transition:transform 1s linear}
+  .say{animation:arrive .5s .1s var(--out) backwards}
+  .hero .set{animation:arrive .5s .2s var(--out) backwards}
 }
-@keyframes up{from{transform:translateY(48px)}}
-@keyframes pull{to{translate:0 -7rem}}
-
-/* The day: four moments on thin lines, told by the clock. As it stands, every one is open with its phone. */
-.story{position:relative;padding-inline:var(--gutter)}
-.mark{position:absolute;top:0}
-.dayhead{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:1.75rem;font-size:.9375rem;color:var(--ink2)}
-.count{display:none}
-.moments{margin-top:2.5rem}
-.moment{display:grid;gap:2rem;border-top:1px solid var(--line);padding-block:1.75rem 3rem}
-.moment:last-child{border-bottom:1px solid var(--line)}
-.row{display:grid;align-content:start}
-.row h2.display{font-size:var(--d3);line-height:1.04;letter-spacing:-.045em}
-.time{display:inline-flex;align-items:center;justify-self:start;min-height:3rem;min-width:3rem;font-size:.9375rem;text-decoration:none}
-.text{margin-top:1.25rem;max-width:28.75rem;font-size:var(--text);line-height:1.43;color:var(--ink2)}
-.moment .shot{--pw:min(21.25rem,100%);justify-self:center}
-@media (min-width:48rem){.row{grid-template-columns:8.5rem minmax(0,1fr)}.time{grid-row:span 2;align-self:start;margin-top:.5rem}.text{grid-column:2}}
-@media (min-width:64rem){.moment{grid-template-columns:minmax(0,1fr) 21.25rem;gap:4rem}.moment .shot{margin-right:5rem}}
-/* The day holds still on a computer: the moment one reads turns to ink and opens, and the phone shows it. Opening
-   is the rows below moving down by the height of the words, so that only transform and opacity change. */
-@media (prefers-reduced-motion:no-preference) and (min-width:64rem) and (min-height:40rem){
-  @supports (animation-timeline:view()){
-    .story{--open:7.5rem;view-timeline:--day;height:calc(310svh - var(--bar-c))}
-    .stage{position:sticky;top:var(--bar-c);height:calc(100svh - var(--bar-c));overflow:clip}
-    .count{display:grid;text-align:right}
-    .count span{grid-area:1/1}
-    .moments{width:min(51.25rem,58vw);margin:clamp(1.5rem,9svh,5.125rem) 0 0}
-    .moments::after{content:"";display:block;border-top:1px solid var(--line);translate:0 var(--open)}
-    .moment{display:block;border:0;padding:0}
-    .moment:last-child{border:0}
-    .row h2.display{font-size:min(var(--d3),6.4svh)}
-    .row{position:relative;grid-template-columns:8.5rem minmax(0,1fr);border-top:1px solid var(--line);padding-block:min(1.75rem,3svh)}
-    .time{grid-row:1;align-self:center;margin:0}
-    .text{position:absolute;left:8.5rem;top:calc(100% - .5rem);margin:0}
-    .moment .shot{--pw:min(21.25rem,23.6vw,(100svh - 12rem) / 2.15);position:absolute;right:5rem;top:min(5.25rem,8svh);margin:0}
-    .mark:nth-of-type(2){top:70svh}
-    .mark:nth-of-type(3){top:140svh}
-    .mark:nth-of-type(4){top:calc(210svh - 1px)}
-
-    /* Each later moment begins at --in: the rows move and the phone changes. The one before leaves just ahead. */
-    .moment:nth-child(1){--out:9%}
-    .moment:nth-child(2){--in:13%;--out:42%}
-    .moment:nth-child(3){--in:46%;--out:76%}
-    .moment:nth-child(4){--in:80%}
-    .moment:nth-child(n+2) .row{animation:open linear both;animation-timeline:--day;animation-range:contain var(--in) contain calc(var(--in) + 7%)}
-    .moment:nth-child(n+2) .shot{background:none;clip-path:inset(calc(var(--pw) * .02) round calc(var(--pw) * .105))}
-    .moment:nth-child(n+2) .shot img{background:var(--bg);border-radius:0;box-shadow:0 -1px 0 var(--line),0 -12px 24px -12px var(--line);animation:sheet linear both;animation-timeline:--day;animation-range:contain var(--in) contain calc(var(--in) + 7%)}
-    .moment:first-child .text{animation:go linear both;animation-timeline:--day;animation-range:contain var(--out) contain calc(var(--out) + 4%)}
-    .moment:first-child :is(h2,.time){animation:grey linear both;animation-timeline:--day;animation-range:contain var(--out) contain calc(var(--out) + 7%)}
-    .moment:nth-child(2) .text,.moment:nth-child(3) .text{animation:come linear both,go linear forwards;animation-timeline:--day,--day;animation-range:contain calc(var(--in) + 4%) contain calc(var(--in) + 8%),contain var(--out) contain calc(var(--out) + 4%)}
-    .moment:nth-child(2) :is(h2,.time),.moment:nth-child(3) :is(h2,.time){animation:ink linear both,grey linear forwards;animation-timeline:--day,--day;animation-range:contain var(--in) contain calc(var(--in) + 7%),contain var(--out) contain calc(var(--out) + 7%)}
-    .moment:last-child .text{animation:come linear both;animation-timeline:--day;animation-range:contain calc(var(--in) + 4%) contain calc(var(--in) + 8%)}
-    .moment:last-child :is(h2,.time){animation:ink linear both;animation-timeline:--day;animation-range:contain var(--in) contain calc(var(--in) + 7%)}
-    .count span:first-child{animation:go linear both;animation-timeline:--day;animation-range:contain 13% contain 17%}
-    .count span:nth-child(2){animation:come linear both,go linear forwards;animation-timeline:--day,--day;animation-range:contain 13% contain 17%,contain 46% contain 50%}
-    .count span:nth-child(3){animation:come linear both,go linear forwards;animation-timeline:--day,--day;animation-range:contain 46% contain 50%,contain 80% contain 84%}
-    .count span:nth-child(4){animation:come linear both;animation-timeline:--day;animation-range:contain 80% contain 84%}
-  }
+@media (min-width:64rem){
+  .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto;column-gap:4rem;padding-inline:var(--gutter)}
+  .say,.inroom{grid-area:1/1;padding:2.5rem 0 2rem}
+  .set{grid-area:1/2;padding:2.5rem 0 2rem}
+  .fin{grid-area:1/1/2/3;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:4rem;padding:1.5rem 0 2rem}
+  .fin h2{grid-area:1/1/3/2;font-size:min(27vw,50svh,34rem)}
+  .fin .sum{grid-area:3/1;align-self:end;margin:0;font-size:min(2.25rem,4svh)}
+  .fin .figs{grid-area:1/2;margin-top:1rem;gap:1rem 3rem;font-size:1.3125rem}
+  .figs b{font-size:min(6.6vw,12svh,8rem)}
+  .fin .did{display:block;grid-area:2/2;margin-top:1.5rem;font-size:1.3125rem}
+  .fin .did li{padding:.75rem 0;max-width:none}
+  .fin .did+p{grid-area:3/2;align-self:end;max-width:none}
+  .then li:nth-child(n+2){display:flex}
+  .then li{max-width:30rem;padding:.25rem 0}
+  .then::before{margin-top:1.75rem}
+  .hero>.band{grid-area:2/1/3/3;width:auto;margin-inline:calc(var(--gutter) * -1)}
+  .hero h1,.inroom .name{font-size:min(7.4vw,13.5svh,8.5rem)}
+  .say p{margin-top:1.75rem}
+  .say .go{margin-top:2rem}
+  .log{margin-top:2rem;max-width:30rem}
+  .where{font-size:1.0625rem}
+  .where b{font-size:1.3125rem}
+  .fig{font-size:min(15.5vw,25svh,17rem)}
+  .fig small{font-size:1.5rem}
+  .clock .fig{font-size:min(22vw,40svh,24rem)}
+  .pm button{width:4rem;height:4rem;border-radius:.875rem}
+  .nums{gap:1.25rem}
 }
-@keyframes sheet{from{translate:0 102%}}
-@keyframes open{from{translate:0 var(--open)}to{translate:0 0}}
-@keyframes come{from{opacity:0}to{opacity:1}}
-@keyframes go{from{opacity:1}to{opacity:0}}
-@keyframes ink{from{opacity:.5}to{opacity:1}}
-@keyframes grey{from{opacity:1}to{opacity:.5}}
 
-/* The sections after the day: a hairline, room above and below, heading left and its words right. */
+/* The sections: a hairline, room above and below. Each has its own shape. */
 .sec{position:relative;padding:0 var(--gutter)}
 .sec::before{content:"";display:block;border-top:1px solid var(--line);margin-bottom:var(--pad-top)}
 .sec::after{content:"";display:block;height:var(--pad-end)}
 .sec p{font-size:var(--text);line-height:1.43;letter-spacing:-.012em}
-.sec h2+p,.head p{margin-top:1.25rem}
+.sec h2+p,.head p{margin-top:1.5rem}
 .sec .small,.sec p.small{font-size:.9375rem;line-height:1.47;letter-spacing:0}
+.head p{max-width:34rem}
 @media (min-width:64rem){.head{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:flex-end;gap:1.5rem 2.5rem}.head p{margin-top:0;width:27.5rem;flex:none}}
-h2.small-h.display{font-size:var(--d3);line-height:1.04;letter-spacing:-.045em}
 @media (max-width:47.98rem){.flow .l{display:inline}#h-plans .l{display:block}}
-h3{font-size:var(--h3)}
 
-/* The week of the missed day: a list on a phone, seven columns on a computer. */
-.week7{position:relative;margin-top:2.5rem;--row:3.75rem;--a:min(2.75rem,12vw);--b:min(3.5rem,16vw);--g:min(1rem,4vw)}
-.week7 li{position:relative;display:grid;grid-template-columns:var(--a) var(--b) minmax(0,1fr);align-items:center;gap:var(--g);height:var(--row);border-top:1px solid var(--line);font-size:.9375rem;color:var(--ink2)}
-.week7 li b{font-size:min(2.125rem,10vw);font-weight:500;letter-spacing:-.05em;color:var(--ink)}
-.week7 li:not(.planned) b{color:var(--ink3)}
-.week7 .what{color:var(--ink);font-weight:500;font-size:1.0625rem;line-height:1.3}
-.week7 .missed{color:var(--ink2);font-weight:400;font-size:.9375rem}
-.week7 label{position:absolute;inset:0;cursor:pointer}
-.week7 input:focus-visible~ol{outline:3px solid var(--ink);outline-offset:4px}
-.moved{position:absolute;left:calc(var(--a) + var(--b) + var(--g) * 2);right:0;top:0;height:var(--row);display:flex;flex-direction:column;justify-content:center;pointer-events:none;background:var(--bg);margin-top:1px;height:calc(var(--row) - 1px);translate:0 var(--row)}
-.sec .moved{font-size:1.0625rem;line-height:1.25}
-.moved span{font-size:.9375rem;color:var(--ink2)}
-.moved i{width:1.5rem;height:3px;margin-bottom:.25rem;border-radius:2px;background:var(--act)}
-#missed:has(#to3:checked) .moved{translate:0 calc(var(--row) * 3)}
-#missed:has(#to5:checked) .moved{translate:0 calc(var(--row) * 5)}
-#missed:has(#to6:checked) .moved{translate:0 calc(var(--row) * 6)}
-#missed .says{margin-top:1.25rem;border-top:1px solid var(--line);padding-top:1.25rem;font-size:.9375rem;color:var(--ink2)}
-.says b{font-weight:500;color:var(--ink)}
-.says span{display:none}
-#missed:has(#to1:checked) .on1,#missed:has(#to3:checked) .on3,#missed:has(#to5:checked) .on5,#missed:has(#to6:checked) .on6{display:inline}
+/* Today, as the app draws it: the week, the name, each exercise with last time's weight, and Start. */
+.today .words p+p{margin-top:1rem}
+.today .words .small{margin-top:1.5rem;max-width:30rem}
+.app{margin-top:3rem}
+.days7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));max-width:26rem;margin-left:-.75rem;text-align:center;font-size:.8125rem;font-weight:600;color:var(--ink2)}
+.days7 b{display:grid;place-items:center;width:min(2.375rem,11vw);height:min(2.375rem,11vw);margin:.375rem auto 0;border-radius:.6875rem;font-size:min(1.0625rem,5vw);font-weight:500}
+.days7 .now b{background:var(--ink);color:var(--bg);font-weight:700}
+.sec .app .name{margin-top:1.5rem;font-size:clamp(3rem,15.5vw,7rem);line-height:.92;letter-spacing:.022em}
+.app .about{margin-top:.75rem;color:var(--ink2)}
+.sec .app .about{font-size:1.0625rem}
+.rows5{margin-top:1rem}
+.rows5 li{display:flex;align-items:baseline;gap:.75rem;border-top:1px solid var(--line);padding:.75rem 0;font-size:1.0625rem}
+.rows5 b{flex:1;font-weight:600}
+.rows5 i{font-style:normal;font-size:.9375rem;color:var(--ink2)}
+.rows5 u{min-width:4.25rem;text-align:right;text-decoration:none;font-weight:700}
+.rows5 .mine u{color:var(--ink)}
+.rows5 em{display:block;font-style:normal;font-weight:400;font-size:.9375rem;color:var(--ink2)}
+.app .band{width:auto;min-height:6.5rem;margin:.5rem calc(var(--gutter) * -1) 0;align-items:center}
+.app .band b{font-size:clamp(2.75rem,12vw,4rem)}
 @media (min-width:64rem){
-  .week7{margin-top:7rem}
-  .week7 ol{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-  .week7 li{display:flex;flex-direction:column;align-items:flex-start;gap:0;height:18rem;padding-top:1rem}
-  .week7 li b{margin:1.25rem 0 0 -.05em;font-size:min(6.1vw,5.5rem);line-height:1}
-  .week7 .what{margin-top:1.75rem;padding-right:1rem}
-  .moved{left:0;right:auto;width:calc(100% / 7);top:10.75rem;height:auto;justify-content:start;padding-right:1rem;translate:100% 0}
-  .moved i{margin-bottom:.625rem}
-  #missed:has(#to3:checked) .moved{translate:300% 0}
-  #missed:has(#to5:checked) .moved{translate:500% 0}
-  #missed:has(#to6:checked) .moved{translate:600% 0}
-  #missed .says{border:0;margin-top:.5rem;padding:0}
-}
-@media (prefers-reduced-motion:no-preference){
-  .moved{transition:translate .64s cubic-bezier(.6,0,.2,1)}
-  .moved i,.moved span{transition:opacity .2s .64s}
-  .week7 .missed{transition:opacity .2s .45s}
-  .moving .week7:not(.seen) .missed{opacity:0;transition:none}
-  .moving .week7:not(.seen) .moved{translate:0 0}
-  .moving .week7:not(.seen) .moved :is(i,span){opacity:0}
+  .today{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:4rem}
+  .today::before,.today::after{grid-column:1/-1}
+  .today h2.display{font-size:min(var(--d2),6.6vw)}
+  .today .words{position:sticky;top:calc(var(--bar-c) + 3rem);align-self:start;margin-bottom:var(--pad-end)}
+  .today::after{margin-top:calc(var(--pad-end) * -1)}
+  .today .words p{max-width:30rem}
+  .app{margin:0}
+  .sec .app .name{font-size:min(7.6vw,8rem)}
+  .rows5 li{padding:1rem 0;font-size:1.3125rem}
+  .rows5 i{font-size:1.0625rem}
+  .rows5 u{min-width:6rem}
+  .app .band{margin:1rem 0 0;min-height:7.5rem;padding-inline:2rem}
+  .app .band b{font-size:5rem}
 }
 
-/* The one dark screen. */
-.night{--bg:#0e0e0e;--bg2:#1d1d1d;--ink:#f2f2f0;--ink2:#a5a5a2;--ink3:#767674;--line:#2a2a2a;background:var(--bg);color:var(--ink)}
+/* The week of the missed day: a list on a phone, seven columns on a computer. Today is the ink square. */
+.week7{margin-top:2.5rem;border-bottom:1px solid var(--line)}
+.week7 li{display:grid;grid-template-columns:min(2.5rem,11vw) min(3.5rem,16vw) minmax(0,1fr) auto;align-items:center;gap:.5rem;min-height:4.5rem;border-top:1px solid var(--line);font-size:.9375rem;color:var(--ink2)}
+.week7 li>b{justify-self:start;display:grid;place-items:center;min-width:min(3rem,14vw);height:min(3rem,14vw);border-radius:.75rem;font:800 min(2.375rem,10.5vw)/1 B,H,system-ui,sans-serif;color:var(--ink3)}
+.week7 li.planned>b{color:var(--ink)}
+.week7 li.now>b{background:var(--ink);color:var(--bg);padding-inline:.5rem}
+.week7 .what{font-size:1.0625rem;font-weight:600;line-height:1.25;color:var(--ink)}
+.week7 .what em{display:block;font-style:normal;font-weight:400;font-size:.9375rem;color:var(--ink2)}
+.week7 .gone{font-size:.9375rem}
+.week7 button,.says button{min-height:3rem;color:var(--ink);border:0;border-radius:.75rem;padding:0 .875rem;background:var(--bg2);font-size:.9375rem;font-weight:600;cursor:pointer}
+.week7 button:active,.says button:active{translate:0 1px}
+@media (max-width:23rem){.week7 li{grid-template-columns:min(2.5rem,11vw) min(3.5rem,16vw) minmax(0,1fr);padding-block:.5rem}.week7 button{grid-column:3;justify-self:start}}
+#missed .says{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;min-height:4.5rem;margin-top:1.25rem;font-weight:500}
+.says button{flex:none}
+@media (min-width:64rem){
+  .week7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:6rem;border:0}
+  .week7 li{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:19rem;padding:1rem 1rem 0 0}
+  .week7 li>b{margin:.75rem 0 1.25rem -.625rem;min-width:1.1em;height:auto;border-radius:1rem;padding:.75rem .625rem .625rem;font-size:min(8.4vw,8.5rem);line-height:.8}
+  .week7 button{margin-top:.875rem}
+  @media (max-width:23rem){.week7 li{grid-template-columns:min(2.5rem,11vw) min(3.5rem,16vw) minmax(0,1fr);padding-block:.5rem}.week7 button{grid-column:3;justify-self:start}}
+#missed .says{margin-top:0;border-top:1px solid var(--line);padding-top:1.25rem}
+}
+
+/* With someone: who is where, and three words to send, as large as they are meant. */
+.someone .live{margin-top:2.5rem}
+.who{margin-top:.875rem;border-bottom:1px solid var(--line)}
+.who li{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;padding:.875rem 0;border-top:1px solid var(--line)}
+.who img{width:3rem;height:3rem;border-radius:50%;background:var(--bg2)}
+.who b{margin-right:auto;font-size:var(--d4);font-weight:600;letter-spacing:-.02em}
+.who span{color:var(--ink2)}
+.who .cheer{position:absolute;right:0;top:-.875rem;padding:0 .5rem;background:var(--bg);font-weight:700;color:var(--ink)}
+.sec .cheers{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .3em;margin:2rem 0 0 -.02em;font:800 min(26vw,15rem)/1 B,H,system-ui,sans-serif;letter-spacing:.022em}
+.cheers button{border:0;background:none;font:inherit;letter-spacing:inherit;color:var(--ink3);cursor:pointer}
+.cheers button:is(:hover,:focus-visible,.sent){color:var(--ink)}
+.cheers button:active{translate:0 3px}
+.cheers button:disabled{cursor:auto}
+.sec .cheers+p{margin-top:.75rem}
+.trainer{display:grid;gap:.375rem;margin-top:3rem;border-top:1px solid var(--line);padding-top:1.25rem}
+.sec .trainer p{font-size:1.0625rem;color:var(--ink2)}
+.sec .trainer+p{margin-top:1.5rem}
+@media (prefers-reduced-motion:no-preference){
+  .who .cheer{animation:cheer 1.4s var(--out) forwards}
+  .cheers button{transition:color .2s}
+}
+@keyframes cheer{from{opacity:0;translate:0 24px}15%,85%{opacity:1;translate:0 0}to{opacity:0;translate:0 0}}
+@media (min-width:64rem){
+  .someone{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,35rem);column-gap:4rem}
+  .someone>*,.someone::before,.someone::after{grid-column:1/-1}
+  .someone>.head{display:block;grid-column:1}
+  .someone>.head p{margin-top:2rem;width:auto}
+  .someone>.live{grid-column:2;margin:0;align-self:end}
+  .who img{width:4rem;height:4rem}
+  .who li{gap:1.5rem;padding:1.25rem 0}
+  .sec .cheers{margin-top:4.5rem;justify-content:space-between;font-size:min(19.5vw,15rem)}
+  .trainer{grid-template-columns:minmax(0,1fr) minmax(0,35rem);column-gap:4rem;margin-top:4.5rem}
+}
+
+/* The year, in the black room: a number that counts the weeks as they are read. */
 .night.sec::before{border-color:transparent}
-header.site.night{background:var(--bg)}
-.sum{margin-left:-.05em}
-.sec .sum{font-size:min(43vw,23.75rem);font-weight:500;line-height:.8;letter-spacing:-.07em}
-.night h2.display{font-size:var(--d4);line-height:1.12;letter-spacing:-.03em}
-.night h2+p{margin-top:1rem;color:var(--ink2)}
-.total{display:grid;gap:1.75rem}
-@media (min-width:64rem){.total{display:flex;align-items:flex-end;gap:4rem}.total>div{max-width:30rem}}
-.bars{display:block;width:100%;height:2.625rem;margin-top:3rem;overflow:visible;fill:var(--ink)}
+.sec .sum{font:800 min(56vw,30rem)/.74 B,H,system-ui,sans-serif;letter-spacing:.02em}
+.sec .sum small{display:block;margin:1.25rem 0 0;font:600 1.1875rem/1.3 H,system-ui,sans-serif;letter-spacing:0}
+.night h2.display{font-size:var(--d3)}
+.night h2+p{color:var(--ink2);max-width:30rem}
+.total{display:grid;gap:2.5rem}
+@media (min-width:64rem){.total{display:flex;align-items:flex-end;justify-content:space-between;gap:4rem}.total>div{width:35rem;flex:none}}
+.bars{display:block;width:100%;height:3.5rem;margin-top:3rem;overflow:visible;fill:var(--ink)}
 .bars rect[data-n="0"]{fill:var(--ink3)}
-.bars:hover rect{opacity:.4}
-.bars rect:hover{opacity:1}
 .months{display:flex;justify-content:space-between;margin-top:.875rem;color:var(--ink2)}
 .sec .months{font-size:.9375rem}
 .night .small{margin-top:1.5rem;color:var(--ink2)}
-@media (min-width:64rem){.bars{height:6.5rem;margin-top:7rem}}
+@media (min-width:64rem){.bars{height:8rem;margin-top:6rem}}
 /* public/home.js holds back the bars not yet read to; each grows from the ground. */
 .bars rect{transform-box:fill-box;transform-origin:bottom}
 @media (prefers-reduced-motion:no-preference){
-  .bars rect{transition:transform .32s var(--out),opacity .2s}
+  .bars rect{transition:transform .32s var(--out)}
   .bars rect.wait{transform:scaleY(0)}
 }
-
-/* The year of one lift: one line, its last point marked. */
-.lift{margin-top:3rem}
-.lift .ends{display:flex;justify-content:space-between;align-items:flex-start}
-.lift .ends span:first-child{translate:0 7rem}
-.lift>div{position:relative;margin-top:.75rem;border-bottom:1px solid var(--line)}
-.lift svg{display:block;width:100%;height:9.375rem;overflow:visible}
-.lift polyline{fill:none;stroke:var(--ink);stroke-width:2px;stroke-linejoin:round}
-.point{position:absolute;right:-6px;top:calc(2.67% - 6px);width:12px;height:12px;border-radius:50%;background:var(--act)}
-.cover{position:absolute;inset:-4px -8px 1px 0;background:var(--bg);transform-origin:right;scale:0 1}
+.stronger{margin-top:5rem;border-top:1px solid var(--line);padding-top:3rem}
+.lifts{margin-top:2rem;border-bottom:1px solid var(--line)}
+.lifts li{display:flex;flex-wrap:wrap;align-items:baseline;gap:.125rem 1rem;border-top:1px solid var(--line);padding:1rem 0}
+.lifts b{flex:1 1 9rem;font-size:var(--h3);font-weight:600}
+.lifts span{color:var(--ink2)}
+.lifts strong{min-width:5.5rem;text-align:right;font:800 2rem/1 B,H,system-ui,sans-serif}
 .two{display:grid;gap:1.5rem;margin-top:2.5rem}
 .two h3{font-size:.9375rem;font-weight:400;color:var(--ink2)}
 .two p{margin-top:.375rem}
-@media (min-width:64rem){.lift{margin-top:6rem}.lift .ends span:first-child{translate:0 16.5rem}.lift svg{height:18.75rem}.two{grid-template-columns:1fr 1fr;gap:6rem;margin-top:5rem}}
-@media (prefers-reduced-motion:no-preference){
-  @supports (animation-timeline:view()){
-    .lift{view-timeline:--lift}
-    .cover{animation:draw linear both;animation-timeline:--lift;animation-range:entry 30% cover 55%}
-    .point{animation:pop linear both;animation-timeline:--lift;animation-range:cover 53% cover 57%}
-  }
+@media (min-width:64rem){
+  .stronger{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,35rem);column-gap:4rem;margin-top:8rem;padding-top:5rem}
+  .stronger .lifts{margin:0}
+  .lifts li{padding:1.25rem 0}
+  .lifts strong{font-size:3rem;min-width:9rem}
+  .two{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,35rem);gap:4rem;margin-top:5rem}
 }
-@keyframes draw{from{scale:1 1}to{scale:0 1}}
-@keyframes pop{from{scale:0}}
 
 /* The plan picker: six numbers, five kinds as rows, and the week they give. */
 .choose{width:100%;margin-top:3rem}
@@ -304,7 +379,7 @@ fieldset{border:0;min-width:0}
 .pick input,.week>input,.names>input,.week7>input{position:absolute;left:0;opacity:0}
 .days-pick{display:flex;flex-wrap:wrap;justify-content:space-between;max-width:35rem}
 .days-pick>span{position:relative}
-.days-pick label{display:block;min-width:min(2.75rem,14vw);padding-bottom:.75rem;font-weight:500;font-size:min(clamp(3.25rem,7.2vw,6.5rem),13.5vw);line-height:1;letter-spacing:-.05em;text-align:center;color:var(--ink3);cursor:pointer}
+.days-pick label{display:block;min-width:min(2.75rem,14vw);padding-bottom:.75rem;font:800 min(clamp(4rem,9vw,8.5rem),16vw)/.9 B,H,system-ui,sans-serif;text-align:center;color:var(--ink3);cursor:pointer}
 .days-pick input:checked+label{color:var(--ink)}
 .days-pick label::after{content:"";position:absolute;left:10%;right:10%;bottom:0;height:.25rem;border-radius:2px;background:var(--ink);opacity:0;scale:0 1}
 .days-pick input:checked+label::after{opacity:1;scale:1 1}
@@ -330,7 +405,7 @@ p.choice{font-size:var(--text);line-height:1.43}
 .days li i{display:none}
 @media (max-width:23rem){.days li.on label{grid-template-columns:2.25rem minmax(0,1fr) auto}.days li strong{font-size:1.25rem}.days li em{font-size:.8125rem}}
 .days li b,.days li em{font-size:.9375rem;font-weight:400;font-style:normal;color:var(--ink2)}
-.days li strong{font-size:var(--d4);font-weight:500;letter-spacing:-.03em;line-height:1.12}
+.days li strong{font-size:var(--d4);font-weight:600;letter-spacing:-.02em;line-height:1.12}
 .lists>div{display:none}
 .r0:checked~.lists>.l0{display:block}
 .r0:checked~.days>.n0 strong{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.25em}
@@ -374,104 +449,47 @@ p.choice{font-size:var(--text);line-height:1.43}
 #plans:has(#d5:checked) .dn.n5{display:inline}
 #plans:has(#d6:checked) .dn.n6{display:inline}
 
-/* Exercise names in a row wider than the page; the one in the middle is ink and has its notes. */
-.sec.see{overflow:clip}
-.names{margin-top:3.5rem}
-.strip{touch-action:pan-y;user-select:none;display:flex;gap:.48em;width:max-content;margin-left:50%;font-size:min(13.5vw,9.375rem);translate:-8.536em 0}
-.strip label{white-space:nowrap;font-weight:500;line-height:1.15;letter-spacing:-.055em;color:var(--ink3);cursor:pointer}
-.allnotes{display:grid}
-.notes{grid-area:1/1;visibility:hidden;display:grid;align-content:start;gap:1.25rem;width:100%;max-width:50rem;margin:2rem auto 0}
-.notes li{border-top:1px solid var(--line);padding-top:.875rem;font-size:1.0625rem;line-height:1.47}
-.notes li span{display:block;margin-bottom:.375rem;font-size:.9375rem;color:var(--ink2)}
-@media (min-width:64rem){.names{margin-top:7rem}.notes{grid-template-columns:repeat(3,minmax(0,1fr));gap:3rem;margin-top:3.5rem}}
-.names:has(#see0:checked) .strip{translate:-2.683em 0}
-.names:has(#see0:checked) .strip label:nth-child(1){color:var(--ink)}
-.names:has(#see0:focus-visible) .strip label:nth-child(1){outline:3px solid var(--ink);outline-offset:4px}
-.names:has(#see0:checked) .notes:nth-of-type(1){visibility:visible;--in:arrive}
-.names:has(#see1:checked) .strip{translate:-8.536em 0}
-.names:has(#see1:checked) .strip label:nth-child(2){color:var(--ink)}
-.names:has(#see1:focus-visible) .strip label:nth-child(2){outline:3px solid var(--ink);outline-offset:4px}
-.names:has(#see1:checked) .notes:nth-of-type(2){visibility:visible;--in:arrive}
-.names:has(#see2:checked) .strip{translate:-13.393em 0}
-.names:has(#see2:checked) .strip label:nth-child(3){color:var(--ink)}
-.names:has(#see2:focus-visible) .strip label:nth-child(3){outline:3px solid var(--ink);outline-offset:4px}
-.names:has(#see2:checked) .notes:nth-of-type(3){visibility:visible;--in:arrive}
-.names:has(#see3:checked) .strip{translate:-18.156em 0}
-.names:has(#see3:checked) .strip label:nth-child(4){color:var(--ink)}
-.names:has(#see3:focus-visible) .strip label:nth-child(4){outline:3px solid var(--ink);outline-offset:4px}
-.names:has(#see3:checked) .notes:nth-of-type(4){visibility:visible;--in:arrive}
-.names:has(#see4:checked) .strip{translate:-22.442em 0}
-.names:has(#see4:checked) .strip label:nth-child(5){color:var(--ink)}
-.names:has(#see4:focus-visible) .strip label:nth-child(5){outline:3px solid var(--ink);outline-offset:4px}
-.names:has(#see4:checked) .notes:nth-of-type(5){visibility:visible;--in:arrive}
-.names:has(#see5:checked) .strip{translate:-27.033em 0}
-.names:has(#see5:checked) .strip label:nth-child(6){color:var(--ink)}
-.names:has(#see5:focus-visible) .strip label:nth-child(6){outline:3px solid var(--ink);outline-offset:4px}
-.names:has(#see5:checked) .notes:nth-of-type(6){visibility:visible;--in:arrive}
-@media (prefers-reduced-motion:no-preference){
-  .strip{transition:translate .5s var(--out)}
-  .strip label{transition:color .2s}
-  .notes li{animation:var(--in,none) .2s var(--out) backwards}
-  .notes li:nth-child(2){animation-delay:.04s}.notes li:nth-child(3){animation-delay:.08s}
-}
-
-/* With someone. */
-.someone h3{margin:0;font-size:1.1875rem}
-.trainer{margin-top:3rem;border-top:1px solid var(--line);padding-top:1.25rem}
-.sec .trainer p{margin-top:.375rem;font-size:1.0625rem;color:var(--ink2)}
-.someone>div+div{margin-top:2.5rem}
-.someone p.small{color:var(--ink2)}
-.who{margin-top:.875rem;border-bottom:1px solid var(--line)}
-.who li{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;padding:.875rem 0;border-top:1px solid var(--line)}
-.who img{width:3rem;height:3rem;border-radius:50%;background:var(--bg2)}
-.who b{margin-right:auto;font-size:var(--d4);font-weight:500;letter-spacing:-.03em}
-.who span{color:var(--ink2)}
-.cheers{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem}
-.cheers .b{min-height:3rem;padding-inline:1.375rem;border-radius:.75rem;cursor:pointer}
-.sec .cheers+p{margin-top:2.5rem}
-.who .cheer{position:absolute;right:0;top:-.75rem;padding:0 .5rem;background:var(--bg);font-weight:600;color:var(--ink)}
-@media (prefers-reduced-motion:no-preference){.who .cheer{animation:cheer 1.4s var(--out) forwards}}
-@keyframes cheer{from{opacity:0;translate:0 24px}15%,85%{opacity:1;translate:0 0}to{opacity:0;translate:0 0}}
-@media (min-width:64rem){
-  .someone{display:grid;grid-template-columns:minmax(0,30rem) minmax(0,35rem);justify-content:space-between;column-gap:4rem}
-  .someone::before,.someone::after{grid-column:1/-1}
-  .someone>div+div{margin:.5rem 0 0}
-  .someone h2+p{margin-top:2.5rem}
-  .trainer{margin-top:4.5rem}
-  .who img{width:4rem;height:4rem}
-  .who li{gap:1.5rem;padding:1.25rem 0}
-}
-
-/* The catch: a question left, the answer right. */
-.sec .under{margin-top:1rem}
+/* The catch: the answer first, as large as it is short, then what people ask next. */
+.none{margin:1rem 0 0 -.03em}
+.sec .none{font:800 min(40vw,24rem)/.8 B,H,system-ui,sans-serif;letter-spacing:.02em}
+.sec .under{margin-top:1.5rem;max-width:34rem}
 .rows{margin-top:2.5rem;border-bottom:1px solid var(--line)}
 .rows>div{display:grid;gap:.5rem;border-top:1px solid var(--line);padding:1.25rem 0 1.5rem}
-.rows h3,.prose h2{font-size:var(--d4);font-weight:500;letter-spacing:-.03em;line-height:1.12}
+.rows h3,.prose h2{font-size:var(--d4);font-weight:600;letter-spacing:-.02em;line-height:1.12}
 .links{display:flex;flex-wrap:wrap;column-gap:2rem;margin-top:.5rem}
 .sec .links{font-size:1.0625rem;font-weight:500}
 .links a{display:inline-flex;align-items:center;min-height:3rem}
-@media (min-width:64rem){.rows{margin-top:6rem}.rows>div{grid-template-columns:minmax(0,568fr) minmax(0,660fr) minmax(0,116fr);gap:0;padding:2rem 0 2.5rem}}
+@media (min-width:64rem){
+  .catch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,35rem);column-gap:4rem}
+  .catch::before,.catch::after{grid-column:1/-1}
+  .catch>div:first-of-type{position:sticky;top:calc(var(--bar-c) + 3rem);align-self:start;margin-bottom:var(--pad-end)}
+  .catch::after{margin-top:calc(var(--pad-end) * -1)}
+  .catch h2.display{font-size:var(--d3)}
+  .rows{margin:0}
+  .rows>div{padding:1.5rem 0 2rem}
+}
 
-/* Install: four numbers, what the phone will ask, and a code for a camera. */
+/* Install: four numbers, what the phone will ask, a code for a camera, and the band that ends the page. */
 .code-to-phone{display:none}
 .steps{counter-reset:step;margin-top:2.25rem;border-bottom:1px solid var(--line)}
-.steps li{counter-increment:step;display:grid;grid-template-columns:2.75rem minmax(0,1fr);column-gap:1.25rem;align-content:start;border-top:1px solid var(--line);padding:1rem 0 1.25rem}
-.steps li::before{content:counter(step);grid-row:span 2;font-size:3.5rem;font-weight:500;letter-spacing:-.05em;line-height:1}
+.steps li{counter-increment:step;display:grid;grid-template-columns:3.25rem minmax(0,1fr);column-gap:1rem;align-content:start;border-top:1px solid var(--line);padding:1rem 0 1.25rem}
+.steps li::before{content:counter(step);grid-row:span 2;font:800 4.5rem/.85 B,H,system-ui,sans-serif}
 .steps h3{margin-top:.25rem}
 .sec .steps p{grid-column:2;margin-top:.375rem;font-size:1.0625rem;color:var(--ink2)}
 .sec .steps+p{margin-top:1.5rem;max-width:41rem;color:var(--ink2)}
-.phone-first .b{width:100%}
-.phone-first{margin-top:1.75rem}
+.install::after{display:none}
+.install>.band,.install>.soon{width:auto;margin:3rem calc(var(--gutter) * -1) 0}
+.install>.soon{display:block;padding:2rem var(--gutter);font-size:var(--d3)}
 @media (min-width:64rem){
-  .phone-first{display:none}
   .code-to-phone{display:flex;align-items:flex-end;gap:1.5rem;flex:none}
   .code-to-phone figcaption{max-width:11rem;text-align:right;font-size:.9375rem;color:var(--ink2)}
   .code-to-phone img{background:#fff;padding:.5rem;border-radius:.625rem}
-  .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:6.5rem;border:0}
+  .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:5rem;border:0}
   .steps li{display:block;padding:1.25rem 2rem 0 0}
-  .steps li::before{display:block;margin-left:-.04em;font-size:7.5rem}
+  .steps li::before{display:block;margin-left:-.03em;font-size:min(13vw,13rem);line-height:.8}
   .steps h3{margin-top:1.75rem}
-  .sec .steps+p{margin-top:4.5rem}
+  .sec .steps+p{margin-top:3rem}
+  .install>.band,.install>.soon{margin-top:6rem}
 }
 @media (prefers-reduced-motion:no-preference){
   .moving .steps li{opacity:0;translate:0 24px;transition:opacity .5s var(--out),translate .5s var(--out)}
@@ -481,14 +499,6 @@ p.choice{font-size:var(--text);line-height:1.43}
   .moving [data-in]:not(.steps){opacity:0;translate:0 16px;transition:opacity .5s var(--out),translate .5s var(--out)}
   .moving [data-in].in:not(.steps){opacity:1;translate:0 0}
 }
-
-/* The first words again. */
-.last h2.display{margin-left:-.05em;font-size:min(12.8vw,5.5rem);line-height:.96;letter-spacing:-.055em}
-@media (min-width:64rem){.last h2.display{font-size:min(8.89vw,11rem);line-height:.92}}
-.last{--pad-end:4rem}
-.last .go{gap:1.25rem 2rem;margin-top:1.75rem}
-@media (max-width:47.98rem){.last .go{flex-direction:column;align-items:stretch;text-align:left}}
-@media (min-width:64rem){.last{--pad-top:10rem;--pad-end:10.5rem}.last .go{margin-top:3.5rem}}
 
 /* Shared plans and profiles. */
 .page{padding-block:clamp(2.5rem,7vw,6rem) clamp(4rem,9vw,8rem)}
@@ -507,7 +517,7 @@ p.choice{font-size:var(--text);line-height:1.43}
 .plan li.has .day-name{color:var(--ink)}
 .plan .block{grid-area:1/3;height:auto;padding:0;overflow:visible;color:var(--ink)}
 .plan .block::before,.plan .block::after{display:none}
-.plan .block b{font:500 1.1875rem/1.3 H,system-ui,sans-serif;letter-spacing:0;overflow-wrap:anywhere}
+.plan .block b{font:600 1.1875rem/1.3 H,system-ui,sans-serif;letter-spacing:0;overflow-wrap:anywhere}
 .plan li:not(.has) b{color:var(--ink2);font-weight:400;font-size:1rem}
 @media (min-width:56rem){
   .plan{grid-template-columns:repeat(7,minmax(0,1fr));gap:1rem;align-items:start}
@@ -528,7 +538,7 @@ p.choice{font-size:var(--text);line-height:1.43}
 .lines{white-space:pre-line;color:var(--ink2);flex:0 1 18rem}
 .plans a{display:block;padding-block:1.25rem;text-decoration:none}
 .plans a:hover strong{text-decoration:underline;text-decoration-thickness:2px}
-.plans strong{display:block;font:500 clamp(1.75rem,4vw,2.75rem)/1.1 H,system-ui,sans-serif;letter-spacing:-.03em}
+.plans strong{display:block;font:800 clamp(2.25rem,5vw,3.5rem)/1 B,H,system-ui,sans-serif}
 .plans span{color:var(--ink2)}
 .code{font-size:clamp(2.75rem,13vw,10rem);letter-spacing:.02em;margin-block:1.5rem}
 .threes span{display:inline-block;margin-right:.3em}
@@ -598,19 +608,6 @@ footer.site .logo{display:block;width:100%;height:auto;margin-top:2.5rem}
   @supports (animation-timeline:view()){footer.site .logo{animation:lift linear both;animation-timeline:view();animation-range:entry 0% entry 100%}}
 }
 @keyframes lift{from{translate:0 40px}}
-/* The pace: the week, the year and the plans are where one acts or something moves, and they get the room. The
-   rest are shorter. */
-#missed,#year,#plans{--pad-top:5rem;--pad-end:5.5rem}
-.sec.short{--pad-top:3rem;--pad-end:3.5rem}
-@media (min-width:48rem){
-  #missed,#year,#plans{--pad-top:10rem;--pad-end:10.5rem}
-  .sec.short{--pad-top:5rem;--pad-end:5rem}
-}
-@media (min-width:64rem){
-  .short .lift{margin-top:3.5rem}.short .lift svg{height:13.75rem}.short .lift .ends span:first-child{translate:0 11.75rem}.short .two{margin-top:3rem}
-  .short .names{margin-top:4rem}.short .notes{margin-top:2.5rem}
-  .short .rows{margin-top:3.5rem}.short .steps{margin-top:4rem}.sec.short .steps+p{margin-top:2.5rem}
-}
 
 /* A plain page: the name of each part left, its words right, a rule between. */
 @media (min-width:64rem){
@@ -620,3 +617,5 @@ footer.site .logo{display:block;width:100%;height:auto;margin-top:2.5rem}
   .prose h2+*{margin-top:0;border-top:1px solid var(--line);padding-top:2rem}
   .prose h2~ul,.prose h2~ol{padding-left:1.25rem}
 }
+@keyframes come{from{opacity:0}}
+main:has(.install)+footer.site .wrap{border-top:0}

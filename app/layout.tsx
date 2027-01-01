@@ -42,10 +42,11 @@ const columns: [string, [string, string][]][] = [
 ];
 
 const MENU = [
-  ['A day with it', 'day'],
+  ['Today', 'day'],
   ['A missed day', 'missed'],
-  ['Plans', 'plans'],
   ['With someone', 'together'],
+  ['Your year', 'year'],
+  ['Plans', 'plans'],
   ['What is the catch?', 'yours'],
   ['How to get it', 'install'],
 ] as const;
@@ -62,6 +63,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
+        <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>
@@ -74,7 +76,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               <Logo id="o-head" />
             </a>
             <nav aria-label="On the first page">
-              <a href="/#day">A day with it</a>
+              <a href="/#day">Today</a>
               <a href="/#plans">Plans</a>
               <a href="/#yours">What is the catch?</a>
               <span aria-hidden="true" />

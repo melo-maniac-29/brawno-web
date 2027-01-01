@@ -15,24 +15,20 @@
       if (words) words.textContent = will;
       else b.setAttribute('aria-label', (b.title = will));
     }
+    tint();
+  };
+  /** The browser's own bar takes the colour of the page, or of the room at its top. */
+  const tint = () => {
+    const top = d.querySelector('header.site[data-room]');
     for (const m of d.querySelectorAll('meta[name=theme-color]')) {
       m.dataset.was ??= m.content;
-      m.content = t ? getComputedStyle(h).getPropertyValue('--bg') : m.dataset.was;
+      m.content = top ? getComputedStyle(top).getPropertyValue('--bg') : t ? getComputedStyle(h).getPropertyValue('--bg') : m.dataset.was;
     }
   };
   /** The whole page changes at once and softly, where the browser can. */
-  const change = async (to) => {
+  const change = (to) => {
     t = to;
     if (still || !d.startViewTransition) return paint();
-    // The other pictures of the phones in view are fetched first, so that they change with the page.
-    const coming = [...d.querySelectorAll(`.shot img.${dark() ? 'dark' : 'light'}`)].filter((i) => {
-      const r = i.parentElement.getBoundingClientRect();
-      return r.bottom > 0 && r.top < innerHeight;
-    });
-    await Promise.race([
-      Promise.all(coming.map((i) => ((i.loading = 'eager'), i.decode().catch(() => {})))),
-      new Promise((r) => setTimeout(r, 400)),
-    ]);
     h.classList.add('theming');
     const turn = d.startViewTransition(paint);
     turn.ready.catch(() => {}); // a tab in the background skips the movement, not the change
@@ -52,20 +48,30 @@
     menu();
   });
 
-  // The bar: compact once one reads, gone on the way down and back on the way up, marking the part in view.
+  // The bar: compact once one reads, gone on the way down and back on the way up, marking the part in view, and
+  // in the colours of the room under it.
   const bar = () => {
     const top = d.querySelector('header.site'), nav = top.querySelector('.wrap > nav'), line = nav.querySelector('span');
     const links = [...nav.querySelectorAll('a')];
-    const day = d.getElementById('day'), year = d.getElementById('year'), pinned = matchMedia('(min-width:64rem)');
-    let was = scrollY, asked;
+    let was = scrollY, asked, room;
     const read = () => {
       asked = 0;
-      const at = scrollY, held = !still && pinned.matches && day?.getBoundingClientRect(), n = year?.getBoundingClientRect();
+      const at = scrollY, edge = top.getBoundingClientRect().bottom;
       top.classList.toggle('stuck', at > 24);
-      // The pinned day keeps the bar.
-      top.classList.toggle('away', at > 200 && at >= was && (at > was || top.classList.contains('away')) && !(held && held.top < 100 && held.bottom > innerHeight));
-      top.classList.toggle('night', !!n && n.top <= 0 && n.bottom > 80);
+      top.classList.toggle('away', at > 200 && at >= was && (at > was || top.classList.contains('away')));
       was = at;
+      let under = '';
+      for (const e of d.querySelectorAll('main [data-room]')) {
+        const r = e.getBoundingClientRect();
+        if (r.top <= edge + 1 && r.bottom > edge) under = e.dataset.room;
+      }
+      if (under !== room) {
+        (room = under) ? (top.dataset.room = room) : top.removeAttribute('data-room');
+        tint();
+      }
+      // Pulled past the top, the page shows the room that is there.
+      h.classList.toggle('in-black', room === 'black' && at < innerHeight);
+      h.classList.toggle('in-orange', room === 'orange' && at < innerHeight);
       let here;
       for (const a of links) {
         const r = d.getElementById(a.hash.slice(1))?.getBoundingClientRect();
@@ -79,11 +85,12 @@
     const ask = () => (asked ||= requestAnimationFrame(read));
     addEventListener('scroll', ask, { passive: true });
     addEventListener('resize', ask, { passive: true });
+    addEventListener('room', ask);
     d.fonts.ready.then(ask);
     read();
 
     // One orange action at a time: the bar's button is quiet while the page shows its own.
-    const get = top.querySelector('.k'), others = d.querySelectorAll('main .b.main'), shown = new Set();
+    const get = top.querySelector('.k'), others = d.querySelectorAll('main :is(.b.main, .b.ink, .band)'), shown = new Set();
     if (!get) return;
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) shown[e.isIntersecting ? 'add' : 'delete'](e.target);
@@ -131,6 +138,6 @@
   let done;
   const end = () => (done = 1, h.classList.remove('loading'));
   setTimeout(() => done || h.classList.add('loading'), 300);
-  d.fonts.load('500 1em H').finally(end);
+  d.fonts.load('800 1em B').finally(end);
   for (const e of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(e, end, { passive: true });
 })(document, document.documentElement);

@@ -71,10 +71,10 @@ it('tells Android that this site belongs to the app', () => {
   expect(statement.target.sha256_cert_fingerprints[0]).toMatch(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/);
 });
 
-it('has one font, Geist, of 35 KB at most, with its licence on the licences page', () => {
-  expect(readdirSync('out/fonts').sort()).toEqual(['OFL.txt', 'geist.woff2']);
-  expect(statSync('out/fonts/geist.woff2').size).toBeLessThanOrEqual(35 * 1024);
-  expect(read('licences.html')).toContain('Geist');
+it('has two fonts of 45 KB together at most, each with its licence on the licences page', () => {
+  expect(readdirSync('out/fonts').sort()).toEqual(['OFL-bricolage.txt', 'OFL.txt', 'bricolage.woff2', 'geist.woff2']);
+  expect(statSync('out/fonts/geist.woff2').size + statSync('out/fonts/bricolage.woff2').size).toBeLessThanOrEqual(45 * 1024);
+  for (const name of ['Geist', 'Bricolage Grotesque']) expect(read('licences.html')).toContain(name);
 });
 
 // The font is cut to Latin; anything else in a heading would show in another face.

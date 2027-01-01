@@ -44,9 +44,6 @@ function minutes(routine) {
 const how = JSON.parse(await readFile(from('assets/how.json'), 'utf8'));
 const listName = (id) => how[id]?.short ?? names[id];
 const nameAmong = (id, all) => (all.some((o) => o !== id && listName(o) === listName(id)) ? names[id] : listName(id));
-// The exercises the home page shows one by one, with how to do them and what to watch for.
-const shown = ['dumbbell-goblet-squat', 'barbell-bench-press', 'lat-pulldown', 'push-up', 'barbell-hip-thrust', 'front-plank-on-elbows', 'dumbbell-curl', 'bird-dog'];
-await writeFile('data/see.json', JSON.stringify(shown.map((id) => ({ name: listName(id), how: how[id].how, watch: byId.get(id).mistakes.map((m) => m.label) }))) + '\n');
 // Where the days fall when a plan does not say (docs/plan-format.md).
 const spread = [[0], [0, 3], [0, 2, 4], [0, 1, 3, 4], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5, 6]];
 // "3 sets of 10", "3 times, 20 seconds": what a person reads beside an exercise.

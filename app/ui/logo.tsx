@@ -9,7 +9,9 @@ export const Logo = ({ id }: { id: string }) => (
     <clipPath id={id}>
       <circle cx="600" cy="110" r="56" />
     </clipPath>
-    <g clipPath={`url(#${id})`}>
+    {/* On orange the sun would be lost: there the o is ink, like the other letters (app/globals.css). */}
+    <circle className="o" cx="600" cy="110" r="41" fill="none" stroke="currentColor" strokeWidth="30" />
+    <g className="sun" clipPath={`url(#${id})`}>
       <g transform="translate(600 110)">
         <rect x="-60" y="-60" width="120" height="120" fill="#ff7a45" />
         <g>
