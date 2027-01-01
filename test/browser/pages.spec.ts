@@ -193,14 +193,45 @@ for (const [width, height, motion] of [[390, 844, 'no-preference'], [1440, 900, 
   });
 }
 
-test('the top bar leaves on the way down and comes back on the way up, with the download on it', async ({ page }) => {
+/** How much of the bar can be seen. */
+const barShows = (page: Page) => page.locator('header.site').evaluate((e) => Math.round(e.getBoundingClientRect().bottom));
+
+test('the top bar is roomy at the top and compact once one reads, leaves on the way down and returns on the way up', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  expect(await barShows(page)).toBe(96);
+  // The bar's ends are the page's ends.
+  expect((await page.locator('header.site .brand').boundingBox())!.x).toBe(48);
+  await into(page, '#yours');
+  await expect.poll(() => barShows(page)).toBeLessThanOrEqual(0);
+  await page.mouse.wheel(0, -100);
+  await expect.poll(() => barShows(page)).toBe(64);
+});
+
+test('the button in the bar is quiet while another orange one is in view, and orange after that', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const get = page.locator('header.site .k');
-  await into(page, '#yours');
-  await expect(get).not.toBeInViewport();
-  await page.mouse.wheel(0, -300);
-  await expect(get).toBeInViewport();
+  await expect(get).not.toHaveClass(/main/);
+  await into(page, '#missed');
+  await expect(get).toHaveClass(/main/);
+  await into(page, '#end');
+  await expect(get).not.toHaveClass(/main/);
+});
+
+test('the bar marks the part one is reading, and a part jumped to is not covered by it', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const current = page.locator('header.site .wrap > nav [aria-current]');
+  await expect(current).toHaveCount(0);
+  for (const name of ['What is the catch?', 'Plans']) {
+    await page.locator('header.site .wrap > nav').getByRole('link', { name }).click();
+    await expect(current).toHaveText(name);
+    const heading = await page.locator(name === 'Plans' ? '#plans h2' : '#yours h2').boundingBox();
+    expect(heading!.y).toBeGreaterThanOrEqual(await barShows(page));
+    await page.mouse.wheel(0, -10);
+  }
 });
 
 test('a phone has a menu that opens, leads to a part and closes, also from the keyboard', async ({ page }) => {
@@ -220,6 +251,38 @@ test('a phone has a menu that opens, leads to a part and closes, also from the k
   await menu.getByRole('link', { name: 'Plans' }).click();
   await expect(menu).toBeHidden();
   await expect(page.locator('#plans')).toBeInViewport();
+});
+
+test('the menu keeps the keyboard and the page still, gives both back, and Back closes it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/privacy');
+  await page.goto('/');
+  const open = page.getByRole('button', { name: 'Menu' });
+  const menu = page.locator('#menu');
+  await open.press('Enter');
+  await expect(menu.getByRole('button', { name: 'Close' })).toBeFocused();
+  for (let i = 0; i < 14; i++) {
+    await page.keyboard.press('Tab');
+    // Past the last control the browser's own bar may have the keyboard; the page behind never does.
+    expect(await page.evaluate(() => document.activeElement === document.body || !!document.activeElement!.closest('#menu'))).toBe(true);
+  }
+  await page.mouse.wheel(0, 800);
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(open).toBeFocused();
+  await open.click();
+  await menu.locator('[data-switch]').click();
+  await expect(menu.locator('[data-switch]')).toHaveText(/Switch to (light|dark)/);
+  await page.goBack();
+  await expect(menu).toBeHidden();
+  await expect(page).toHaveURL(/\/$/);
+  // Closing it left no step behind: one Back now leaves the page.
+  await open.click();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  await page.goBack();
+  await expect(page).toHaveURL(/privacy/);
 });
 
 test('the missed workout can be put on another free day', async ({ page }) => {
@@ -272,7 +335,7 @@ test('the phones show the app in the chosen light or dark, and only that picture
   await expect(page.locator('.shot')).toHaveCount(5);
   const shown = () => page.locator('.shot img:visible').evaluateAll((all) => all.map((i) => i.getAttribute('src')));
   expect(await shown()).toEqual(['today', 'today', 'set', 'rest', 'done'].map((s) => `/app/${s}-light.webp`));
-  await page.locator('footer.site [data-switch]').click();
+  await page.locator('header.site [data-switch]:visible').click();
   await expect.poll(shown).toEqual(['today', 'today', 'set', 'rest', 'done'].map((s) => `/app/${s}-dark.webp`));
 });
 
@@ -355,21 +418,38 @@ test('the headers are the ones we mean', async ({ request }) => {
   expect((await request.get('/.well-known/assetlinks.json')).headers()['content-type']).toContain('application/json');
 });
 
-test('light or dark follows the device until chosen, and the choice stays on the next page', async ({ page }) => {
+test('one switch in the bar says what it will do, follows the device until chosen, and the choice stays', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await page.goto('/');
+  await expect(page.locator('footer.site [data-switch]')).toHaveCount(0);
   const ground = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
   const light = await ground();
-  const button = page.locator('footer.site [data-switch]');
-  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  const button = page.locator('header.site .wrap > [data-switch]');
+  const box = (await button.boundingBox())!;
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(48);
+  await expect(button).toHaveAccessibleName('Switch to dark');
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await expect(button).toHaveAccessibleName('Switch to light');
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await button.click();
-  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(button).toHaveAccessibleName('Switch to light');
   expect(await ground()).not.toBe(light);
   await page.goto('/privacy');
   expect(await ground()).not.toBe(light);
   expect(await page.locator('meta[name=theme-color]').first().getAttribute('content')).toBe('#0e0e0e');
   await button.press('Enter');
-  expect(await ground()).toBe(light);
+  await expect.poll(ground).toBe(light);
+});
+
+test('another tab follows the switch', async ({ page, context }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  const other = await context.newPage();
+  await other.emulateMedia({ colorScheme: 'light' });
+  await other.goto('/privacy');
+  await page.locator('header.site .wrap > [data-switch]').click();
+  await expect(other.locator('html')).toHaveCSS('color-scheme', 'dark');
+  await expect(other.locator('html')).toHaveCSS('background-color', 'rgb(14, 14, 14)');
 });
 
 test.describe('without scripts', () => {

@@ -7,16 +7,18 @@
   --bg:#0e0e0e;--bg2:#1d1d1d;--ink:#f2f2f0;--ink2:#a5a5a2;--ink3:#767674;--line:#2a2a2a;--act:#ff7a45;--on-act:#121212;--edge:#2a2a2a;
   --gutter:1.5rem;--text:1.0625rem;--h3:1.1875rem;
   --d2:clamp(2.25rem,11.3vw,2.75rem);--d3:clamp(1.5rem,7.7vw,1.875rem);--d4:1.5rem;--pad-top:4rem;--pad-end:4.5rem;
-  --out:cubic-bezier(.2,.7,.2,1)}
+  --out:cubic-bezier(.2,.7,.2,1);
+  /* The top bar: its height at the top of a page, and once one reads. */
+  --bar:4.5rem;--bar-c:3.5rem}
 @media (prefers-color-scheme:light){:root{
   --bg:#ffffff;--bg2:#f2f2f1;--ink:#121212;--ink2:#5d5d5b;--ink3:#8a8a87;--line:#dcdcda;--act:#f0531f;--on-act:#121212;--edge:#0e0e0e}}
 @media (min-width:48rem){:root{--gutter:3rem;--text:1.3125rem;--h3:1.1875rem;
-  --d2:clamp(2.75rem,6.67vw,7rem);--d3:clamp(1.875rem,3.89vw,4.25rem);--d4:clamp(1.5rem,2.22vw,2.25rem);--pad-top:7.5rem;--pad-end:8rem}}
+  --d2:clamp(2.75rem,6.67vw,7rem);--d3:clamp(1.875rem,3.89vw,4.25rem);--d4:clamp(1.5rem,2.22vw,2.25rem);--pad-top:7.5rem;--pad-end:8rem;--bar:6rem;--bar-c:4rem}}
 
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* Pulled past an end, a page shows its own colour, never black. */
-html{background:var(--bg);overscroll-behavior-y:none;scroll-padding-top:5rem;overflow-x:clip}
+html{background:var(--bg);overscroll-behavior-y:none;scroll-padding-top:calc(var(--bar-c) + 1rem);overflow-x:clip}
 body{overflow-wrap:anywhere;color:var(--ink);font:1.0625rem/1.47 H,system-ui,sans-serif;letter-spacing:-.006em;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%}
 ul,ol{list-style:none}
@@ -43,39 +45,49 @@ p,li{text-wrap:pretty}
 .small{font-size:.9375rem;line-height:1.47;color:var(--ink2)}
 .over{font-size:.9375rem;color:var(--ink2)}
 
-/* The header stays, so that the download is always at hand. */
+/* The header stays, so that the download is always at hand. It is one height in the page, and reading pushes its
+   upper part out of sight; what is in it moves down into what stays. Nothing on the page shifts. */
 header.site{position:sticky;top:0;z-index:10;background:var(--bg)}
-header.site .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 2.5rem;max-width:none;width:auto;margin-inline:var(--gutter);padding:.5rem 0;min-height:4rem;border-bottom:1px solid var(--line)}
-@media (min-width:48rem){header.site .wrap{min-height:5rem}}
-.brand{display:flex;align-items:center;min-height:3rem;margin-right:auto}
+.js header.site{top:calc(var(--bar-c) - var(--bar))}
+header.site .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;max-width:none;width:auto;margin-inline:var(--gutter);padding:0;min-height:var(--bar);border-bottom:1px solid var(--line)}
+header.site.stuck .wrap>:not(.menu){translate:0 calc((var(--bar) - var(--bar-c)) / 2)}
+header.site.stuck .brand{scale:.86}
+.brand{display:flex;align-items:center;min-height:3rem;margin-right:auto;transform-origin:left center}
 header.site .brand .logo,.menu .logo{height:1.5rem;width:auto}
 @media (min-width:48rem){header.site .brand .logo{height:1.875rem}}
 .logo{display:block}
-header.site nav{display:none;gap:2.5rem;font-size:.9375rem;font-weight:500}
+header.site nav{display:none;font-size:.9375rem;font-weight:500}
+header.site .wrap>nav{position:relative;margin-right:1rem;gap:.25rem}
 header.site nav a{display:inline-flex;align-items:center;min-height:3rem;text-decoration:none}
-header.site nav a:hover{text-decoration:underline}
+header.site .wrap>nav a{padding-inline:.875rem;border-radius:.625rem;color:var(--ink2)}
+header.site .wrap>nav a:is(:hover,:focus-visible){background:var(--bg2);color:var(--ink)}
+header.site .wrap>nav a[aria-current]{color:var(--ink)}
+header.site .wrap>nav span{position:absolute;left:0;bottom:.25rem;width:100px;height:2px;background:var(--ink);transform-origin:left;opacity:0;pointer-events:none}
 @media (min-width:64rem){header.site .wrap>nav{display:flex}}
 header.site .wrap>.k{display:none}
-.menu-open,.menu button{min-width:3rem;min-height:3rem;border:0;background:none;color:var(--ink);font:500 .9375rem H,system-ui,sans-serif;text-align:right;cursor:pointer}
+.menu-open,.menu .top button{min-width:3rem;min-height:3rem;border:0;background:none;color:var(--ink);font:500 .9375rem H,system-ui,sans-serif;text-align:right;cursor:pointer}
 @media (min-width:64rem){header.site .wrap>.k{display:inline-flex}.menu-open{display:none}}
-.menu{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0 var(--gutter) 2.5rem;overflow:auto;background:var(--bg);color:var(--ink)}
+.menu{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0 var(--gutter) 1.5rem;overflow:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink)}
+html:has(.menu:popover-open){overflow:hidden}
 .menu:popover-open{display:flex;flex-direction:column}
-.menu .top{display:flex;justify-content:space-between;align-items:center;min-height:4rem;border-bottom:1px solid var(--line)}
-header.site .menu nav{display:grid;gap:0;margin:2rem 0 2.5rem;font-size:min(9.7vw,2.375rem);letter-spacing:-.04em}
-header.site .menu nav a{border-bottom:1px solid var(--line);padding:.5rem 0;line-height:1.1;min-height:4.25rem}
-.menu .b{flex:none;margin-top:auto}
+.menu .top{display:flex;flex:none;justify-content:space-between;align-items:center;min-height:var(--bar);border-bottom:1px solid var(--line)}
+header.site .menu nav{display:grid;gap:0;margin:1rem 0 2rem;font-size:min(9.7vw,2.25rem);letter-spacing:-.04em}
+header.site .menu nav a{border-bottom:1px solid var(--line);padding:.375rem 0;line-height:1.1;min-height:3.75rem}
+.menu .foot{display:grid;flex:none;justify-items:center;gap:.5rem;margin-top:auto}
+.menu .foot .b{justify-self:stretch}
 @media (prefers-reduced-motion:no-preference){
   header.site{transition:translate .24s var(--out)}
-  header.site.away:not(:focus-within){translate:0 -100%}
-  .menu:popover-open{animation:down .32s var(--out)}
-  .menu:popover-open nav a{animation:arrive .3s var(--out) backwards}
-  .menu nav a:nth-child(2){animation-delay:.04s!important}.menu nav a:nth-child(3){animation-delay:.08s!important}
-  .menu nav a:nth-child(4){animation-delay:.12s!important}.menu nav a:nth-child(5){animation-delay:.16s!important}
-  .menu nav a:nth-child(6){animation-delay:.2s!important}
+  header.site .wrap>:not(.menu){transition:translate .24s var(--out),scale .24s var(--out)}
+  header.site .wrap>nav span{transition:transform .3s var(--out),opacity .2s}
+  header.site.away:not(:has(:focus-visible)):not(:has(.menu:popover-open)){translate:0 -100%}
+  .menu:popover-open{animation:come .2s var(--out)}
+  .menu:popover-open nav a,.menu:popover-open .foot{animation:arrive .3s var(--out) backwards}
+  .menu nav a:nth-child(2){animation-delay:.03s!important}.menu nav a:nth-child(3){animation-delay:.06s!important}
+  .menu nav a:nth-child(4){animation-delay:.09s!important}.menu nav a:nth-child(5){animation-delay:.12s!important}
+  .menu nav a:nth-child(6){animation-delay:.15s!important}.menu:popover-open .foot{animation-delay:.18s}
 }
-@keyframes down{from{translate:0 -100%}}
 @keyframes arrive{from{opacity:0;translate:0 16px}}
-@media (max-height:30rem){header.site{position:static}}
+@media (max-height:30rem){.js header.site,header.site{position:static}}
 
 /* Buttons: the action orange, any other on the quiet surface. */
 .b{position:relative;z-index:0;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.5rem;padding:.5rem 1.75rem;border:0;border-radius:.875rem;background:none;color:var(--ink);font:600 1.0625rem/1.25 H,system-ui,sans-serif;letter-spacing:-.006em;text-align:center;text-decoration:none}
@@ -106,7 +118,7 @@ header.site .menu nav a{border-bottom:1px solid var(--line);padding:.5rem 0;line
 .hero .shot{align-self:center;margin-top:3.5rem}
 @media (max-width:47.98rem){.hero .go{flex-direction:column;align-items:stretch}.hero .src{display:none}.intro{max-width:none;align-self:stretch}}
 @media (min-width:64rem){
-  .hero{min-height:calc(100svh - 5rem);overflow:clip;padding:3.5rem var(--gutter) 3.25rem}
+  .hero{min-height:calc(100svh - var(--bar));overflow:clip;padding:3.5rem var(--gutter) 3.25rem}
   .hero h1{order:1;margin-top:auto;padding-top:2.5rem;font-size:min(8.89vw,14.2svh,11rem);line-height:.92}
   .intro{margin-top:0}
   .intro .go{margin-top:2rem}
@@ -141,8 +153,8 @@ header.site .menu nav a{border-bottom:1px solid var(--line);padding:.5rem 0;line
    is the rows below moving down by the height of the words, so that only transform and opacity change. */
 @media (prefers-reduced-motion:no-preference) and (min-width:64rem) and (min-height:40rem){
   @supports (animation-timeline:view()){
-    .story{--open:7.5rem;view-timeline:--day;height:calc(310svh - 5rem)}
-    .stage{position:sticky;top:5rem;height:calc(100svh - 5rem);overflow:clip}
+    .story{--open:7.5rem;view-timeline:--day;height:calc(310svh - var(--bar-c))}
+    .stage{position:sticky;top:var(--bar-c);height:calc(100svh - var(--bar-c));overflow:clip}
     .count{display:grid;text-align:right}
     .count span{grid-area:1/1}
     .moments{width:min(51.25rem,58vw);margin:clamp(1.5rem,9svh,5.125rem) 0 0}
@@ -534,31 +546,26 @@ p.choice{font-size:var(--text);line-height:1.43}
 .prose pre{white-space:pre-wrap;background:var(--bg2);padding:1.5rem;border-radius:.875rem;font-size:1rem;margin-top:1rem}
 .prose h1.display{margin-bottom:2rem}
 
-/* Light or dark: sun and moon, the present one on a disc. */
-.switch{display:inline-flex;align-items:center;justify-content:center;gap:.75rem;min-width:3rem;min-height:3rem;padding:min(.25rem,1vw);border:0;border-radius:999px;background:none;color:inherit;font:600 1rem H,system-ui,sans-serif;cursor:pointer}
+/* Light or dark: the button shows what it will bring, the moon by day and the sun by night. */
+.switch{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:.625rem;min-width:3rem;min-height:3rem;border:0;border-radius:.625rem;background:none;color:var(--ink);font:500 .9375rem H,system-ui,sans-serif;cursor:pointer}
 .switch[hidden]{display:none}
-.switch>.knob{display:flex;gap:min(.125rem,.5vw);padding:min(.25rem,1vw);border-radius:999px;background:var(--bg2);color:var(--ink)}
-.switch svg{box-sizing:border-box;width:min(2.25rem,11vw);height:min(2.25rem,11vw);padding:min(.5rem,2.5vw);border-radius:50%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.switch svg:first-child,.switch[aria-pressed=true] svg:last-child{background:var(--ink);color:var(--bg)}
-.switch[aria-pressed=true] svg:first-child{background:none;color:inherit}
-.switch .now span{font-weight:500}
-.switch[aria-pressed=false] .light,.switch[aria-pressed=true] .dark{font-weight:800;text-decoration:underline;text-underline-offset:.3em}
-.switch[aria-pressed=false] .when-dark,.switch[aria-pressed=true] .when-light{display:none}
-.switch:hover{translate:0 -2px}
+.switch svg{width:1.375rem;height:1.375rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.switch:hover{background:var(--bg2)}
 .switch:active{translate:0 1px}
+.switch .sun{display:none}
+@media (prefers-color-scheme:dark){.switch .sun{display:block}.switch .moon{display:none}}
 
 /* The loader: the logo where it stays and the line under the bar filling. Only public/theme.js shows it, on a slow
    line, and it leaves by itself even if the script stops. */
 .loader{display:none}
 .loading .loader{display:block;position:fixed;inset:0;z-index:100;background:var(--bg);color:var(--ink);animation:loader-gone 0s 5s forwards}
-.loader div{position:relative;display:flex;align-items:center;min-height:4rem;margin-inline:var(--gutter);border-bottom:1px solid var(--line)}
+.loader div{position:relative;display:flex;align-items:center;min-height:var(--bar);margin-inline:var(--gutter);border-bottom:1px solid var(--line)}
 .loader .logo{height:1.5rem;width:auto}
 .loader div::after{content:"";position:absolute;left:0;right:0;bottom:-1.5px;height:2px;background:var(--act);transform-origin:left;transform:scaleX(.62)}
-@media (min-width:48rem){.loader div{min-height:5rem}.loader .logo{height:1.875rem}}
+@media (min-width:48rem){.loader .logo{height:1.875rem}}
 @media (prefers-reduced-motion:no-preference){.loading .loader div::after{animation:fill 2s var(--out) backwards}}
 @keyframes fill{from{transform:scaleX(0)}}
 @keyframes loader-gone{to{visibility:hidden}}
-@media (prefers-reduced-motion:no-preference){.switch{transition:translate .2s}}
 
 /* From page to page the logo and the title carry over, where the browser can. */
 @media (prefers-reduced-motion:no-preference){
@@ -567,11 +574,9 @@ p.choice{font-size:var(--text);line-height:1.43}
   h1{view-transition-name:title}
 }
 
-/* A change of theme opens as a circle from the switch. */
-.theming::view-transition-old(root){animation:none}
-.theming::view-transition-new(root){animation:circle .5s ease-out}
+/* A change of theme is one soft change of the whole page. */
+.theming::view-transition-group(root),.theming::view-transition-old(root),.theming::view-transition-new(root){animation-duration:.25s}
 .theming header.site .brand,.theming h1{view-transition-name:none}
-@keyframes circle{from{clip-path:circle(0 at var(--tx) var(--ty))}to{clip-path:circle(160vmax at var(--tx) var(--ty))}}
 
 /* The foot of every page: where to go, and the name as wide as the page. */
 footer.site{background:var(--bg)}

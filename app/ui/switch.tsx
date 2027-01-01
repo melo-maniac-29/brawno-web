@@ -1,21 +1,14 @@
-// Light or dark. public/theme.js shows the button and keeps the choice; without it the device decides.
+// Light or dark. public/theme.js shows the button, says what it will do and keeps the choice; without it the
+// device decides.
 export const Switch = ({ words }: { words?: boolean }) => (
-  <button className="switch" type="button" data-switch aria-pressed="false" aria-label={words ? undefined : 'Dark'} hidden>
-    <span className="knob" aria-hidden="true">
-      <svg viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="5" />
-        <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" />
-      </svg>
-      <svg viewBox="0 0 24 24">
-        <path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z" />
-      </svg>
-    </span>
-    {words && (
-      <span className="now">
-        <span className="light">Light</span> / <span className="dark">Dark</span>
-        <span className="sr when-light">, light is on</span>
-        <span className="sr when-dark">, dark is on</span>
-      </span>
-    )}
+  <button className="switch" type="button" data-switch hidden>
+    <svg className="moon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />
+    </svg>
+    <svg className="sun" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="4.5" />
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" />
+    </svg>
+    {words && <span />}
   </button>
 );

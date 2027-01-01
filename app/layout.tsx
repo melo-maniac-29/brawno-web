@@ -77,7 +77,9 @@ export default function Layout({ children }: { children: ReactNode }) {
               <a href="/#day">A day with it</a>
               <a href="/#plans">Plans</a>
               <a href="/#yours">What is the catch?</a>
+              <span aria-hidden="true" />
             </nav>
+            <Switch />
             {RELEASE_URL && (
               <a className="b k" href={RELEASE_URL}>
                 Get it for Android
@@ -100,11 +102,14 @@ export default function Layout({ children }: { children: ReactNode }) {
                   </a>
                 ))}
               </nav>
-              {RELEASE_URL && (
-                <a className="b main" href={RELEASE_URL}>
-                  Get it for Android
-                </a>
-              )}
+              <div className="foot">
+                {RELEASE_URL && (
+                  <a className="b main" href={RELEASE_URL}>
+                    Get it for Android
+                  </a>
+                )}
+                <Switch words />
+              </div>
             </div>
           </div>
         </header>
@@ -126,7 +131,6 @@ export default function Layout({ children }: { children: ReactNode }) {
               ))}
               <div className="end">
                 <p>See you tomorrow.</p>
-                <Switch words />
               </div>
             </div>
             <Logo id="o-foot" />

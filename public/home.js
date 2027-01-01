@@ -32,20 +32,6 @@
     grow();
     addEventListener('scroll', grow, { passive: true });
 
-    // The top bar leaves on the way down and returns on the way up; the pinned day keeps it.
-    const bar = d.querySelector('header.site'), day = d.getElementById('day'), year = d.getElementById('year');
-    let was = scrollY, asked;
-    addEventListener('scroll', () => {
-      if (asked) return;
-      asked = requestAnimationFrame(() => {
-        asked = 0;
-        const at = scrollY, r = day.getBoundingClientRect(), n = year.getBoundingClientRect();
-        bar.classList.toggle('away', at > was && at > 200 && !(r.top < 100 && r.bottom > innerHeight));
-        bar.classList.toggle('night', n.top <= 0 && n.bottom > 80);
-        was = at;
-      });
-    }, { passive: true });
-
     // The names move with the reading: the one in the middle follows how far the section has come.
     const names = d.querySelectorAll('.names input'), see = d.getElementById('first');
     let chosen;
