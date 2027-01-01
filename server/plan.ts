@@ -3,7 +3,7 @@ import names from '../data/exercises.json';
 import { APP_LINK_TEXT, RELEASE_OPENS_LINKS } from '../lib/site';
 import { clean, escape, html, Html } from './html';
 
-export interface Sets {
+interface Sets {
   count?: number;
   type?: 'normal' | 'warm-up' | 'drop' | 'failure';
   reps?: [number, number];
@@ -20,7 +20,7 @@ export interface Plan {
   routines: { name: string; exercises: { id: string; sets: Sets[] }[] }[];
   exercises?: { id: string; name: string }[];
 }
-export interface Author {
+interface Author {
   handle: string | null;
   name: string;
 }

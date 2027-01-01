@@ -43,7 +43,6 @@ p,li{text-wrap:pretty}
 .lead{color:var(--ink2);max-width:35rem}
 .note{margin-top:1.25rem;color:var(--ink2);max-width:35rem}
 .small{font-size:.9375rem;line-height:1.47;color:var(--ink2)}
-.over{font-size:.9375rem;color:var(--ink2)}
 
 /* The header stays, so that the download is always at hand. It is one height in the page, and reading pushes its
    upper part out of sight; what is in it moves down into what stays. Nothing on the page shifts. */
@@ -266,7 +265,7 @@ header.site.night{background:var(--bg)}
 .bars:hover rect{opacity:.4}
 .bars rect:hover{opacity:1}
 .months{display:flex;justify-content:space-between;margin-top:.875rem;color:var(--ink2)}
-.sec .months,.sec .night .small{font-size:.9375rem}
+.sec .months{font-size:.9375rem}
 .night .small{margin-top:1.5rem;color:var(--ink2)}
 @media (min-width:64rem){.bars{height:6.5rem;margin-top:7rem}}
 /* public/home.js holds back the bars not yet read to; each grows from the ground. */
@@ -421,7 +420,7 @@ p.choice{font-size:var(--text);line-height:1.43}
 .trainer{margin-top:3rem;border-top:1px solid var(--line);padding-top:1.25rem}
 .sec .trainer p{margin-top:.375rem;font-size:1.0625rem;color:var(--ink2)}
 .someone>div+div{margin-top:2.5rem}
-.sec .someone p.small,.someone p.small{color:var(--ink2)}
+.someone p.small{color:var(--ink2)}
 .who{margin-top:.875rem;border-bottom:1px solid var(--line)}
 .who li{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;padding:.875rem 0;border-top:1px solid var(--line)}
 .who img{width:3rem;height:3rem;border-radius:50%;background:var(--bg2)}
@@ -487,7 +486,7 @@ p.choice{font-size:var(--text);line-height:1.43}
 .last h2.display{margin-left:-.05em;font-size:min(12.8vw,5.5rem);line-height:.96;letter-spacing:-.055em}
 @media (min-width:64rem){.last h2.display{font-size:min(8.89vw,11rem);line-height:.92}}
 .last{--pad-end:4rem}
-.sec .last .go,.last .go{gap:1.25rem 2rem;margin-top:1.75rem}
+.last .go{gap:1.25rem 2rem;margin-top:1.75rem}
 @media (max-width:47.98rem){.last .go{flex-direction:column;align-items:stretch;text-align:left}}
 @media (min-width:64rem){.last{--pad-top:10rem;--pad-end:10.5rem}.last .go{margin-top:3.5rem}}
 

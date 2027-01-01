@@ -3,11 +3,9 @@
 import plans from '../../data/plans.json';
 import { Lines } from './lines';
 
-export const PLAN_COUNT = plans.length;
-
 const DAY = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-export const KINDS = [
+const KINDS = [
   ['new', 'I am new to the gym'],
   ['lift', 'I already lift'],
   ['db', 'I have two dumbbells at home'],

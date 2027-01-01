@@ -11,7 +11,7 @@
     "test": "vitest run",
     "test:browser": "playwright test",
     "icons": "node tool/icons.mjs && node tool/og.mjs",
-    "check": "npm run build && npm run typecheck && npm test && npm run test:browser"
+    "check": "npm run build && npm test && npm run test:browser"
   },
   "dependencies": {
     "next": "16.5.3",

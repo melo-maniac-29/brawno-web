@@ -4,8 +4,6 @@
 export const SITE_URL = 'https://brawno.pages.dev';
 export const CODE_URL = 'https://github.com/melo-maniac-29/brawno';
 export const ISSUES_URL = `${CODE_URL}/issues`;
-/** This website's own code. */
-export const SITE_CODE_URL = 'https://github.com/melo-maniac-29/brawno-web';
 
 /**
  * The download: the newest release. With `null` the site says "Coming soon" and links nowhere.
