@@ -53,8 +53,8 @@ const Get = ({ band, note }: { band?: string; note?: string }) =>
 // The example the whole page keeps to: Back and biceps, and its first exercise with last Tuesday's numbers.
 const TODAY: [name: string, sets: string, kg?: string][] = [
   ['Lat pulldown', '3 sets of 10', '45'],
-  ['Chest-supported row', '3 sets of 10', '16'],
-  ['Seated face pull', '3 sets of 12', '12.5'],
+  ['Row on a bench', '3 sets of 10', '16'],
+  ['Cable seated rope face pull', '3 sets of 12', '12.5'],
   ['Dumbbell curl', '3 sets of 12', '10'],
   ['Hammer curl', '2 sets of 12', '10'],
   ['Back extension', '2 sets of 15'],
@@ -66,7 +66,7 @@ const PLANNED: Record<number, string> = { 0: 'Back and biceps', 2: 'Legs', 4: 'C
 const LIFTS = [
   ['Bench press', '30 kg in January', '50 kg'],
   ['Lat pulldown', '32.5 kg in January', '47.5 kg'],
-  ['Squat, 50 kg', '6 times in January', '10 times'],
+  ['Barbell squat, 50 kg', '6 times in January', '10 times'],
 ];
 
 const QUESTIONS: [string, string][] = [
@@ -299,14 +299,14 @@ export default function Home() {
             <Lines of={['I go when', 'someone', 'is waiting.']} />
           </h2>
           <p>
-            So plan a workout with friends in Brawno. Each says “I’m coming” or “I can’t”. At the gym, every phone shows
+            So plan a workout with friends in Brawno. Each says “I’m in” or “Can’t make it”. At the gym, every phone shows
             where the others are, and you can send “Go!”, “Nice!” or “Strong!”.
           </p>
         </div>
         <div className="live" data-in>
           <p className="small">Saturday, 18:30. Legs, with Anu and Vishnu.</p>
           <ul className="who" aria-label="An example workout together">
-            {[['anu', 'Anu', 'Set 2 of 3, leg press'], ['vishnu', 'Vishnu', 'Rests, 0:47'], ['you', 'You', 'Finished']].map(([face, name, now]) => (
+            {[['anu', 'Anu', 'Leg press, set 2 of 3'], ['vishnu', 'Vishnu', 'Rests, 0:47'], ['you', 'You', 'Finished']].map(([face, name, now]) => (
               <li key={name}>
                 <img src={`/img/face-${face}.webp`} alt="" width={128} height={128} loading="lazy" />
                 <b>{name}</b> <span data-now={face}>{now}</span>

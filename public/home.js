@@ -183,8 +183,8 @@
     if (!shown) return;
     rests -= 1;
     vishnu.textContent = rests > 0 ? `Rests, 0:${String(rests).padStart(2, '0')}` : 'Set 3 of 3';
-    if (rests === 35) anu.textContent = 'Rests, leg press';
-    if (rests === 15) anu.textContent = 'Set 3 of 3, leg press';
+    if (rests === 35) anu.textContent = 'Leg press, rests';
+    if (rests === 15) anu.textContent = 'Leg press, set 3 of 3';
     if (rests <= 0) clearInterval(round);
   }, 1000);
 })(document, document.documentElement);

@@ -1,4 +1,5 @@
 // Every page in a real browser, served as Cloudflare Pages serves it.
+import exercises from '../../data/exercises.json' with { type: 'json' };
 import plans from '../../data/plans.json' with { type: 'json' };
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -156,6 +157,15 @@ for (const width of [768, 1024, 1280]) {
     expect(found).toEqual({ on: [], wide: 0 });
   });
 }
+
+test('the exercises of the example are called as the app calls them', async ({ page }) => {
+  // Both files are copied from the app by tool/sync-app.mjs: the full names, and the short ones its plans show.
+  const known = new Set([...Object.values(exercises), ...plans.flatMap((p) => p.week.flatMap((d) => d.exercises))]);
+  await page.goto('/');
+  const shown = await page.locator('.rows5 b, .then li, .lifts b, .inroom .name, [data-now=anu]').evaluateAll((all) => all.map((e) => (e.firstChild as Text).data.split(',')[0]!.trim()));
+  expect(shown.length).toBeGreaterThan(12);
+  expect(shown.filter((name) => !known.has(name))).toEqual([]);
+});
 
 /** The ground of the first screen and of the bar above it. */
 const grounds = (page: Page) =>

@@ -10,7 +10,7 @@ const KINDS = [
   ['lift', 'I already lift'],
   ['db', 'I have two dumbbells at home'],
   ['none', 'I have no equipment'],
-  ['gentle', 'I want to start gently'],
+  ['gentle', 'I want to go gently'],
 ] as const;
 
 const kindOf = (p: (typeof plans)[number]) =>
