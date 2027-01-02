@@ -54,7 +54,7 @@ it.each([
 });
 
 it('answers every invitation with its one page', () => {
-  for (const line of ['/t/* /t 200', '/w/* /w 200']) expect(read('_redirects').split('\n')).toContain(line);
+  for (const line of ['/t/* /t 200', '/w/* /w 200', '/c/* /c 200']) expect(read('_redirects').split('\n')).toContain(line);
 });
 
 it('runs Functions only for profiles and plans', () => {

@@ -75,5 +75,5 @@ ${lines(SECURITY_HEADERS)}
 `,
 );
 // /p and /u are Functions. Their rules here count only when those are used up and the project fails open.
-await writeFile(join(OUT, '_redirects'), '/t/* /t 200\n/w/* /w 200\n/p/* /open 200\n/u/* /open 200\n');
+await writeFile(join(OUT, '_redirects'), '/t/* /t 200\n/w/* /w 200\n/c/* /c 200\n/p/* /open 200\n/u/* /open 200\n');
 await writeFile(join(OUT, '_routes.json'), JSON.stringify({ version: 1, include: ['/u/*', '/p/*'], exclude: [] }) + '\n');

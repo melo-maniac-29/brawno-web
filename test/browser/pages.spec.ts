@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }, info) => {
 });
 
 const missing = ['/u/nobody', '/p/x', '/nothing-here'];
-const pages = ['/', '/privacy', '/rules', '/terms', '/delete-account', '/licences', '/u/meera_p', '/u/nobody', `/p/${PLAN_ID}`, `/p/${HOSTILE_ID}`, '/p/x', '/t/ABCD2345', '/t/nope', '/w/ABC234XYZ', '/w/nope', '/open', '/nothing-here'];
+const pages = ['/', '/privacy', '/rules', '/terms', '/delete-account', '/licences', '/u/meera_p', '/u/nobody', `/p/${PLAN_ID}`, `/p/${HOSTILE_ID}`, '/p/x', '/t/ABCD2345', '/c/ABCD234567', '/t/nope', '/w/ABC234XYZ', '/w/nope', '/open', '/nothing-here'];
 
 /** Errors and requests to anywhere else, collected while a page is used. */
 function watch(page: Page, origin: string) {
@@ -80,6 +80,14 @@ test('a workout link that is cut off or odd offers no way into the app', async (
     await expect(page.getByText('This link is not complete')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Open in Brawno' })).toBeHidden();
   }
+});
+
+test('a trainer’s link shows its code and opens the app', async ({ page }) => {
+  await page.goto('/c/ABCD234567');
+  await expect(page.getByText('ABCD234567')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open in Brawno' })).toHaveAttribute('href', 'brawno://coach/ABCD234567');
+  await page.goto('/c/ABCD2345');
+  await expect(page.getByText('This link is not complete')).toBeVisible();
 });
 
 const HEADINGS = ['Today’s workout is ready.', 'Pick a plan.', 'Lift. Tap.', 'Done.', 'How many days have you got?', 'It adds up.', 'Go together.', 'The catch?', 'How to get it'];

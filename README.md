@@ -19,6 +19,7 @@
 | `/terms` | A draft. Nothing links to it | at build time |
 | `/t/{code}` | Invitation to train together | at build time, one file for every code |
 | `/w/{code}` | Invitation to a workout together | at build time, one file for every code |
+| `/c/{code}` | A trainer's invitation | at build time, one file for every code |
 | `/u/{handle}` | A public profile | by a Pages Function |
 | `/p/{id}` | A shared plan | by a Pages Function |
 | `/open` | Stands in for the two above when the day's free requests are used up | at build time |

@@ -25,10 +25,10 @@ export default function DeleteAccount() {
           Open <b>You</b>, then <b>Settings</b>.
         </li>
         <li>
-          Tap <b>Your account</b>.
+          Tap <b>Sign out or delete account</b>.
         </li>
         <li>
-          Tap <b>Delete account</b>.
+          Tap <b>Delete account</b>. <b>Delete everything</b> also removes the workouts on your phone.
         </li>
       </ol>
       <p>

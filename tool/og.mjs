@@ -14,6 +14,7 @@ const pictures = {
   plan: ['A training<br>plan.', 'Shared with you on Brawno'],
   profile: ['A profile<br>on Brawno.', 'What to do today, and what you lifted last time.'],
   team: ['Train<br>together.', 'You are invited to train with a friend'],
+  trainer: ['Your trainer<br>invites you.', 'They plan your workouts in Brawno'],
   workout: ['A workout<br>together.', 'You are invited to train'],
 };
 
