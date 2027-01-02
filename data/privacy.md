@@ -29,7 +29,7 @@ of the project [talktofit-3d-exercises](https://github.com/cihataykas/talktofit-
 
 The files of a few simple stretches and walks come inside the app and are not downloaded.
 
-Each file is downloaded once, checked, and kept until you delete them under **Settings**, **Saved movements**. The app sends nothing about
+Each file is downloaded once, checked, and kept until you delete them under **Settings**, **3D movements on this phone**. The app sends nothing about
 you with these requests. As with any download, Cloudflare receives your IP address, the name of the file,
 which tells it which exercise it is, and the time. Cloudflare's
 [privacy policy](https://www.cloudflare.com/privacypolicy/) applies.
@@ -43,8 +43,9 @@ the newest. It sends nothing about you or your version with that. Cloudflare rec
 above.
 
 A newer version is fetched from GitHub, where we publish it: GitHub receives your IP address and the time as well. That
-happens when you tap **Update**, and, once you have allowed Brawno in Android to install apps, also by itself on Wi-Fi;
-it is then put in place while the phone lies unused, never with a workout open.
+happens when you tap **Update**, and, once you have allowed Brawno in Android to install apps, also by itself on Wi-Fi
+(Android 14 or newer); it is then put in place while the phone lies unused, never with a workout open. To stop it coming
+by itself, turn off **Update by itself** under **Settings**.
 
 ## What Android may copy
 
@@ -130,7 +131,8 @@ asks once for your profile, and that of someone 18 or older asks once who their 
 - What you choose to [show on your profile](#what-your-profile-shows).
 - Whom you follow and whom you block. Someone you follow can see that you do.
 - Whose plans you follow. They are not told, and nobody else sees it.
-- For a plan you publish that was made from another published plan: which one. Whoever opens yours sees its name.
+- For a plan you publish that was made from another published plan: which one. Whoever opens yours sees that plan's name
+  and who made it. Your phone notes which published plan a week or workout was taken from, also in your backups.
 - The plans you publish, which anyone can see with your name and profile. Your notes, weights and history are
   never part of them.
 - That you are counted on a plan, only if you say so. Others see the number of people, not who.
@@ -197,8 +199,9 @@ to people you want as friends. The service keeps no friend code, and the website
 send what comes after a `#`. The other phone sends it to the service once, with the follow. The link you send with
 **Send my link** has no friend code, and neither has the code shown without internet. The app uses no camera.
 
-When you open **Friends**, the app asks the service whom you follow each other with, your newest followers and how many
-there are of each. **Account** asks how many you have blocked. A friend who shows you their week is listed with whether they train today. Your phone keeps the
+When you open **Friends**, the app asks the service whom you follow each other with, your newest followers, how many
+there are of each, and the newest plans of the people whose plans you follow. **Explore**, under **Plans**, asks for
+those plans too. **Settings** asks how many you have blocked. A friend who shows you their week is listed with whether they train today. Your phone keeps the
 last such list, so that you can read it without internet, and which followers are new; signing out erases both. You
 can remove a follower. They are not told, and may follow you again; blocking stops that.
 
@@ -299,7 +302,7 @@ does not copy.
 
 ### What stays after deleting your account
 
-**You**, **Settings**, **Your account**, **Delete account** removes all of the above at
+**You**, **Settings**, **Account and sign out**, **Delete account** removes all of the above at
 once, with these exceptions:
 
 - A scrambled form of your Google number, which names nobody without the service's secret, with a reason and an
