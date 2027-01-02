@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: 'Brawno: today’s workout is ready', template: '%s · Brawno' },
   description: 'What to do today, and what you lifted last time. For Android.',
-  icons: { icon: '/img/icon.svg', apple: '/img/touch.png' },
+  icons: { icon: '/img/logo.svg', apple: '/img/logo-touch.png' },
 };
 
 const columns: [string, [string, string][]][] = [
@@ -42,12 +42,11 @@ const columns: [string, [string, string][]][] = [
 ];
 
 const MENU = [
-  ['Today', 'day'],
-  ['A missed day', 'missed'],
-  ['With someone', 'together'],
-  ['Your year', 'year'],
+  ['How it works', 'day'],
   ['Plans', 'plans'],
-  ['What is the catch?', 'yours'],
+  ['Your year', 'year'],
+  ['With friends', 'together'],
+  ['Questions', 'yours'],
   ['How to get it', 'install'],
 ] as const;
 
@@ -76,9 +75,9 @@ export default function Layout({ children }: { children: ReactNode }) {
               <Logo id="o-head" />
             </a>
             <nav aria-label="On the first page">
-              <a href="/#day">Today</a>
+              <a href="/#day">How it works</a>
               <a href="/#plans">Plans</a>
-              <a href="/#yours">What is the catch?</a>
+              <a href="/#yours">Questions</a>
               <span aria-hidden="true" />
             </nav>
             <Switch />

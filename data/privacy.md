@@ -40,7 +40,11 @@ Without internet, everything else works, and you see a picture instead, a moving
 
 When the app starts, it reads one small file of our website (`brawno.pages.dev`, at Cloudflare) that says which version is
 the newest. It sends nothing about you or your version with that. Cloudflare receives your IP address and the time, as
-above. The app never installs anything by itself.
+above.
+
+A newer version is fetched from GitHub, where we publish it: GitHub receives your IP address and the time as well. That
+happens when you tap **Update**, and, once you have allowed Brawno in Android to install apps, also by itself on Wi-Fi;
+it is then put in place while the phone lies unused, never with a workout open.
 
 ## What Android may copy
 
@@ -51,7 +55,7 @@ backup file.
 
 ## What leaves your phone when you say so
 
-- **Make a backup** and **A table of all sets**: a file with your data goes to the app or place you choose. It is not encrypted.
+- **Make a backup** and **Table of all sets**: a file with your data goes to the app or place you choose. It is not encrypted.
   A backup holds everything, so treat it as private.
 - **Send a plan**: a file with the exercises, sets, notes and title goes where you send it. It has no weights, no
   history and not your name.
@@ -125,6 +129,8 @@ asks once for your profile, and that of someone 18 or older asks once who their 
   It is not made from a photo of you: it is put together from drawings that come inside the app.
 - What you choose to [show on your profile](#what-your-profile-shows).
 - Whom you follow and whom you block. Someone you follow can see that you do.
+- Whose plans you follow. They are not told, and nobody else sees it.
+- For a plan you publish that was made from another published plan: which one. Whoever opens yours sees its name.
 - The plans you publish, which anyone can see with your name and profile. Your notes, weights and history are
   never part of them.
 - That you are counted on a plan, only if you say so. Others see the number of people, not who.

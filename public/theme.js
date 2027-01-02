@@ -3,7 +3,10 @@
   const q = /prefers-color-scheme:\s*(\w+)/, rules = [], still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   for (const s of d.styleSheets) for (const r of s.cssRules) if (r.media && q.test(r.media.mediaText)) rules.push([r.media, r.media.mediaText]);
   h.classList.add('js');
-  let t = localStorage.theme;
+  // A browser may forbid keeping anything; the switch then works for this page.
+  const store = (kind) => { try { return window[kind]; } catch { return {}; } };
+  const local = store('localStorage'), session = store('sessionStorage');
+  let t = local.theme;
   const system = matchMedia('(prefers-color-scheme:dark)');
   const dark = () => (t ? t == 'dark' : system.matches);
   const paint = () => {
@@ -42,7 +45,7 @@
     paint();
     for (const b of d.querySelectorAll('[data-switch]')) {
       b.hidden = false;
-      b.onclick = () => change((localStorage.theme = dark() ? 'light' : 'dark'));
+      b.onclick = () => change((local.theme = dark() ? 'light' : 'dark'));
     }
     bar();
     menu();
@@ -63,7 +66,8 @@
       let under = '';
       for (const e of d.querySelectorAll('main [data-room]')) {
         const r = e.getBoundingClientRect();
-        if (r.top <= edge + 1 && r.bottom > edge) under = e.dataset.room;
+        // Only a room as wide as the page: three of them stand side by side on a computer.
+        if (r.top <= edge + 1 && r.bottom > edge && r.width >= h.clientWidth) under = e.dataset.room;
       }
       if (under !== room) {
         (room = under) ? (top.dataset.room = room) : top.removeAttribute('data-room');
@@ -90,7 +94,7 @@
     read();
 
     // One orange action at a time: the bar's button is quiet while the page shows its own.
-    const get = top.querySelector('.k'), others = d.querySelectorAll('main :is(.b.main, .b.ink, .band)'), shown = new Set();
+    const get = top.querySelector('.k'), others = d.querySelectorAll('main :is(.b.main, .band)'), shown = new Set();
     if (!get) return;
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) shown[e.isIntersecting ? 'add' : 'delete'](e.target);
@@ -133,8 +137,8 @@
   };
 
   // The loader, only when the first screen's letters take longer than this, and never again in the visit.
-  if (still || location.pathname != '/' || sessionStorage.seen) return;
-  sessionStorage.seen = 1;
+  if (still || location.pathname != '/' || session.seen) return;
+  session.seen = 1;
   let done;
   const end = () => (done = 1, h.classList.remove('loading'));
   setTimeout(() => done || h.classList.add('loading'), 300);

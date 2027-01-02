@@ -47,7 +47,7 @@ await writeFile(
 // Next's scripts, the data they would load, and the shell.
 for (const file of files) {
   const name = file.split('/').pop() ?? '';
-  if (/\.(js|map|txt)$/.test(name) && !['robots.txt', 'link.js', 'theme.js', 'home.js', 'fonts/OFL.txt'].includes(file) && !name.startsWith('OFL')) {
+  if (/\.(js|map|txt)$/.test(name) && !['robots.txt', 'link.js', 'theme.js', 'home.js'].includes(file) && !name.startsWith('OFL')) {
     await rm(join(OUT, file), { force: true });
   }
 }
@@ -65,7 +65,7 @@ ${lines(SECURITY_HEADERS)}
   Cache-Control: public, max-age=31536000, immutable
 
 /fonts/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=604800
 
 /img/*
   Cache-Control: public, max-age=86400

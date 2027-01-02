@@ -1,12 +1,14 @@
 // Copies what the website says and shows out of a checkout of the app: node tool/sync-app.mjs <path to the app>
 // The results are committed, so building the site needs no app checkout. Run again after the app's
 // exercises, ready plans or privacy notice change.
-import { copyFile, readdir, readFile, writeFile } from 'node:fs/promises';
+import { access, copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const app = process.argv[2];
 if (!app) throw new Error('Usage: node tool/sync-app.mjs <path to the app checkout>');
 const from = (...p) => join(app, ...p);
+// --draft leaves public/app.json alone, for a version that is not published yet.
+const draft = process.argv.includes('--draft');
 
 // Exercise names, for shared plans.
 const catalog = JSON.parse(await readFile(from('assets/catalog.json'), 'utf8'));
@@ -24,10 +26,12 @@ const published = async (url, method) => {
   if (!answer.ok) throw new Error(`${url} is not published: ${answer.status}`);
   return answer;
 };
-const sha256 = (await (await published(`${apk}.sha256`)).text()).split(/\s/)[0];
-const bytes = Number((await published(apk, 'HEAD')).headers.get('content-length'));
-if (!/^[0-9a-f]{64}$/.test(sha256) || !(bytes > 1e6)) throw new Error(`The release ${version} has no proper checksum or size`);
-await writeFile('public/app.json', JSON.stringify({ version, apk, sha256, bytes }) + '\n');
+if (!draft) {
+  const sha256 = (await (await published(`${apk}.sha256`)).text()).split(/\s/)[0];
+  const bytes = Number((await published(apk, 'HEAD')).headers.get('content-length'));
+  if (!/^[0-9a-f]{64}$/.test(sha256) || !(bytes > 1e6)) throw new Error(`The release ${version} has no proper checksum or size`);
+  await writeFile('public/app.json', JSON.stringify({ version, apk, sha256, bytes }) + '\n');
+}
 
 // The ready plans, for the home page: their days, names and lengths.
 // A session's length is worked out as the app does it (lib/library/wording.dart); look there if these drift.
@@ -76,8 +80,15 @@ for (const file of (await readdir(from('assets/plans'))).sort()) {
     const at = spread[plan.days - 1].indexOf(day);
     return at < 0 ? null : at % plan.routines.length;
   });
+  const main = plan.routines[0].exercises.filter((e) => !e.part);
+  const pictures = [];
+  for (const { id } of main.length ? main : plan.routines[0].exercises) {
+    const has = await access(from('assets/thumbs', `${id}.webp`)).then(() => true, () => false);
+    if (has && !pictures.includes(id) && pictures.length < 4) pictures.push(id);
+  }
   plans.push({
     id: file.replace('.json', ''),
+    pictures,
     title: plan.title,
     place: plan.place,
     days: plan.days,
@@ -91,3 +102,8 @@ for (const file of (await readdir(from('assets/plans'))).sort()) {
   });
 }
 await writeFile('data/plans.json', JSON.stringify(plans) + '\n');
+
+// The small pictures of those exercises, and of the set to try.
+await rm('public/img/ex', { recursive: true, force: true });
+await mkdir('public/img/ex', { recursive: true });
+for (const id of new Set(['lat-pulldown', ...plans.flatMap((p) => p.pictures)])) await copyFile(from('assets/thumbs', `${id}.webp`), `public/img/ex/${id}.webp`);

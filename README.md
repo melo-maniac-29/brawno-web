@@ -28,9 +28,9 @@ Next.js writes the fixed pages as files. Its scripts are then taken out (`tool/p
 as `<a>` and do not use client components. Only the two Functions cost requests of the free plan. They ask the
 app's service, escape every value, and keep a page at the edge for 2 minutes.
 
-The home page looks like the app. It is white; on the first screen one can do a set of lat pulldowns, which turns
-the screen black while one trains and orange when the third set is done. Seven sections follow, each in its own
-shape. No scenery, no pictures of phones, the sun in the logo alone.
+The home page shows the app and looks like it: white, then the three rooms of the app side by side (white to pick a
+plan, black to train, orange when it is done). In the black one a visitor can do a set of lat pulldowns. Then the
+plans, a year, friends, the catch and how to get it. No scenery; the sun is in the logo alone.
 
 Three small scripts of our own, nothing from elsewhere. Without them the pages are complete.
 
@@ -89,17 +89,20 @@ fixed pages.
 - The address, the download link and what the released app can do: `lib/site.ts`. Without `RELEASE_URL` the
   site says "Coming soon".
 - Exercise names, the ready plans of the home page and the privacy notice come from the app:
-  `node tool/sync-app.mjs <app checkout>` writes them into `data/`. Run it whenever they change in the app. The
+  `node tool/sync-app.mjs <app checkout>` writes them into `data/`, and the pictures of
+  the plans' exercises into `public/img/ex/`. Run it whenever they change in the app. The
   lengths of the workouts are worked out as the app does it, so look at the script if the app's way changes.
 - Colours are the custom properties at the top of `app/globals.css`, named by role. `tool/og.mjs` and the
   browser's bar read them from there: after a change, `npm run icons` draws the share pictures again.
-- The set on the first screen is `public/home.js`. Its weight steps and its "Next time" line follow the app's rules
+- The screens in the phones are drawn by the app: `PICTURES=<folder> flutter test test/pictures_test.dart` there, then
+  `node tool/app-pictures.mjs <folder>` here. Do it again when a screen changes.
+- The set to try is `public/home.js`. Its weight steps and its "Next time" line follow the app's rules
   (`rust/core/src/offer.rs`): change them together. After a release of the app, read every sentence of
   the home page against it again, run `tool/sync-app.mjs`, and deploy: `app.json` tells the apps of the new version.
 - The letters are Geist, cut to Latin (`public/fonts/geist.woff2`). Headings and figures are Bricolage Grotesque,
   narrow and heavy (`public/fonts/bricolage.woff2`, made by `tool/font.py`).
 - `public/img/qr.svg` is the code for `/#install`. Make it again if the address changes.
-- The logo is `docs/logo.svg` (the tile, also `public/img/icon.svg`) and `docs/logo-word.svg` (the word; the
+- The logo is `docs/logo.svg` (the tile, also `public/img/logo.svg`) and `docs/logo-word.svg` (the word; the
   header draws it in `app/ui/logo.tsx`). After a change, `npm run icons` draws the touch icon and share pictures.
 
 ## Licence
