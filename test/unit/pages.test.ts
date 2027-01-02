@@ -96,6 +96,14 @@ describe('a profile', () => {
     expect(KEEP.found + KEEP.browser).toBeLessThanOrEqual(5 * 60);
   });
 
+  it('is shown without its plans, and not kept, when only their list fails', async () => {
+    const fetch = async (request: Request) => (request.url.includes('/plans') ? new Response('', { status: 503 }) : service.fetch(request));
+    const half = await profilePage({ request: new Request('https://brawno.pages.dev/u/meera_p'), env: { SERVICE: { fetch } } as Env, params: { handle: 'meera_p' }, waitUntil: () => {} });
+    expect(half.status).toBe(200);
+    expect(half.headers.get('cache-control')).toBe('no-store');
+    expect(stored.size).toBe(0);
+  });
+
   it('passes the visitor address on to the bound service, for its limits', async () => {
     await get(profilePage, { handle: 'meera_p' }, 'https://brawno.pages.dev/u/meera_p', { headers: { 'CF-Connecting-IP': '203.0.113.9' } });
     expect(asked[0]?.headers.get('CF-Connecting-IP')).toBe('203.0.113.9');

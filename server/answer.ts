@@ -39,6 +39,8 @@ export interface Page {
   image: string;
   path: string;
   body: Html;
+  /** False when a part could not be had. */
+  whole?: boolean;
 }
 
 function short(text: string): string {
@@ -110,7 +112,10 @@ export async function answer(
   let status = 200;
   let text: string;
   try {
-    text = document(await make());
+    const page = await make();
+    text = document(page);
+    // A part that could not be had may be there in a minute: this page is not kept.
+    if (page.whole === false) return respond(200, text, 'no-store');
   } catch (error) {
     if (!(error instanceof Gone)) {
       // Never the path: it can hold a handle.

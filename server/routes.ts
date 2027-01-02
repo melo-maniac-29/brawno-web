@@ -21,10 +21,11 @@ export function profilePage(context: Context): Promise<Response> {
   return answer(context, path, gone, async () => {
     if (!HANDLE.test(handle)) throw new Gone();
     const { env, request } = context;
+    let whole = true;
     const [profile, plans] = await Promise.all([
       ask<Profile>(env, request, `/v1/profiles/${handle}`),
       // The profile is the page; without the list it is still a page.
-      ask<{ items: Listed[] }>(env, request, `/v1/profiles/${handle}/plans`).catch(() => ({ items: [] })),
+      ask<{ items: Listed[] }>(env, request, `/v1/profiles/${handle}/plans`).catch(() => ((whole = false), { items: [] })),
     ]);
     return {
       title: `${profile.name} (@${handle})`,
@@ -32,6 +33,7 @@ export function profilePage(context: Context): Promise<Response> {
       image: 'profile',
       path,
       body: profileBody(handle, profile, plans.items),
+      whole,
     };
   });
 }
