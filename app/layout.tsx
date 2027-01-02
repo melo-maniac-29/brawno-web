@@ -8,7 +8,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'Brawno: for people who keep meaning to go to the gym', template: '%s · Brawno' },
+  title: { default: 'Brawno: today’s workout is ready', template: '%s · Brawno' },
   description: 'What to do today, and what you lifted last time. For Android.',
   icons: { icon: '/img/icon.svg', apple: '/img/touch.png' },
 };

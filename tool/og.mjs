@@ -10,7 +10,7 @@ const font = async (name) => `data:font/woff2;base64,${(await readFile(`public/f
 const word = (await readFile('docs/logo-word.svg', 'utf8')).replace('<svg ', '<svg height="56" ').replace('stroke="#fdf6ef"', `stroke="${c.ink}"`);
 // Words alone: what is pictured on the site will change, and a chat's small picture is read, not looked at.
 const pictures = {
-  home: ['For people who keep meaning to go to the gym.', ''],
+  home: ['Today’s workout is ready.', ''],
   plan: ['A training<br>plan.', 'Shared with you on Brawno'],
   profile: ['A profile<br>on Brawno.', 'What to do today, and what you lifted last time.'],
   team: ['Train<br>together.', 'You are invited to train with a friend'],

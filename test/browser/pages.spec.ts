@@ -83,7 +83,7 @@ test('a workout link that is cut off or odd offers no way into the app', async (
 });
 
 const HEADINGS = [
-  'For people who keep meaning to go to the gym.',
+  'Today’s workout is ready.',
   'Done.',
   'I walk in and have no idea what to do.',
   'I missed Monday, and then the whole week.',

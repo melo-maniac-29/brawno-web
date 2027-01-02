@@ -6,7 +6,7 @@ import { Logo } from './ui/logo';
 import { Plans } from './ui/plans';
 import { Year } from './ui/year';
 
-const title = 'Brawno: for people who keep meaning to go to the gym';
+const title = 'Brawno: today’s workout is ready';
 const description =
   'Brawno tells you what to do today, remembers what you lifted last time, and doesn’t count the days you missed. For Android.';
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     title,
     description,
     url: SITE_URL,
-    images: [{ url: '/og/home.jpg', width: 1200, height: 630, alt: 'For people who keep meaning to go to the gym. Brawno.' }],
+    images: [{ url: '/og/home.jpg', width: 1200, height: 630, alt: 'Today’s workout is ready. Brawno.' }],
   },
   twitter: { card: 'summary_large_image' },
 };
@@ -95,7 +95,7 @@ export default function Home() {
       <section className="hero" id="top" data-s="set" aria-label="What Brawno is, and a set to try">
         <div className="say">
           <h1 className="display">
-            For people who keep meaning to go to the gym.
+            Today’s workout is ready.
           </h1>
           <p>Brawno tells you what to do today, remembers what you lifted last time, and doesn’t count the days you missed.</p>
           <p className="go">
