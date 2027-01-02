@@ -17,7 +17,17 @@ await copyFile(from('PRIVACY.md'), 'data/privacy.md');
 
 // What the app reads to say that a newer version is ready. Deploy it only after that version is published.
 const version = (await readFile(from('pubspec.yaml'), 'utf8')).match(/^version: (\d+\.\d+\.\d+)\+/m)[1];
-await writeFile('public/app.json', JSON.stringify({ version }) + '\n');
+const apk = `https://github.com/melo-maniac-29/brawno/releases/download/v${version}/brawno-${version}.apk`;
+// The app fetches this file and compares it, so both are read from the published release itself.
+const published = async (url, method) => {
+  const answer = await fetch(url, { method });
+  if (!answer.ok) throw new Error(`${url} is not published: ${answer.status}`);
+  return answer;
+};
+const sha256 = (await (await published(`${apk}.sha256`)).text()).split(/\s/)[0];
+const bytes = Number((await published(apk, 'HEAD')).headers.get('content-length'));
+if (!/^[0-9a-f]{64}$/.test(sha256) || !(bytes > 1e6)) throw new Error(`The release ${version} has no proper checksum or size`);
+await writeFile('public/app.json', JSON.stringify({ version, apk, sha256, bytes }) + '\n');
 
 // The ready plans, for the home page: their days, names and lengths.
 // A session's length is worked out as the app does it (lib/library/wording.dart); look there if these drift.
