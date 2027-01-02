@@ -302,8 +302,8 @@ does not copy.
 
 ### What stays after deleting your account
 
-**You**, **Settings**, **Account and sign out**, **Delete account** removes all of the above at
-once, with these exceptions:
+**You**, **Settings**, **Sign out or delete account**, **Delete account** removes all of the above at
+once (**Delete everything** also empties the app on your phone), with these exceptions:
 
 - A scrambled form of your Google number, which names nobody without the service's secret, with a reason and an
   end date, only if you were refused as under 16 (30 days, so that an honest mistake heals), deleted your account
