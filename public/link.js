@@ -16,5 +16,17 @@
   } else if (code) code.textContent = value;
   const open = box.querySelector('[data-open]');
   open.href = open.dataset.open + value;
+  // For who installs the app first and types the code there.
+  const copy = box.querySelector('[data-copy]');
+  if (copy) copy.onclick = async () => {
+    const words = copy.textContent;
+    try {
+      await navigator.clipboard.writeText(value);
+      copy.textContent = 'Copied';
+    } catch {
+      copy.textContent = 'Press the code to copy it';
+    }
+    setTimeout(() => (copy.textContent = words), 2000);
+  };
   box.hidden = false;
 })();

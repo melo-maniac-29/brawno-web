@@ -24,6 +24,9 @@ export default function Workout() {
           <a className="b main" data-open="brawno://w/">
             Open in Brawno
           </a>
+          <button className="b" type="button" data-copy>
+            Copy the code
+          </button>
           <a className="src" href="/">
             {APP_LINK_TEXT}
           </a>

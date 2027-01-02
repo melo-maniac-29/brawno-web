@@ -28,6 +28,9 @@ export default function Team() {
           <a className="b main" data-open="brawno://join/">
             Open in Brawno
           </a>
+          <button className="b" type="button" data-copy>
+            Copy the code
+          </button>
           <a className="src" href="/">
             {APP_LINK_TEXT}
           </a>

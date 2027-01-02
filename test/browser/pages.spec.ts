@@ -82,8 +82,12 @@ test('a workout link that is cut off or odd offers no way into the app', async (
   }
 });
 
-test('a trainer’s link shows its code and opens the app', async ({ page }) => {
+test('a trainer’s link shows its code and opens the app', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/c/ABCD234567');
+  await page.getByRole('button', { name: 'Copy the code' }).click();
+  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('ABCD234567');
   await expect(page.getByText('ABCD234567')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Open in Brawno' })).toHaveAttribute('href', 'brawno://coach/ABCD234567');
   await page.goto('/c/ABCD2345');
