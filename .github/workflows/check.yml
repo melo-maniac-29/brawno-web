@@ -2,7 +2,9 @@
 name: Check
 
 on:
-  # By hand, once a piece of work is finished: Actions, Check, Run workflow.
+  push:
+    branches: [main]
+  # By hand: Actions, Check, Run workflow.
   workflow_dispatch:
   # For changes other people send.
   pull_request:
